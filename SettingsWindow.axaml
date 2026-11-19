@@ -1,0 +1,167 @@
+<!-- The app's colours (Brush.*) are always dark, so the built-in controls here use the dark
+     variant too; otherwise a light system theme draws dark text on dark panels. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:eFootballProgressionPlanner.ViewModels"
+        x:Class="eFootballProgressionPlanner.SettingsWindow"
+        x:Name="Root"
+        x:DataType="vm:SettingsViewModel"
+        x:CompileBindings="True"
+        Title="Settings"
+        Icon="avares://eFootballProgressionPlanner/Assets/app.ico"
+        Width="720" Height="760" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        RequestedThemeVariant="Dark"
+        Background="{DynamicResource Brush.BackgroundPrimary}"
+        Foreground="{DynamicResource Brush.TextPrimary}">
+
+  <Window.Styles>
+    <Style Selector="Border.section">
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.PanelBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <Style Selector="TextBlock.h">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBlock.sub">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.lbl">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.tb">
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource Brush.BackgroundTertiary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderColor}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.tb-primary">
+      <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <Setter Property="Width" Value="130" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="Width" Value="160" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel Margin="16">
+    <!-- Save / Cancel -->
+    <Border DockPanel.Dock="Bottom" Padding="0,10,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button x:Name="CancelButton" Classes="tb" Content="Cancel" Command="{Binding CancelCommand}" />
+        <Button x:Name="SaveButton" Classes="tb tb-primary" Content="Save" Command="{Binding SaveCommand}" />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer>
+      <StackPanel>
+
+        <!-- Data folder -->
+        <Border Classes="section">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h" Text="Data folder" />
+            <TextBlock Classes="sub"
+                       Text="Your efp folder: the one that holds Imports (player files), Exports and Settings. Leave empty to find it automatically." />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBox x:Name="DataFolderBox" Text="{Binding DataFolder}" Watermark="Automatic" FontSize="12" />
+              <Button Grid.Column="1" x:Name="BrowseButton" Classes="tb" Margin="6,0,0,0" Content="Browse…" Click="OnBrowseDataFolder" />
+              <Button Grid.Column="2" Classes="tb" Margin="6,0,0,0" Content="Use automatic" Command="{Binding UseAutomaticFolderCommand}" />
+            </Grid>
+            <TextBlock Classes="sub" Text="{Binding DataFolderStatus}" TextWrapping="Wrap" />
+            <Button Classes="tb" HorizontalAlignment="Left" IsVisible="{Binding DataFolderIsImports}"
+                    Command="{Binding UseImportsParentCommand}"
+                    Content="{Binding DataFolderImportsParent, StringFormat='Use parent folder: {0}'}" />
+            <TextBlock Classes="sub" Text="{Binding CurrentRoot, StringFormat='In use now: {0}'}" />
+            <TextBlock Classes="note" IsVisible="{Binding DataFolderChanged}"
+                       Text="The new data folder takes effect the next time you start the app. Your settings and custom roles are copied there." />
+            <TextBlock Classes="sub" x:Name="StorageLine" TextWrapping="Wrap"
+                       Text="{Binding StorageDir, StringFormat='Stored in: {0}'}" />
+            <TextBlock Classes="sub" Margin="0,-6,0,0" Text="{Binding StorageContents, StringFormat='({0})'}" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <CheckBox Content="Load the newest player file in Imports on startup" IsChecked="{Binding AutoLoadNewestCsv}" />
+              <Button Classes="tb" Content="Open folder" Click="OnOpenDataFolder" />
+              <Button Classes="tb" Content="Open settings file" Click="OnOpenSettingsFile"
+                      ToolTip.Tip="Opens settings.json in your default editor. Close the planner before editing it by hand." />
+            </StackPanel>
+            <TextBlock Classes="sub" Text="Player file types — use the newest of the ticked types (takes effect on the next load):" />
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <CheckBox x:Name="ImportCsvBox" Content="CSV" IsChecked="{Binding ImportCsv}" />
+              <CheckBox x:Name="ImportXlsBox" Content="XLS" IsChecked="{Binding ImportXls}" />
+              <CheckBox x:Name="ImportXlsxBox" Content="XLSX" IsChecked="{Binding ImportXlsx}" />
+              <CheckBox x:Name="ImportOdsBox" Content="ODS" IsChecked="{Binding ImportOds}" />
+            </StackPanel>
+            <TextBlock Classes="note" IsVisible="{Binding NoImportType}"
+                       Text="Tick at least one file type to save." />
+            <TextBlock Classes="sub"
+                       Text="Tip: XLSX/ODS keep long player_id values intact. Saving a CSV from Excel can turn them into 5.5E+13 and lose digits." />
+          </StackPanel>
+        </Border>
+
+        <!-- Startup defaults -->
+        <Border Classes="section">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h" Text="Startup defaults" />
+            <TextBlock Classes="sub"
+                       Text="What the app opens with. &quot;Last used&quot; keeps whatever you had when you last closed it. Applies next start." />
+            <Grid ColumnDefinitions="220,Auto" RowDefinitions="Auto,Auto,Auto">
+              <TextBlock Classes="lbl" Text="Starting view" />
+              <ComboBox Grid.Column="1" x:Name="StartupViewBox" ItemsSource="{Binding StartupViewOptions}"
+                        SelectedItem="{Binding StartupView}" />
+              <TextBlock Grid.Row="1" Classes="lbl" Margin="0,6,0,0" Text="Manager boost" />
+              <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" ItemsSource="{Binding StartupManagerBoostOptions}"
+                        SelectedItem="{Binding StartupManagerBoost}" />
+              <TextBlock Grid.Row="2" Classes="lbl" Margin="0,6,0,0" Text="Scoring model" />
+              <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" ItemsSource="{Binding StartupScoringModelOptions}"
+                        SelectedItem="{Binding StartupScoringModel}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Logs -->
+        <Border Classes="section">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h" Text="Logs &amp; maintenance" />
+            <TextBlock Classes="sub" Text="Crash logs and UI warning logs. Older logs are deleted automatically." />
+            <Grid ColumnDefinitions="220,Auto">
+              <TextBlock Classes="lbl" Text="Keep logs for (days)" />
+              <NumericUpDown Grid.Column="1" x:Name="LogDaysBox" Value="{Binding LogRetentionDays}"
+                             Minimum="1" Maximum="365" Increment="1" FormatString="0" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="tb" Content="Open logs folder" Click="OnOpenLogsFolder" />
+              <TextBlock Classes="sub" VerticalAlignment="Center" Text="{Binding LogsFolder}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

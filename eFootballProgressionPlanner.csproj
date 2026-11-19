@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Release version: bump here (see Docs/DEVELOPERS.md → Releasing) -->
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
+    <InformationalVersion>1.0.1</InformationalVersion>
+    <Product>Progression Planner for eFootball</Product>
+    <AssemblyTitle>Progression Planner for eFootball</AssemblyTitle>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+    <PackageReference Include="CsvHelper" Version="33.0.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="ExcelDataReader" Version="3.7.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="eFootballProgressionPlanner.Tests/**" />
+    <None Include="eFootballProgressionPlanner.Tests/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Blank player file shipped next to the app (Welcome screen copies it into Imports) -->
+    <None Include="Templates\Player template.xlsx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Templates\Player template.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Built-in role (methodology) definitions; loaded by Domain/Roles/RoleRegistry -->
+    <EmbeddedResource Include="Data\roles.builtin.json" LogicalName="eFootballProgressionPlanner.Data.roles.builtin.json" />
+    <EmbeddedResource Include="Data\body_profiles.builtin.json" LogicalName="eFootballProgressionPlanner.Data.body_profiles.builtin.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,111 @@
+{
+  // Built-in body profiles. Roles pick one cut profile and one fit profile by name.
+  // Cut rules lower an attribute's floor (fewer training points) when the card's body matches.
+  // Fit tiers add a First 23 Fit bonus; the first matching tier of each rule counts.
+  // Edit copies in the Role editor → Body profiles (saved to PlannerData/body_profiles.user.json).
+  "Version": 1,
+  "CutProfiles": [
+    {
+      "Name": "Goalkeeper",
+      "Description": "Long arms reach more shots: arm coverage ≥170 or arm length ≥9 → GK reach −3 (min 87).",
+      "Cuts": [
+        { "Attribute": "gk_reach", "Cut": 3, "Min": 87, "Match": "any",
+          "When": [ { "Metric": "arm_coverage_radius", "Op": ">=", "Value": 170 },
+                    { "Metric": "arm_length", "Op": ">=", "Value": 9 } ] }
+      ]
+    },
+    {
+      "Name": "CentreBack",
+      "Description": "Jump ≥265 → jumping −5 (min 80); leg coverage ≥182 → tackling −3 (min 85); torso ≥52.5 → physical contact −3 (min 80).",
+      "Cuts": [
+        { "Attribute": "jumping", "Cut": 5, "Min": 80,
+          "When": [ { "Metric": "jumping_height", "Op": ">=", "Value": 265 } ] },
+        { "Attribute": "tackling", "Cut": 3, "Min": 85,
+          "When": [ { "Metric": "leg_coverage_radius", "Op": ">=", "Value": 182 } ] },
+        { "Attribute": "physical_contact", "Cut": 3, "Min": 80,
+          "When": [ { "Metric": "torso_collision", "Op": ">=", "Value": 52.5 } ] }
+      ]
+    },
+    {
+      "Name": "DefensiveLine",
+      "Description": "Torso ≥52.5 → physical contact −4 (min 80); leg coverage ≥182 → tackling −2 (min 85).",
+      "Cuts": [
+        { "Attribute": "physical_contact", "Cut": 4, "Min": 80,
+          "When": [ { "Metric": "torso_collision", "Op": ">=", "Value": 52.5 } ] },
+        { "Attribute": "tackling", "Cut": 2, "Min": 85,
+          "When": [ { "Metric": "leg_coverage_radius", "Op": ">=", "Value": 182 } ] }
+      ]
+    },
+    {
+      "Name": "TargetForward",
+      "Description": "Torso ≥52.5 → tight possession −4 (min 80); jump ≥265 → heading −2 (min 84).",
+      "Cuts": [
+        { "Attribute": "tight_possession", "Cut": 4, "Min": 80,
+          "When": [ { "Metric": "torso_collision", "Op": ">=", "Value": 52.5 } ] },
+        { "Attribute": "heading", "Cut": 2, "Min": 84,
+          "When": [ { "Metric": "jumping_height", "Op": ">=", "Value": 265 } ] }
+      ]
+    }
+  ],
+  "FitProfiles": [
+    {
+      "Name": "Goalkeeper",
+      "Description": "Arm coverage, arm length and height.",
+      "Rules": [
+        { "Tiers": [ { "Points": 5, "When": [ { "Metric": "arm_coverage_radius", "Op": ">=", "Value": 170 } ] },
+                     { "Points": 2, "When": [ { "Metric": "arm_coverage_radius", "Op": ">=", "Value": 165 } ] } ] },
+        { "Tiers": [ { "Points": 2, "When": [ { "Metric": "arm_length", "Op": ">=", "Value": 9 } ] } ] },
+        { "Tiers": [ { "Points": 2, "When": [ { "Metric": "height", "Op": ">=", "Value": 190 } ] } ] }
+      ]
+    },
+    {
+      "Name": "CentreBackFrame",
+      "Description": "Jump height, leg coverage, torso and height (centre-backs and defensive wide mids).",
+      "Rules": [
+        { "Tiers": [ { "Points": 5, "When": [ { "Metric": "jumping_height", "Op": ">=", "Value": 265 } ] },
+                     { "Points": 2, "When": [ { "Metric": "jumping_height", "Op": ">=", "Value": 258 } ] } ] },
+        { "Tiers": [ { "Points": 4, "When": [ { "Metric": "leg_coverage_radius", "Op": ">=", "Value": 182 } ] },
+                     { "Points": 2, "When": [ { "Metric": "leg_coverage_radius", "Op": ">=", "Value": 178 } ] } ] },
+        { "Tiers": [ { "Points": 3, "When": [ { "Metric": "torso_collision", "Op": ">=", "Value": 52.5 } ] } ] },
+        { "Tiers": [ { "Points": 1, "When": [ { "Metric": "height", "Op": ">=", "Value": 188 } ] } ] }
+      ]
+    },
+    {
+      "Name": "DefensiveLine",
+      "Description": "Torso and leg coverage (defensive full-backs, DMFs).",
+      "Rules": [
+        { "Tiers": [ { "Points": 4, "When": [ { "Metric": "torso_collision", "Op": ">=", "Value": 52.5 } ] } ] },
+        { "Tiers": [ { "Points": 3, "When": [ { "Metric": "leg_coverage_radius", "Op": ">=", "Value": 182 } ] },
+                     { "Points": 1, "When": [ { "Metric": "leg_coverage_radius", "Op": ">=", "Value": 178 } ] } ] }
+      ]
+    },
+    {
+      "Name": "TargetForward",
+      "Description": "Torso, jump height and height.",
+      "Rules": [
+        { "Tiers": [ { "Points": 5, "When": [ { "Metric": "torso_collision", "Op": ">=", "Value": 52.5 } ] } ] },
+        { "Tiers": [ { "Points": 3, "When": [ { "Metric": "jumping_height", "Op": ">=", "Value": 265 } ] } ] },
+        { "Tiers": [ { "Points": 1, "When": [ { "Metric": "height", "Op": ">=", "Value": 188 } ] } ] }
+      ]
+    },
+    {
+      "Name": "PaceAttacker",
+      "Description": "Short legs, low centre of gravity and a lean torso (built-in formula, capped at 3).",
+      "Rules": [ { "Special": "PaceAttackerFrame" } ]
+    },
+    {
+      "Name": "Dribbler",
+      "Description": "On-ball smoothness from height: +3 up to 173 cm, +1.5 at 174–176; +1.5 at 174 cm+ with Momentum Dribbling. Needs only Height.",
+      "NeedsBodyMetrics": false,
+      "Rules": [
+        { "Tiers": [ { "Points": 3, "When": [ { "Metric": "height", "Op": "<=", "Value": 173 } ],
+                       "Text": "{label} {value}≤{threshold} (smooth on the ball)" },
+                     { "Points": 1.5, "When": [ { "Metric": "height", "Op": "<=", "Value": 176 } ],
+                       "Text": "{label} {value} 174–176" } ] },
+        { "Tiers": [ { "Points": 1.5, "When": [ { "Metric": "height", "Op": ">=", "Value": 174 },
+                                                { "Op": "has skill", "Skill": "Momentum Dribbling" } ],
+                       "Text": "Momentum Dribbling offsets height ≥174" } ] }
+      ]
+    }
+  ]
+}

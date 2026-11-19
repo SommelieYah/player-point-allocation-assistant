@@ -1,0 +1,445 @@
+# eFootball Progression Planner
+
+[![CI](https://github.com/SommelieYah/player-point-allocation-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/SommelieYah/player-point-allocation-assistant/actions/workflows/ci.yml)
+
+**Stop guessing where your progression points should go.** For every card in your collection and
+every role it can play, the planner works out a training plan, scores the result, and helps you pick
+the best cards for each role and a full First 23 squad.
+
+You fill in one spreadsheet with your cards. The planner tries every card in every role it can play,
+spends its points the way a careful player would, and shows you the answer in a sortable table, with
+the training plan for each card one click away.
+
+> [!NOTE]
+> **Unofficial, fan-made tool.** Not affiliated with, endorsed by or connected to Konami.
+> eFootball is a trademark of Konami. The planner contains no game data: **you supply your own
+> player data** in a spreadsheet. All players in the screenshots below are made up.
+
+![The main window: a role ranking on the left, the selected card's training plan on the right](Docs/images/main-window.png)
+
+## Features
+
+- **A training plan for every card in every role**: points buy category levels, using the game's
+  costs and caps, aiming at the targets that matter for that role.
+- **60 ready-made roles** (30 roles plus a Super-Sub version of each), from CB and DMF-Launch to
+  LWF-Cut and CF-Pace. Change any of them, or make your own, in the Role editor.
+- **Scores you can sort by**: how good the card is after training (**After**), with all the role's
+  skills (**AllSk**), and how well it suits the role overall (**Fit / FitSk**).
+- **Shortlists and a First 23 builder** that picks a full squad in the shape you choose.
+- **Manager boost and card boosters** are counted, so the planner never trains what they already give.
+- **Boosters tab** ranks which booster would help a card most in a role.
+- **Forced targets**: "get Speed to 92 first, then plan as usual", for a role or a single card.
+- **Filters and attribute rules** such as `Speed ≥ 88` or `Height ≤ 180`.
+- **Exports**: rankings, the current view, allocation logs and a defensive threat check.
+- **Private and offline**: reads your file, writes only to its own folders, no internet needed.
+
+## Contents
+
+- [Getting started](#getting-started)
+- [How it works](#how-it-works)
+- [Using the planner](#using-the-planner)
+- [Your player file](#your-player-file)
+- [Settings and where files live](#settings-and-where-files-live)
+- [Customising roles and body profiles](#customising-roles-and-body-profiles)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [Credits and licence](#credits-and-licence)
+
+Technical and developer notes: [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md).
+
+---
+
+## Getting started
+
+### Download (Windows, no install needed)
+
+1. Open the **Releases** page of this repository and download the latest
+   `ProgressionPlanner-<version>-win-x64.zip`.
+2. Unzip it anywhere you like (for example `Documents\ProgressionPlanner`). Don't run it from
+   inside the zip.
+3. Double-click **ProgressionPlanner.exe**.
+4. Windows may show *"Windows protected your PC"* because the app isn't code-signed. Click
+   **More info**, then **Run anyway**. You only need to do this once.
+
+The released app keeps everything in its own folder: `Imports`, `Exports`, `Settings` and
+`PlannerData` sit next to `ProgressionPlanner.exe`. To back it up or move it, copy the whole folder.
+To upgrade, unzip the new version and copy your `Imports`, `Settings` and `PlannerData` folders into
+it. The version number is shown in the title bar and at the bottom of the gear menu (⚙).
+
+### Run it from the source code instead
+
+1. Install the free [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+2. On Windows, double-click **Run Planner.bat** in the main folder. It builds the planner the first
+   time (and after updates) and opens it. Run **Create Desktop Shortcut.bat** once for a desktop
+   shortcut.
+   On other systems, open a terminal in the planner's folder and run `dotnet run`.
+
+### First run
+
+With no player file yet, the planner opens on a **Welcome** screen:
+
+![The Welcome screen with buttons to create, open or load a player file](Docs/images/welcome-panel.png)
+
+1. Click **Create my player file from the template**. It puts a copy called `My players.xlsx` in
+   your **Imports** folder and opens it.
+2. Fill it in: one row per card (see [Your player file](#your-player-file)), then save and close it.
+3. Click **Reload**. From then on the planner opens the newest player file in Imports by itself.
+
+**Getting started** in the gear menu (⚙) shows these steps again at any time.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Your player file<br/>(xlsx · ods · xls · csv)"] --> B["Load cards<br/>base stats, positions,<br/>skills, booster"]
+    B --> C["Every card ×<br/>every role it can play"]
+    C --> D["Plan the training<br/>forced targets → S → A → B<br/>→ leftovers"]
+    D --> E["Score the build<br/>After · AllSk · Fit · FitSk"]
+    E --> F["Rank, filter,<br/>shortlist, First 23"]
+    F --> G["Exports<br/>rankings · logs · checks"]
+```
+
+### Points buy category levels, not single stats
+
+In eFootball you don't train one attribute at a time. You buy levels in a **training category**, and
+each level adds +1 to every attribute in it. The planner works the same way:
+
+| Category | Attributes it raises |
+|---|---|
+| Shooting | Finishing, Set Piece Taking, Curl |
+| Passing | Low Pass, Lofted Pass |
+| Dribbling | Ball Control, Dribbling, Tight Possession |
+| Dexterity | Acceleration, Balance, Offensive Awareness |
+| Lower Body Strength (LBS) | Speed, Kicking Power, Stamina |
+| Aerial | Heading, Physical Contact, Jumping |
+| Defending | Tackling, Aggression, Defensive Awareness, Defensive Engagement |
+| GK1 / GK2 / GK3 | Goalkeeping attributes (GK1 also raises Jumping) |
+
+Levels get dearer the more you buy in the same category: the first four cost 1 point each, the next
+four 2 each, then 3 each, and so on. So 13 levels of Shooting cost 4×1 + 4×2 + 4×3 + 1×4 = **28
+points**. That's why spreading points well matters.
+
+The planner also respects the game's caps (it stops spending normally at **95** and never goes past
+**99** in matches) and two things that raise a stat for free:
+
+- **Manager boost**: your manager adds +N to every stat that is already **83 or above**. The planner
+  counts it, so it trains less where the boost gets a stat to its target anyway.
+- **Card boosters**: +1 to each of the booster's attributes in matches, even above 99. The planner
+  adds it on top and doesn't train what the booster already gives.
+
+### Every role has targets in three bands
+
+A role (for example **LWF-Cut**, a winger who cuts inside) says which attributes matter and how
+high they should be, in three bands: **S** (the core of the role), **A** (key stats) and **B**
+(useful extras). The planner then spends a card's points in this order:
+
+1. **Work out the real targets** for this card: a Super-Sub role lowers every target by 1, and some
+   skills or a suitable physique make certain targets cheaper.
+2. **Forced targets** (only if you set any): get those stats to their numbers first.
+3. **Close the S targets, then A, then B**, buying category levels until each target is reached.
+4. **Leftovers** go into the attributes the role likes most, up to the soft cap of 95.
+5. **Polish**: anything still left is spread out, up to 99.
+
+The allocation log (Export menu) records every step for every card, if you want to see exactly why.
+
+### The scores
+
+- **After**: how good the card is in this role once its points are spent.
+- **AllSk**: the same, if the card had all the skills the role wants.
+- **Fit / FitSk**: how well the card suits the role overall: targets met, physique and After. Fit can
+  go above 100.
+
+### A worked example (made-up card)
+
+*Riley Example* is a winger with **Speed 84** and 40 progression points. Your manager gives **+3**.
+You want Speed **92 in matches** before anything else, so you add a forced target *Speed 92*.
+
+- Speed is in **Lower Body Strength**. Because of the manager boost (it applies once a stat is 83 or
+  above), Speed only needs to reach **89** in training to show 92 in matches.
+- That's 5 LBS levels: four at 1 point plus one at 2 = **6 points**. Speed goes 84 → 89 (92 in
+  matches). Kicking Power and Stamina go up by 5 too, because they're in the same category.
+- The other **34 points** go to the winger plan: S targets first, then A, then B, then leftovers.
+
+The screenshot at the top shows a plan for another made-up card: 64 points split into Shooting 13,
+Dribbling 13, Dexterity 4 and LBS 4 (28 + 28 + 4 + 4 = 64), with the forced target *Speed 92*
+listed in the Overview (already met by the card's base Speed) and an **F** next to the role in the
+table.
+
+Internals (scoring formulas, the full pipeline, file formats): [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md).
+
+---
+
+## Using the planner
+
+### Views and the table
+
+**Views (left side):** pick a role (e.g. CB, LWF-Cut, CF-Pace) to see every card's best build for it,
+ranked. **All** shows every card in every role it can play; **Shortlist** the best cards per role;
+**First 23** a full squad.
+
+**Scores in the table**
+
+- **After**: how good the card is in this role once its progression points are spent.
+- **AllSk**: the same, if the card had all the skills the role wants.
+- **Fit / FitSk**: how well the card suits the role overall (targets met, physique, After). Fit can go
+  above 100.
+- Click a column header to sort: highest first, then lowest first, then back to normal.
+
+### The Overview panel
+
+<img src="Docs/images/overview-panel.png" alt="The Overview panel: before/after scores, forced targets and training levels" width="340" align="right">
+
+Click a row to see, on the right:
+
+- the **training plan** (levels to buy per category; − / + then **Calculate** to pin levels yourself),
+- **key attributes** before and after,
+- the card's **positions** (green = natural, blue = trainable, lime outline = the position you're
+  viewing, ★ = the card's own position),
+- its **booster**,
+- its **forced targets** for this role.
+
+The **Boosters** tab ranks boosters for that card and role, and **Compare** puts two cards side by
+side.
+
+<br clear="right">
+
+### Boosters tab
+
+<img src="Docs/images/boosters-tab.png" alt="The Boosters tab ranking boosters for the selected card" width="340" align="right">
+
+For the selected card and role, the **Boosters** tab re-plans the card with each booster in turn and
+ranks them by how much they help, including how many points they free up. The card's current booster
+is marked, so you can see at a glance whether a different one would suit this role better.
+
+<br clear="right">
+
+### Shortlist and First 23
+
+**Build All Shortlists** picks the best cards for every role and then builds the First 23. Set the
+squad shape (how many defenders, midfielders, wingers…) in the First 23 editor.
+
+![The First 23 editor: squad shape boxes and a preview of the picked squad](Docs/images/first23-editor.png)
+
+### Filters and attribute rules
+
+The toolbar narrows the list (Natural / Trainable, New, points, style). **Filters ▾** has more,
+including **attribute rules** like `Speed ≥ 88` or `Height ≤ 180`:
+
+![The Filters menu with an attribute rule Speed ≥ 85](Docs/images/filters-rules.png)
+
+- Attribute rules check the value **after training for that role**, so the same card can pass as a
+  winger and fail as a centre-back.
+- Height, body, weak foot, form and skills use the card's own values.
+- Weak foot usage, weak foot accuracy, form and injury resistance use 1-based scales:
+  - weak foot usage: 1 Almost Never · 2 Rarely · 3 Occasionally · 4 Regularly
+  - weak foot accuracy: 1 Low · 2 Medium · 3 High · 4 Very High
+  - form: 1 Inconsistent · 2 Standard · 3 Unwavering
+  - injury resistance: 1 Low · 2 Medium · 3 High
+
+### Manager boost
+
+The **Mgr** box in the toolbar is your manager's boost (+N to every stat of 83 and above). The planner
+trains less where the boost already gets a stat there.
+
+### Forced targets (optional)
+
+Sometimes you want one stat at a set number first, for example a winger at Speed 92 whatever else
+happens, and only then spend the rest on the role's usual plan. A forced target does exactly that:
+
+- The planner trains the category that holds the attribute (Speed is in *Lower Body Strength*)
+  until the attribute reaches the target **in matches** (manager boost and booster included), or as
+  close as it can. Then the leftover points go to the normal plan.
+- With several targets, they are trained **in order**, top first. Training one category raises all
+  its attributes, so a later target in the same category may already be met.
+- If a target can't be reached, the planner stops at the closest value and says why in the
+  allocation log: not enough points, an attribute in that category at the 99 cap, or a value above
+  99 that only a booster can give.
+- **For a whole role:** Role editor → **Forced targets (optional)**. Every card planned for that
+  role uses them.
+- **For one card:** Overview panel → **Forced targets** → **Customise for this card**, then add,
+  reorder (↑ ↓) or remove targets. This card's list replaces the role's (an empty list means no
+  forced targets for this card). **Use role's targets** removes it again. These are saved in
+  `Settings/forced_targets.json`.
+- Cards planned with forced targets show a small **F** next to the role in the table.
+- Nothing changes unless you set targets. Levels you pin by hand in the Overview (**Levels**) take
+  priority: forced targets are skipped for that card while pins are set.
+
+![Forced targets in the Role editor: Speed 90 is trained before the S, A and B targets](Docs/images/role-editor-forced.png)
+
+### Exports
+
+The Export menu saves rankings, the current view, allocation logs and a defensive threat check to the
+**Exports** folder.
+
+---
+
+## Your player file
+
+The planner reads `.xlsx`, `.ods`, `.xls` or `.csv` files from the **Imports** folder and loads the
+**newest** one when it starts. Use any file name except `Player template` (copies of the template are
+ignored so its sample rows never load by mistake).
+
+The template (`Templates/Player template.xlsx`, also as `.csv`) has three sheets:
+
+- **Players**: the columns to fill in, with five clearly fake sample cards to replace.
+- **Columns**: what every column means and what values it takes.
+- **Read me**: the short version of this section.
+
+### What you need for each card
+
+| Columns | Required? | Notes |
+|---|---|---|
+| `name` | Yes | Rows without a name are skipped. Add 1st / 2nd … to tell versions of a player apart. |
+| `GK` … `CF` (13 position columns) | Yes, at least one per card | `N` = natural, `T` = trainable, blank = no. A card only appears in roles for positions marked here. |
+| The 26 attributes (`att_awareness` … `stamina`, incl. GK ones) | Yes | The card's **base** values, before training points or boosters. A missing value counts as 40. |
+| `progression_points` | Yes | Points available at max level. 0 or blank = nothing to plan. |
+| `player_id` | Yes, unique | Your shortlist and First 23 remember cards by it. |
+| `position`, `playstyle`, `height`, `strong_foot` | Recommended | Used for the card-position star, Fit, preferred playstyles and the winger foot bonus. |
+| `booster` | Optional | The card's booster name, e.g. `Regista`. |
+| Skills (`skill_1` … `skill_10`, `add_skill_1` … `add_skill_5`) | Optional | In-game skill names. Roles use them (required skills, cheaper targets for some skills). |
+| Weak foot, form, injury resistance, nationality, league, team, weight, age, overall | Optional | Used by filters, attribute rules and tie-breaks. |
+| Body measurements and physics (leg coverage radius, jumping height …) | Optional | Lower some role targets for the right physique and add to Fit. Leave blank if you don't have them. |
+
+### Excel tips
+
+- Save as **.xlsx** (or .ods) rather than .csv, and keep the `player_id` column formatted as **Text**.
+  Otherwise Excel can turn long IDs like `92000000003039` into `5.5E+13` and lose digits. (A leading
+  apostrophe in the ID is fine: only the digits are used.)
+- Keep the header row exactly as it is. Extra columns are ignored.
+- Close the file in Excel before clicking Reload.
+
+### Boosters
+
+Put the card's booster in the `booster` column, for example `Regista` (two boosters in one cell:
+`Regista, Duelling`). Keep the attribute columns at the card's base values: the planner adds the
+booster itself (**+1** to each of its four attributes in matches, even above 99) and doesn't train
+what the booster already gives. Unknown booster names are listed in the log.
+
+---
+
+## Settings and where files live
+
+Gear (⚙) → **Settings…**
+
+![The Settings window: player file types and startup defaults](Docs/images/settings-window.png)
+
+| Section | What you can set |
+|---|---|
+| Data folder | Your planner folder (the one holding Imports, Exports and Settings; leave empty to find it automatically), whether to load the newest player file on startup, and which file types count (CSV / XLS / XLSX / ODS, at least one). A new folder takes effect the next time you start the planner; file types apply on the next load. |
+| Startup defaults | Starting view, manager boost and scoring model, or "Last used". Applies the next time you start. |
+| Logs & maintenance | How many days to keep logs, **Open logs folder**. |
+
+### Your planner folder
+
+```
+(your planner folder)/
+├── Imports/       your player files (the newest loads on startup)
+├── Exports/       exported rankings, logs and checks
+├── Settings/      First 23 squad setups, manual levels and card forced targets
+└── PlannerData/   the planner's own files
+    ├── settings.json            preferences, shortlist, First 23 picks
+    ├── roles.user.json          your custom roles and role changes
+    ├── body_profiles.user.json  your custom body profiles
+    └── logs/                    crash and UI logs
+```
+
+Everything stays in this folder, so it's easy to back up. (One tiny file elsewhere,
+`%APPDATA%\eFootballProgressionPlanner\location.json`, just remembers where the folder is.)
+
+### Where is my Imports folder?
+
+The planner picks its folder like this, first match wins:
+
+1. **The folder you chose** in **Settings → Data folder** (Browse…). If you pick the `Imports` folder
+   itself by mistake, the planner uses the folder that contains it.
+2. **The downloaded version**: the folder you unzipped, next to `ProgressionPlanner.exe`. `Imports`
+   is already there, so nothing to set up, and you can move the whole folder (even to a USB stick).
+3. **Running from the source code**: the project's top folder, the one containing
+   `eFootballProgressionPlanner.sln`.
+
+To check, open **Settings → Data folder**: the **In use now** line shows the folder, and **Open folder**
+opens it. With no player file yet, the Welcome screen's **Open Imports folder** button takes you
+straight there.
+
+### Editing `settings.json` by hand
+
+Settings → **Open settings file**:
+
+1. **Close the planner first**: it saves its settings as you use it and would overwrite your edits.
+2. Edit and save. Small slips are fine: trailing commas, `//` comments and any capitalisation.
+   Numbers outside their allowed range are corrected when the planner starts.
+3. If the file can't be read at all, the planner keeps a copy as `settings.broken-<date-time>.json`,
+   starts with default settings and tells you, so nothing is lost. Broken custom role or body profile
+   files are set aside the same way.
+
+---
+
+## Customising roles and body profiles
+
+Gear → **Role editor…** lets you change any role or make your own:
+
+- **Targets** for each attribute in the S / A / B bands (what the planner trains towards).
+- **Required and core skills** for the role.
+- **Skill rules**: skills that make a target cheaper.
+- **Forced targets (optional)**: stats to train first for every card in the role (see
+  [Forced targets](#forced-targets-optional)).
+- **Body profiles**: physiques that lower some targets (e.g. long legs → less Tackling needed) and add
+  a Fit bonus for a good frame. Under **Body profiles** you can view the built-in profiles, customise
+  one (**Reset** returns to the original), duplicate one or start a new one, rename or delete your own,
+  and pick which profile each role uses. Deleting a profile that roles use asks first and lists them.
+
+![The Body profiles section of the Role editor](Docs/images/role-editor-body-profiles.png)
+
+Built-in roles stay as shipped; your changes are saved in `PlannerData` and apply straight away. The
+**Live preview** shows the effect on a card before you save.
+
+---
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| **Nothing loads / Welcome screen keeps showing** | Make sure your file is in the **Imports** folder, isn't called `Player template…`, and is one of the file types ticked in Settings → Data folder. Then click **Reload**. |
+| **"Couldn't read … it may be open and locked in Excel"** | Close the file in Excel or LibreOffice, then click Reload. |
+| **IDs look like `5.5E+13`** | Excel changed them when saving a CSV and the last digits are lost. Fix them from the original source, keep the column as Text, and save as .xlsx. |
+| **The app closes unexpectedly** | A crash report is saved in `PlannerData/logs` (Settings → **Open logs folder**) and a message tells you where. Include it if you report a problem. |
+| **A card is missing from a role** | Check its N/T mark for that position, and the toolbar filters (Natural/Trainable, attribute rules). |
+| **"Windows protected your PC"** | The app isn't code-signed. Click **More info**, then **Run anyway** (once). |
+
+## FAQ
+
+**Does the planner change my game or my files?** No. It only reads your player file and writes to its
+own folders (Exports, Settings, PlannerData).
+
+**Where does the player data come from?** From you. Fill in the template from the in-game card screens
+(or any source you're allowed to use).
+
+**Why does a card score differently in two roles?** Each role has its own targets and priorities, and
+the planner trains the card differently for each.
+
+**Can I disagree with a role's targets?** Yes: change them, or make your own role, in the Role editor.
+
+**Does it need the internet?** No. The planner works entirely offline and never connects to anything.
+
+**Does it work on Mac or Linux?** The release download is for Windows. On other systems, run it from
+the source code with the .NET 8 SDK (`dotnet run`); see [Getting started](#getting-started).
+
+---
+
+## Contributing
+
+Bug reports and ideas are welcome: open an issue on GitHub. If the app crashed, attach the crash
+report from `PlannerData/logs`. Please don't attach player files you aren't allowed to share.
+
+For code changes, see [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md) for how to build, test and release.
+Every change should build cleanly and pass the test suite (`dotnet test`).
+
+## Credits and licence
+
+Made by fans, for fans. eFootball is a trademark of Konami; this project is not affiliated with Konami
+and contains no game data.
+
+**Licence:** [MIT](LICENSE). You may use, change and share it; keep the copyright notice.

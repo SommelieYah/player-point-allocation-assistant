@@ -1,0 +1,80 @@
+# Builds and publishes a release when you push a version tag (e.g. v1.0.0).
+#   1. Bump <Version> in the .csproj and commit.
+#   2. git tag v1.0.0 && git push origin v1.0.0   (or create the tag in GitHub Desktop / on github.com)
+# Runs the tests, builds the self-contained Windows zip with the same script as
+# "Publish Release.bat", and attaches it to a GitHub Release for that tag.
+# "Run workflow" (manual) builds the zip as a downloadable artifact without making a release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PROJECT_DIR: "."
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          [xml]$xml = Get-Content -LiteralPath "$env:PROJECT_DIR/eFootballProgressionPlanner.csproj"
+          $version = ($xml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          if ($tag -ne $version) { throw "Tag v$tag doesn't match <Version>$version</Version> in the .csproj. Bump the version first." }
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build "$env:PROJECT_DIR/eFootballProgressionPlanner.sln" -c Release
+
+      - name: Test (one retry for timing-sensitive UI tests)
+        shell: pwsh
+        run: |
+          $sln = "$env:PROJECT_DIR/eFootballProgressionPlanner.sln"
+          dotnet test $sln -c Release --no-build --filter "Category!=TimingUi" --logger "console;verbosity=minimal"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::Some tests failed; retrying once (a few UI tests are timing-sensitive on busy machines)."
+            dotnet test $sln -c Release --no-build --filter "Category!=TimingUi" --logger "console;verbosity=minimal"
+            if ($LASTEXITCODE -ne 0) { throw "Tests failed twice." }
+          }
+
+      - name: Publish the release zip
+        shell: pwsh
+        run: pwsh -NoProfile -File "$env:PROJECT_DIR/Tools/publish-release.ps1"
+
+      - name: Keep the zip as a workflow artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-zip
+          path: ${{ env.PROJECT_DIR }}/dist/*.zip
+          if-no-files-found: error
+
+      - name: Create the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem -Path "$env:PROJECT_DIR/dist" -Filter *.zip | Select-Object -First 1
+          $notes = @"
+          Download **$($zip.Name)**, unzip it anywhere and run **ProgressionPlanner.exe** (no install needed).
+          Windows may say "Windows protected your PC" because the app isn't code-signed: click **More info → Run anyway**.
+          Unofficial fan-made tool, not affiliated with Konami. You supply your own player data.
+          "@
+          gh release create "${{ github.ref_name }}" "$($zip.FullName)" --title "Progression Planner ${{ github.ref_name }}" --notes $notes --verify-tag

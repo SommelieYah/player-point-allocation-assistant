@@ -1,0 +1,24 @@
+{
+  // F5 = build (Debug) and start the app with the debugger attached.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run planner (Debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/bin/Debug/net8.0/eFootballProgressionPlanner.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true
+    },
+    {
+      "name": "Attach to running planner",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "eFootballProgressionPlanner.exe"
+    }
+  ]
+}

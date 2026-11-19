@@ -1,0 +1,4016 @@
+{
+  "Version": 2,
+  "Roles": [
+    {
+      "Name": "GK",
+      "Notes": "B folded into A: catching/parrying rise with GK3/GK2 while buying S/A. No kicking/throwing distribution skills are required or scored.",
+      "Position": "GK",
+      "Family": "Gk",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "gk_awareness": 95,
+          "gk_reflexes": 90,
+          "gk_reach": 90
+        },
+        "A": {
+          "gk_catching": 85,
+          "gk_parrying": 85
+        },
+        "B": {}
+      },
+      "RequiredSkills": [],
+      "SkillRules": [],
+      "BodyCutProfile": "Goalkeeper",
+      "BodyFitProfile": "Goalkeeper",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "gk_awareness",
+        "gk_reflexes",
+        "gk_reach",
+        "jumping",
+        "gk_catching",
+        "gk_parrying"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "GK-Sub",
+      "Notes": "B folded into A: catching/parrying rise with GK3/GK2 while buying S/A. No kicking/throwing distribution skills are required or scored.",
+      "Position": "GK",
+      "Family": "Gk",
+      "IsSub": true,
+      "SubOf": "GK",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "gk_awareness": 95,
+          "gk_reflexes": 90,
+          "gk_reach": 90
+        },
+        "A": {
+          "gk_catching": 85,
+          "gk_parrying": 85
+        },
+        "B": {}
+      },
+      "RequiredSkills": [],
+      "SkillRules": [],
+      "BodyCutProfile": "Goalkeeper",
+      "BodyFitProfile": "Goalkeeper",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "gk_awareness",
+        "gk_reflexes",
+        "gk_reach",
+        "jumping",
+        "gk_catching",
+        "gk_parrying"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CB",
+      "Notes": "Long Ball Counter deep-block CB: DA + Tackling core; Heading 89 / PC / Accel to win lobs and stay with dribblers; top speed secondary; Jump first spare-point sink.",
+      "Position": "CB",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "heading": 89,
+          "physical_contact": 85,
+          "acceleration": 88
+        },
+        "B": {
+          "speed": 90,
+          "aggression": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Blocker",
+        "Aerial Superiority",
+        "Man Marking"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "LongReachTackle",
+        "AcrobaticClearance",
+        "Fortress"
+      ],
+      "BodyCutProfile": "CentreBack",
+      "BodyFitProfile": "CentreBackFrame",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "jumping",
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CB-Sub",
+      "Notes": "Long Ball Counter deep-block CB: DA + Tackling core; Heading 89 / PC / Accel to win lobs and stay with dribblers; top speed secondary; Jump first spare-point sink.",
+      "Position": "CB",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "CB",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "heading": 89,
+          "physical_contact": 85,
+          "acceleration": 88
+        },
+        "B": {
+          "speed": 90,
+          "aggression": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Blocker",
+        "Aerial Superiority",
+        "Man Marking"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "LongReachTackle",
+        "AcrobaticClearance",
+        "Fortress"
+      ],
+      "BodyCutProfile": "CentreBack",
+      "BodyFitProfile": "CentreBackFrame",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "jumping",
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LB-Def",
+      "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
+      "Position": "LB",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 90,
+          "tackling": 90
+        },
+        "A": {
+          "acceleration": 88,
+          "def_engagement": 85
+        },
+        "B": {
+          "physical_contact": 85,
+          "heading": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Sliding Tackle",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "LongReachTackle"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "Defensive Full-back"
+      ]
+    },
+    {
+      "Name": "LB-Def-Sub",
+      "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
+      "Position": "LB",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "LB-Def",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "acceleration": 88,
+          "def_engagement": 85
+        },
+        "B": {
+          "physical_contact": 85,
+          "heading": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Sliding Tackle",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "LongReachTackle"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "Defensive Full-back"
+      ]
+    },
+    {
+      "Name": "RB-Def",
+      "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
+      "Position": "RB",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 90,
+          "tackling": 90
+        },
+        "A": {
+          "acceleration": 88,
+          "def_engagement": 85
+        },
+        "B": {
+          "physical_contact": 85,
+          "heading": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Sliding Tackle",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "LongReachTackle"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "Defensive Full-back"
+      ]
+    },
+    {
+      "Name": "RB-Def-Sub",
+      "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
+      "Position": "RB",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "RB-Def",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "acceleration": 88,
+          "def_engagement": 85
+        },
+        "B": {
+          "physical_contact": 85,
+          "heading": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Sliding Tackle",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "LongReachTackle"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "Defensive Full-back"
+      ]
+    },
+    {
+      "Name": "LMF-Def",
+      "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
+      "Position": "LMF",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "speed": 90,
+          "acceleration": 88
+        },
+        "B": {
+          "heading": 89,
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Blocker",
+        "Man Marking",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "CentreBackFrame",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LMF-Def-Sub",
+      "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
+      "Position": "LMF",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "LMF-Def",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "speed": 90,
+          "acceleration": 88
+        },
+        "B": {
+          "heading": 89,
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Blocker",
+        "Man Marking",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "CentreBackFrame",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RMF-Def",
+      "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
+      "Position": "RMF",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "speed": 90,
+          "acceleration": 88
+        },
+        "B": {
+          "heading": 89,
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Blocker",
+        "Man Marking",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "CentreBackFrame",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RMF-Def-Sub",
+      "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
+      "Position": "RMF",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "RMF-Def",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "speed": 90,
+          "acceleration": 88
+        },
+        "B": {
+          "heading": 89,
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Blocker",
+        "Man Marking",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "CentreBackFrame",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LMF-Drib",
+      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Position": "LMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "ball_control": 86,
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "physical_contact": 89,
+          "acceleration": 90
+        },
+        "B": {
+          "speed": 90,
+          "low_pass": 82,
+          "lofted_pass": 82
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "low_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LMF-Drib-Sub",
+      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Position": "LMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LMF-Drib",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "ball_control": 86,
+          "dribbling": 91,
+          "tight_possession": 90
+        },
+        "A": {
+          "acceleration": 90,
+          "balance": 89,
+          "physical_contact": 89
+        },
+        "B": {
+          "speed": 90,
+          "att_awareness": 85,
+          "finishing": 80
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "low_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RMF-Drib",
+      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Position": "RMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "ball_control": 86,
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "physical_contact": 89,
+          "acceleration": 90
+        },
+        "B": {
+          "speed": 90,
+          "low_pass": 82,
+          "lofted_pass": 82
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "low_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RMF-Drib-Sub",
+      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Position": "RMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RMF-Drib",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "ball_control": 86,
+          "dribbling": 91,
+          "tight_possession": 90
+        },
+        "A": {
+          "acceleration": 90,
+          "balance": 89,
+          "physical_contact": 89
+        },
+        "B": {
+          "speed": 90,
+          "att_awareness": 85,
+          "finishing": 80
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "low_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "DMF-Def",
+      "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 90,
+          "tackling": 88
+        },
+        "A": {
+          "acceleration": 88,
+          "def_engagement": 85,
+          "aggression": 85
+        },
+        "B": {
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Blocker",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "The Destroyer"
+      ]
+    },
+    {
+      "Name": "DMF-Def-Sub",
+      "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "DMF-Def",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "acceleration": 88,
+          "def_engagement": 85,
+          "aggression": 85
+        },
+        "B": {
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Blocker",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "The Destroyer"
+      ]
+    },
+    {
+      "Name": "DMF-Pivot",
+      "Notes": "Starts as DMF-Def, drops to CB when leading. S = shared defensive core (between pure DMF and pure CB). A = CB aerial insurance (heading + PC). B = screen mobility (accel); Sub adds recovery speed. Card must be usable at both CB and DMF.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": true,
+      "Floors": {
+        "S": {
+          "def_awareness": 92,
+          "tackling": 90
+        },
+        "A": {
+          "heading": 89,
+          "physical_contact": 85,
+          "def_engagement": 85
+        },
+        "B": {
+          "acceleration": 88
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Blocker",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "Anchor Man"
+      ]
+    },
+    {
+      "Name": "DMF-Pivot-Sub",
+      "Notes": "Starts as DMF-Def, drops to CB when leading. S = shared defensive core (between pure DMF and pure CB). A = CB aerial insurance (heading + PC). B = screen mobility (accel); Sub adds recovery speed. Card must be usable at both CB and DMF.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "DMF-Pivot",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": true,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "heading": 89,
+          "physical_contact": 85,
+          "def_engagement": 85
+        },
+        "B": {
+          "acceleration": 88,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Blocker",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      },
+      "PreferredPlaystyles": [
+        "Anchor Man"
+      ]
+    },
+    {
+      "Name": "DMF-Launch",
+      "Notes": "Long Ball Counter launcher: DA + Lofted Pass core; Low Pass; Accel and PC secondary.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 90,
+          "lofted_pass": 88
+        },
+        "A": {
+          "low_pass": 85
+        },
+        "B": {
+          "acceleration": 88,
+          "physical_contact": 85,
+          "ball_control": 82
+        }
+      },
+      "RequiredSkills": [
+        "Through Passing",
+        "One-touch Pass",
+        "Weighted Pass",
+        "Interception"
+      ],
+      "SkillRules": [
+        "OneTouchPass",
+        "LongReachTackle",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Through Passing"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "tackling",
+        "aggression",
+        "lofted_pass",
+        "low_pass",
+        "acceleration"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.75,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.45,
+        "A": 0.3,
+        "B": 0.25
+      },
+      "AbWeights": {
+        "A": 1,
+        "B": 1.2
+      }
+    },
+    {
+      "Name": "DMF-Launch-Sub",
+      "Notes": "Long Ball Counter launcher: DA + Lofted Pass core; Low Pass; Accel and PC secondary.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "DMF-Launch",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "lofted_pass": 90
+        },
+        "A": {
+          "low_pass": 85
+        },
+        "B": {
+          "acceleration": 88,
+          "physical_contact": 85,
+          "ball_control": 82
+        }
+      },
+      "RequiredSkills": [
+        "Through Passing",
+        "One-touch Pass",
+        "Weighted Pass",
+        "Interception"
+      ],
+      "SkillRules": [
+        "OneTouchPass",
+        "LongReachTackle",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Through Passing"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "tackling",
+        "aggression",
+        "lofted_pass",
+        "low_pass",
+        "acceleration"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.75,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.45,
+        "A": 0.3,
+        "B": 0.25
+      },
+      "AbWeights": {
+        "A": 1,
+        "B": 1.2
+      }
+    },
+    {
+      "Name": "DMF",
+      "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": false,
+      "InShortlist": false,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 90,
+          "tackling": 88
+        },
+        "A": {
+          "acceleration": 88
+        },
+        "B": {
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Blocker",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.55
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "DMF-Sub",
+      "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
+      "Position": "DMF",
+      "Family": "Defence",
+      "IsSub": true,
+      "SubOf": "DMF",
+      "InShortlist": false,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 95,
+          "tackling": 90
+        },
+        "A": {
+          "acceleration": 88
+        },
+        "B": {
+          "physical_contact": 85
+        }
+      },
+      "RequiredSkills": [
+        "Interception",
+        "Man Marking",
+        "Blocker",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "Blocker",
+        "AerialFort",
+        "LongReachTackle",
+        "Fortress"
+      ],
+      "BodyCutProfile": "DefensiveLine",
+      "BodyFitProfile": "DefensiveLine",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": true,
+      "ResidualSinks": [
+        "physical_contact",
+        "def_awareness",
+        "def_engagement",
+        "tackling",
+        "aggression",
+        "speed",
+        "acceleration",
+        "heading",
+        "jumping",
+        "lofted_pass"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.8,
+        "B": 0.5
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 2,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LB-Off",
+      "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
+      "Position": "LB",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": false,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "ball_control": 92,
+          "lofted_pass": 85
+        },
+        "B": {
+          "tight_possession": 86
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Pinpoint Crossing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LB-Off-Sub",
+      "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
+      "Position": "LB",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LB-Off",
+      "InShortlist": false,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "ball_control": 92,
+          "lofted_pass": 90
+        },
+        "B": {
+          "tight_possession": 86
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Pinpoint Crossing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RB-Off",
+      "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
+      "Position": "RB",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": false,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "ball_control": 92,
+          "lofted_pass": 85
+        },
+        "B": {
+          "tight_possession": 86
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Pinpoint Crossing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RB-Off-Sub",
+      "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
+      "Position": "RB",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RB-Off",
+      "InShortlist": false,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "ball_control": 92,
+          "lofted_pass": 90
+        },
+        "B": {
+          "tight_possession": 86
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Pinpoint Crossing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "Interception",
+        "Blocker"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CMF",
+      "Notes": "S = def awareness + tackling (no engagement floor); Passing A; Dribbling/Dexterity B.",
+      "Position": "CMF",
+      "Family": "Mid",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "def_awareness": 88,
+          "tackling": 85
+        },
+        "A": {
+          "low_pass": 85,
+          "lofted_pass": 85
+        },
+        "B": {
+          "acceleration": 88,
+          "ball_control": 92
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler",
+        "Interception"
+      ],
+      "SkillRules": [
+        "OneTouchPass",
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.92,
+        "A": 0.85,
+        "B": 0.6
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.32,
+        "B": 0.18
+      },
+      "AbWeights": {
+        "A": 1.6,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CMF-Sub",
+      "Notes": "Impact sub: S = Dexterity + Defending bite; A = pure Passing; B = speed + Dribbling.",
+      "Position": "CMF",
+      "Family": "Mid",
+      "IsSub": true,
+      "SubOf": "CMF",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "aggression": 92
+        },
+        "A": {
+          "low_pass": 85,
+          "lofted_pass": 85
+        },
+        "B": {
+          "speed": 90,
+          "ball_control": 92
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler",
+        "Interception"
+      ],
+      "SkillRules": [
+        "OneTouchPass",
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.92,
+        "A": 0.85,
+        "B": 0.6
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.32,
+        "B": 0.18
+      },
+      "AbWeights": {
+        "A": 1.6,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF",
+      "Notes": "Dribbling S; Dexterity A; finishing/speed B.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "ball_control": 92
+        },
+        "B": {
+          "speed": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "One-touch Pass",
+        "Through Passing",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Sub",
+      "Notes": "Dribbling S; Dexterity A; finishing/speed B.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "AMF",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "ball_control": 92
+        },
+        "B": {
+          "speed": 90,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "One-touch Pass",
+        "Through Passing"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Pass",
+      "Notes": "S = Passing only (no attacking awareness); A = ball control primary.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "lofted_pass": 88
+        },
+        "A": {
+          "ball_control": 90
+        },
+        "B": {
+          "balance": 85,
+          "finishing": 80
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler",
+        "Double Touch"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Pass-Sub",
+      "Notes": "S = Passing only (no attacking awareness); A = ball control primary.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "AMF-Pass",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "lofted_pass": 90
+        },
+        "A": {
+          "ball_control": 90
+        },
+        "B": {
+          "finishing": 85,
+          "acceleration": 88
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "One-touch Pass",
+        "Through Passing",
+        "Outside Curler"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Drib",
+      "Notes": "Carry / create under pressure (dribbling threshold pack). S: BC 86 first-touch unlock, Drib 90 / TP 90 soft knees. A: Balance 89 step, PC 89 contact floor, Accel 90. B: Speed 90, link-play residual.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "ball_control": 86,
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "physical_contact": 89,
+          "acceleration": 90
+        },
+        "B": {
+          "speed": 90,
+          "att_awareness": 85,
+          "low_pass": 82
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Marseille Turn",
+        "First-time Shot",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Drib-Sub",
+      "Notes": "Same dribbling floors as AMF-Drib plus more explosion (Accel 91, Drib 91); finishing as B.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "AMF-Drib",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "ball_control": 86,
+          "dribbling": 91,
+          "tight_possession": 90
+        },
+        "A": {
+          "acceleration": 90,
+          "balance": 89,
+          "physical_contact": 89
+        },
+        "B": {
+          "speed": 90,
+          "finishing": 85,
+          "att_awareness": 88
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Marseille Turn",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Speed",
+      "Notes": "Late runs / box arrivals.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "finishing": 88
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 88
+        },
+        "B": {
+          "tight_possession": 85,
+          "balance": 85,
+          "physical_contact": 80
+        }
+      },
+      "RequiredSkills": [
+        "First-time Shot",
+        "Long-range Shooting",
+        "Through Passing",
+        "Double Touch"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "AMF-Speed-Sub",
+      "Notes": "Late runs / box arrivals.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "AMF-Speed",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "finishing": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 88
+        },
+        "B": {
+          "tight_possession": 86,
+          "balance": 88,
+          "physical_contact": 80
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "First-time Shot",
+        "Long-range Shooting",
+        "Through Passing"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "low_pass",
+        "lofted_pass",
+        "acceleration",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LWF-Cut",
+      "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LWF-Cut-Sub",
+      "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LWF-Cut",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RWF-Cut",
+      "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RWF-Cut-Sub",
+      "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RWF-Cut",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LWF-Inside",
+      "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "finishing": 90,
+          "curl": 85,
+          "tight_possession": 86
+        },
+        "B": {
+          "ball_control": 86,
+          "balance": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Long Range Curler",
+        "Double Touch",
+        "Long-range Shooting",
+        "Phenomenal Finishing"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "PhenomenalFinishing",
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "dribbling",
+        "tight_possession",
+        "finishing",
+        "curl",
+        "ball_control",
+        "balance",
+        "kicking_power",
+        "acceleration",
+        "att_awareness",
+        "physical_contact"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "PreferInvertedFoot": true
+    },
+    {
+      "Name": "LWF-Inside-Sub",
+      "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "finishing": 90,
+          "curl": 85,
+          "tight_possession": 86
+        },
+        "B": {
+          "ball_control": 86,
+          "balance": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Long Range Curler",
+        "Double Touch",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "PhenomenalFinishing",
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "dribbling",
+        "tight_possession",
+        "finishing",
+        "curl",
+        "ball_control",
+        "balance",
+        "kicking_power",
+        "acceleration",
+        "att_awareness",
+        "physical_contact"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "PreferInvertedFoot": true,
+      "SubOf": "LWF-Inside"
+    },
+    {
+      "Name": "RWF-Inside",
+      "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "finishing": 90,
+          "curl": 85,
+          "tight_possession": 86
+        },
+        "B": {
+          "ball_control": 86,
+          "balance": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Long Range Curler",
+        "Double Touch",
+        "Long-range Shooting",
+        "Phenomenal Finishing"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "PhenomenalFinishing",
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "dribbling",
+        "tight_possession",
+        "finishing",
+        "curl",
+        "ball_control",
+        "balance",
+        "kicking_power",
+        "acceleration",
+        "att_awareness",
+        "physical_contact"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "PreferInvertedFoot": true
+    },
+    {
+      "Name": "RWF-Inside-Sub",
+      "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "finishing": 90,
+          "curl": 85,
+          "tight_possession": 86
+        },
+        "B": {
+          "ball_control": 86,
+          "balance": 89,
+          "speed": 90
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Long Range Curler",
+        "Double Touch",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "PhenomenalFinishing",
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "dribbling",
+        "tight_possession",
+        "finishing",
+        "curl",
+        "ball_control",
+        "balance",
+        "kicking_power",
+        "acceleration",
+        "att_awareness",
+        "physical_contact"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "PreferInvertedFoot": true,
+      "SubOf": "RWF-Inside"
+    },
+    {
+      "Name": "LWF-Cross",
+      "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "lofted_pass": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Pinpoint Crossing",
+        "Outside Curler",
+        "One-touch Pass",
+        "Double Touch"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "LWF-Cross-Sub",
+      "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LWF-Cross",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "lofted_pass": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Pinpoint Crossing",
+        "Outside Curler",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RWF-Cross",
+      "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "lofted_pass": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Pinpoint Crossing",
+        "Outside Curler",
+        "One-touch Pass",
+        "Double Touch"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "RWF-Cross-Sub",
+      "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RWF-Cross",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "speed": 90
+        },
+        "A": {
+          "lofted_pass": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Pinpoint Crossing",
+        "Outside Curler",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "PinpointCrossingCross",
+        "TrackBack",
+        "GameChangingPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "SS",
+      "Notes": "Dexterity + Dribbling (BC) S; LBS A; balance (Dexterity dual-use) + finishing B.",
+      "Position": "SS",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "balance": 90,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "First-time Shot",
+        "One-touch Pass",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "SS-Sub",
+      "Notes": "Dexterity + Dribbling (BC) S; LBS A; balance (Dexterity dual-use) + finishing B.",
+      "Position": "SS",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "SS",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 92
+        },
+        "B": {
+          "balance": 90,
+          "finishing": 90
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "First-time Shot",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Pace",
+      "Notes": "Dexterity + Shooting on S (awareness + accel + finishing); speed A; Dribbling B.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "finishing": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 86,
+          "dribbling": 85
+        },
+        "B": {
+          "physical_contact": 80
+        }
+      },
+      "RequiredSkills": [
+        "First-time Shot",
+        "Double Touch",
+        "Long-range Shooting",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Pace-Sub",
+      "Notes": "Dexterity + Shooting on S (awareness + accel + finishing); speed A; Dribbling B.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "CF-Pace",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "finishing": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "speed": 90,
+          "ball_control": 86,
+          "dribbling": 85
+        },
+        "B": {
+          "physical_contact": 80
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "First-time Shot",
+        "Double Touch",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "PaceAttacker",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Trgt",
+      "Notes": "Aerial pair spans S to A via heading buys; awareness + finishing A; Dribbling B.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "heading": 89,
+          "physical_contact": 85
+        },
+        "A": {
+          "att_awareness": 90,
+          "finishing": 90,
+          "ball_control": 86
+        },
+        "B": {
+          "balance": 85
+        }
+      },
+      "RequiredSkills": [
+        "First-time Shot",
+        "Heading",
+        "Aerial Superiority",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot"
+      ],
+      "BodyCutProfile": "TargetForward",
+      "BodyFitProfile": "TargetForward",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Trgt-Sub",
+      "Notes": "Aerial pair spans S to A via heading buys; awareness + finishing A; Dribbling B.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "CF-Trgt",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "heading": 89,
+          "physical_contact": 85
+        },
+        "A": {
+          "att_awareness": 90,
+          "finishing": 90,
+          "ball_control": 86
+        },
+        "B": {
+          "balance": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "First-time Shot",
+        "Heading",
+        "Aerial Superiority"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot"
+      ],
+      "BodyCutProfile": "TargetForward",
+      "BodyFitProfile": "TargetForward",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Drib",
+      "Notes": "Slalom dribbler through a defence: Dribbling, Tight Possession and Acceleration (on-ball speed pick-up) core; Finishing, Balance (ride challenges), Speed (top speed with the ball = Speed + Dribbling), Ball Control; then PC, Att Awareness, Curl.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "tight_possession": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "finishing": 90,
+          "balance": 89,
+          "speed": 90,
+          "ball_control": 86
+        },
+        "B": {
+          "physical_contact": 85,
+          "att_awareness": 90,
+          "curl": 80
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Sole Control",
+        "First-time Shot",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Drib-Sub",
+      "Notes": "Slalom dribbler through a defence: Dribbling, Tight Possession and Acceleration (on-ball speed pick-up) core; Finishing, Balance (ride challenges), Speed (top speed with the ball = Speed + Dribbling), Ball Control; then PC, Att Awareness, Curl.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "CF-Drib",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "tight_possession": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "finishing": 90,
+          "balance": 89,
+          "speed": 90,
+          "ball_control": 86
+        },
+        "B": {
+          "physical_contact": 85,
+          "att_awareness": 90,
+          "curl": 80
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Sole Control",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Bal",
+      "Notes": "Balance 95 as primary S/A identity (stay upright + finish). Balance is in both S and A, so it carries both bands' weight.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "balance": 95,
+          "finishing": 90,
+          "ball_control": 86
+        },
+        "A": {
+          "balance": 95,
+          "tight_possession": 90,
+          "physical_contact": 89
+        },
+        "B": {
+          "dribbling": 90,
+          "att_awareness": 90,
+          "acceleration": 90
+        }
+      },
+      "RequiredSkills": [
+        "First-time Shot",
+        "Double Touch",
+        "Long-range Shooting",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    },
+    {
+      "Name": "CF-Bal-Sub",
+      "Notes": "Balance 95 as primary S/A identity (stay upright + finish). Balance is in both S and A, so it carries both bands' weight.",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "CF-Bal",
+      "InShortlist": true,
+      "RequiresDualCbDmfAffinity": false,
+      "Floors": {
+        "S": {
+          "balance": 95,
+          "finishing": 90,
+          "ball_control": 86
+        },
+        "A": {
+          "balance": 95,
+          "acceleration": 90,
+          "tight_possession": 90
+        },
+        "B": {
+          "dribbling": 91,
+          "physical_contact": 89,
+          "att_awareness": 90
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "First-time Shot",
+        "Double Touch",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      }
+    }
+  ]
+}

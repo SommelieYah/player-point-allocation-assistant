@@ -1,0 +1,27 @@
+Progression Planner for eFootball
+=================================
+An unofficial, fan-made tool. Not affiliated with Konami.
+You supply your own player data.
+
+How to start
+------------
+1. Unzip this folder anywhere you like (for example Documents\ProgressionPlanner).
+   Don't run it from inside the zip.
+2. Double-click ProgressionPlanner.exe.
+3. Windows may show "Windows protected your PC" because the app isn't code-signed.
+   Click "More info", then "Run anyway". You only need to do this once.
+4. The Welcome screen walks you through creating your player file from the template
+   (Templates\Player template.xlsx). Fill it in, save it in the Imports folder, click Reload.
+
+Where your data goes
+--------------------
+Everything stays in this folder, next to the app:
+  Imports\      your player files (the newest one loads at start-up)
+  Exports\      rank exports, allocation logs, threat checks
+  Settings\     First 23 profiles and manual levels
+  PlannerData\  settings, your custom roles and body profiles, logs
+To move or back up the app, copy the whole folder. To upgrade, unzip the new version and
+copy your Imports, Settings and PlannerData folders into it.
+
+If something goes wrong, the app shows a message and saves details in PlannerData\logs.
+See README.md for the full guide.

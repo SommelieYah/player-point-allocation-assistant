@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Windows batch files need CRLF line endings
+*.bat text eol=crlf
+
+# Test reference files: same line endings on every machine
+*.golden.txt text eol=lf

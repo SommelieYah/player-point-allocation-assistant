@@ -1,0 +1,30 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="eFootballProgressionPlanner.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://eFootballProgressionPlanner/Themes/AppTheme.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <!-- Tooltips (all windows, incl. the Name-cell card): slate panel, no bright frame -->
+    <Style Selector="ToolTip">
+      <Setter Property="Background" Value="{DynamicResource Brush.ToolTipBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.ToolTipBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <!-- Text box placeholders readable on the dark surfaces -->
+    <Style Selector="TextBox /template/ TextBlock#PART_Watermark">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextFaint}" />
+    </Style>
+  </Application.Styles>
+</Application>

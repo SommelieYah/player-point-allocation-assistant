@@ -1,0 +1,38 @@
+{
+  // Terminal → Run Task… (Ctrl+Shift+B runs "build").
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/eFootballProgressionPlanner.sln", "-c", "Debug"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "test: all (~9 min)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/eFootballProgressionPlanner.sln", "-c", "Release"],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "test: role snapshot (~3 min)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/eFootballProgressionPlanner.sln", "-c", "Release",
+               "--filter", "FullyQualifiedName~RoleSnapshotTests"],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "open logs folder",
+      "type": "shell",
+      "windows": { "command": "explorer \"$env:LOCALAPPDATA\\eFootballProgressionPlanner\\logs\"" },
+      "command": "echo Logs are in %LOCALAPPDATA%/eFootballProgressionPlanner/logs",
+      "problemMatcher": []
+    }
+  ]
+}

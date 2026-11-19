@@ -1,0 +1,19 @@
+# --- Build output ---
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# --- Release builds (Publish Release.bat / Tools/publish-release.ps1) ---
+dist/
+*.zip
+
+# --- Your own data: the planner creates these folders next to the project. Never commit them:
+#     they hold your player files, squads, settings and logs. ---
+Imports/
+Exports/
+Settings/
+PlannerData/
+efp_path_debug.txt
