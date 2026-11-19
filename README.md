@@ -168,7 +168,11 @@ Dribbling 13, Dexterity 4 and LBS 4 (28 + 28 + 4 + 4 = 64), with the forced targ
 listed in the Overview (already met by the card's base Speed) and an **F** next to the role in the
 table.
 
-Internals (scoring formulas, the full pipeline, file formats): [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md).
+**Want the reasoning?** [How the planner thinks](Docs/HOW_IT_WORKS.md) explains every step in plain
+English: why categories cost what they do, how targets are adjusted for skills and physique, how the
+scores are worked out, and where each number comes from (and how sure we are of it).
+
+Internals (exact formulas, file formats, tests): [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md).
 
 ---
 

@@ -252,6 +252,8 @@ eFootballProgressionPlanner.Tests/          xUnit + Avalonia headless UI tests
 ## Further reading
 
 - `AGENTS.md`: architecture and working conventions (also for AI coding agents).
+- `Docs/HOW_IT_WORKS.md`: the plain-English explanation for players (keep it in step when rules,
+  targets or scoring change).
 - `Docs/PROGRESSION_RULES_REFERENCE.md`: verified rules and known issues.
 - `Docs/GAME_KNOWLEDGE_VALIDATION.md` §7: tested skill effects and thresholds (specs in
   `GameKnowledgeRulesTests`).
