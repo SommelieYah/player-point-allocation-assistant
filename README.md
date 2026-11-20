@@ -81,12 +81,22 @@ With no player file yet, the planner opens on a **Welcome** screen:
 
 ![The Welcome screen with buttons to create, open or load a player file](Docs/images/welcome-panel.png)
 
+**Want to look around first?** Click **Try it with sample players**. It loads a squad of 177 invented
+players so you can explore every view, click rows to see their training plans and build a First 23,
+without typing anything. A blue banner reminds you they aren't your cards. **Close samples** (or
+restarting the planner) takes you back here, and nothing about them is kept as your own file.
+
+When you're ready for your own cards:
+
 1. Click **Create my player file from the template**. It puts a copy called `My players.xlsx` in
    your **Imports** folder and opens it.
 2. Fill it in: one row per card (see [Your player file](#your-player-file)), then save and close it.
 3. Click **Reload**. From then on the planner opens the newest player file in Imports by itself.
 
 **Getting started** in the gear menu (⚙) shows these steps again at any time.
+
+**Not sure what a role is?** Hover any role in the list on the left (CB, LWF-Cut, CF-Trgt…) for a
+one-line description, and hover a column header (After, Fit, Δ#1…) to see what that number means.
 
 ---
 

@@ -131,8 +131,8 @@ Possession, Finishing, Low/Lofted Pass, Heading) give much less per point above 
 
 A **role** is a way of playing a position: **CF-Pace** (a runner in behind), **CF-Trgt** (a target
 man), **LWF-Cut** (a winger who cuts inside), **DMF-Launch** (a deep long passer) and so on. There are
-56 built-in roles (28 starters and a "-Sub" version of each), and you can edit them or make your own in
-the **Role editor**.
+60 built-in roles (30 starters and a "-Sub" version of each). Hover a role in the list on the left
+for a one-line description of it. You can edit any role, or make your own, in the **Role editor**.
 
 Each role lists the attributes it cares about, with an **in-match target**, in three bands:
 

@@ -2039,7 +2039,7 @@
                               Content="{Binding Label}"
                               Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectNavItemCommand}"
                               CommandParameter="{Binding Id}"
-                              ToolTip.Tip="{Binding Id}" />
+                              ToolTip.Tip="{Binding Tip}" />
 
                       <!-- Group: GK / DEF / MID / ATT -->
                       <StackPanel IsVisible="{Binding HasChildren}">
@@ -2066,7 +2066,7 @@
                                       Content="{Binding Label}"
                                       Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectNavItemCommand}"
                                       CommandParameter="{Binding Id}"
-                                      ToolTip.Tip="{Binding Id}">
+                                      ToolTip.Tip="{Binding Tip}">
                                 <Button.ContextMenu>
                                   <ContextMenu>
                                     <MenuItem Header="Edit First 23 profile…"
@@ -3055,6 +3055,22 @@
         <!-- Data grid -->
         <DockPanel LastChildFill="True"
                    MinWidth="320" HorizontalAlignment="Stretch">
+          <!-- Sample players loaded (Welcome → Try it with sample players) -->
+          <Border Name="SampleBanner" DockPanel.Dock="Top" IsVisible="{Binding IsSampleData}"
+                  Margin="0,0,0,4" Padding="10,6" CornerRadius="6" BorderThickness="1"
+                  Background="{DynamicResource Brush.InfoSoft}" BorderBrush="{DynamicResource Brush.InfoBorder}">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="toolbar-primary" Content="Create my player file"
+                        Command="{Binding CreatePlayerFileFromTemplateCommand}" />
+                <Button Classes="toolbar" Content="Close samples"
+                        Command="{Binding LeaveSamplePlayersCommand}" />
+              </StackPanel>
+              <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12"
+                         Foreground="{DynamicResource Brush.InfoText}"
+                         Text="You're exploring invented sample players, not your cards. Click any row to see its plan. When you're ready, create your own player file." />
+            </DockPanel>
+          </Border>
           <!-- Pinned header row (not DataGrid template — full label text, no sort glyph) -->
           <Border Classes="header-strip" DockPanel.Dock="Top" x:Name="HeaderStrip" IsVisible="False" Height="0" Margin="0" Padding="0">
             <DockPanel LastChildFill="True">
@@ -3068,7 +3084,7 @@
                            ToolTip.Tip="Player name (abbreviated). Hover cell for full name."
                            PointerPressed="OnHeaderSortClick" />
                 <TextBlock Grid.Column="1" Classes="header-cell" Text="Role" Tag="Role"
-                           ToolTip.Tip="Methodology / build role used for progression and scoring."
+                           ToolTip.Tip="The role this card is planned and scored for. Hover a role in the list on the left to see what it does."
                            PointerPressed="OnHeaderSortClick" />
                 <Border Grid.Column="1" HorizontalAlignment="Right" Width="1" Background="#40FFFFFF" Margin="0,2" />
               </Grid>
@@ -3124,7 +3140,7 @@
                            ToolTip.Tip="After − Before score improvement from training."
                            PointerPressed="OnHeaderSortClick" />
                   <TextBlock Grid.Column="9" Classes="header-cell" Text="Def" Tag="Def"
-                           ToolTip.Tip="Deficit: remaining P0 shortfalls for this methodology."
+                           ToolTip.Tip="Stat points still short of this role's targets after training, added up (0 = every target met)."
                            PointerPressed="OnHeaderSortClick" />
                   <TextBlock Grid.Column="10" Classes="header-cell" Text="Pts" Tag="Pts"
                            ToolTip.Tip="Available progression points on the card."
@@ -3522,7 +3538,7 @@
               <!-- Text columns left-aligned; numeric columns right-aligned + monospace -->
               <DataGridTemplateColumn Width="148" MinWidth="140" SortMemberPath="Name" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Name" Tag="Name" ToolTip.Tip="Player name (abbreviated). Hover cell for full name." />
+                  <TextBlock Text="Name" Tag="Name" ToolTip.Tip="Player name, shortened (first name to an initial). Click a row to see the card's training plan." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3532,7 +3548,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="72" MinWidth="64" SortMemberPath="Role" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Role" Tag="Role" ToolTip.Tip="Methodology / build role used for progression and scoring." />
+                  <TextBlock Text="Role" Tag="Role" ToolTip.Tip="The role this card is planned and scored for. Hover a role in the list on the left to see what it does." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3549,7 +3565,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="48" MinWidth="44" SortMemberPath="Rank" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="#" Tag="Rank" ToolTip.Tip="Global rank for this role by After score (full pool)." />
+                  <TextBlock Text="#" Tag="Rank" ToolTip.Tip="Rank in this role among every card that can play it, best first, by Fit (by FitSk when Rank by AllSk is on)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3560,7 +3576,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="52" MinWidth="48" SortMemberPath="Gap" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Δ#1" Tag="Gap" ToolTip.Tip="After score gap vs global #1 for this role (0.0 = leader)." />
+                  <TextBlock Text="Δ#1" Tag="Gap" ToolTip.Tip="How far behind this role's #1 the card is, in Fit points (0.0 = the best card for the role)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3572,7 +3588,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="48" MinWidth="44" SortMemberPath="Aff" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Aff" Tag="Aff" ToolTip.Tip="Affinity for this role: N = Natural (green), T = Trainable (blue)." />
+                  <TextBlock Text="Aff" Tag="Aff" ToolTip.Tip="N (green) = a natural position for this card. T (blue) = a position it can be trained into." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3589,7 +3605,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="56" MinWidth="52" SortMemberPath="After" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="After" Tag="After" ToolTip.Tip="Weighted score after progression points are allocated." />
+                  <TextBlock Text="After" Tag="After" ToolTip.Tip="How good the card is in this role once its points are spent. Higher is better; compare cards in the same role." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3599,7 +3615,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="56" MinWidth="52" SortMemberPath="AllSk" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="AllSk" Tag="AllSk" ToolTip.Tip="After score if every required skill for this role were owned (same trained attributes). SkillGapUplift = AllSk − After." />
+                  <TextBlock Text="AllSk" Tag="AllSk" ToolTip.Tip="After, if the card had every skill this role wants (same training). The difference from After is what the missing skills are worth." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3610,7 +3626,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="52" MinWidth="48" SortMemberPath="Fit" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Fit" Tag="Fit" ToolTip.Tip="Role fit (P0 profile + body + light After/AllSk per ranking toggle)." />
+                  <TextBlock Text="Fit" Tag="Fit" ToolTip.Tip="Overall suitability for the role: After plus a bonus for a suitable physique, playing style and foot. The # rank uses this." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3620,7 +3636,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="52" MinWidth="48" SortMemberPath="FitSk" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="FitSk" Tag="FitSk" ToolTip.Tip="Fit using AllSk score (as if every required role skill is owned). Always shown; independent of ranking toggle." />
+                  <TextBlock Text="FitSk" Tag="FitSk" ToolTip.Tip="Fit, if the card had every skill this role wants." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3630,7 +3646,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="72" MinWidth="68" SortMemberPath="Spark" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Spark" Tag="Spark" ToolTip.Tip="Before → After score snapshot." />
+                  <TextBlock Text="Spark" Tag="Spark" ToolTip.Tip="Score before training → after training." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3640,7 +3656,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="52" MinWidth="48" SortMemberPath="Gain" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Gain" Tag="Gain" ToolTip.Tip="After − Before score improvement from training." />
+                  <TextBlock Text="Gain" Tag="Gain" ToolTip.Tip="How much training adds to the score (after minus before)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3651,7 +3667,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="48" MinWidth="44" SortMemberPath="Def" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Def" Tag="Def" ToolTip.Tip="Deficit: remaining P0 shortfalls for this methodology." />
+                  <TextBlock Text="Def" Tag="Def" ToolTip.Tip="Stat points still short of this role's targets after training, added up (0 = every target met)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3661,7 +3677,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="48" MinWidth="44" SortMemberPath="Pts" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Pts" Tag="Pts" ToolTip.Tip="Available progression points on the card." />
+                  <TextBlock Text="Pts" Tag="Pts" ToolTip.Tip="Progression points the card has to spend (from your player file)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3671,7 +3687,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="96" MinWidth="72" SortMemberPath="Pos" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Pos" Tag="Pos" ToolTip.Tip="Registered in-game position from the CSV." />
+                  <TextBlock Text="Pos" Tag="Pos" ToolTip.Tip="The card's own position (from your player file)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3681,7 +3697,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="48" MinWidth="44" SortMemberPath="RSk" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="RSk" Tag="RSk" ToolTip.Tip="Count of position-relevant skills the player has." />
+                  <TextBlock Text="RSk" Tag="RSk" ToolTip.Tip="How many of the card's skills are useful in this role." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3691,7 +3707,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="56" MinWidth="52" SortMemberPath="RSkW" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="RSkW" Tag="RSkW" ToolTip.Tip="Weighted sum of relevant skills (higher rank = more weight)." />
+                  <TextBlock Text="RSkW" Tag="RSkW" ToolTip.Tip="The same, weighted: skills this role values more count for more." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3701,7 +3717,7 @@
               </DataGridTemplateColumn>
               <DataGridTemplateColumn Width="110" MinWidth="90" SortMemberPath="Style" CanUserSort="True">
                 <DataGridTemplateColumn.Header>
-                  <TextBlock Text="Style" Tag="Style" ToolTip.Tip="Playstyle / AI playing style." />
+                  <TextBlock Text="Style" Tag="Style" ToolTip.Tip="The card's playing style (from your player file)." />
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
@@ -3785,7 +3801,20 @@
                 <TextBlock Text="Welcome to the Progression Planner" FontSize="20" FontWeight="SemiBold" />
                 <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}"
                            Text="It plans where to spend each card's progression points for every role, scores the builds and helps you pick a shortlist and First 23." />
-                <StackPanel Spacing="6" Margin="0,4,0,0">
+                <!-- Try it first: invented players, nothing to fill in -->
+                <Border Padding="12,10" CornerRadius="8" BorderThickness="1"
+                        Background="{DynamicResource Brush.InfoSoft}" BorderBrush="{DynamicResource Brush.InfoBorder}">
+                  <DockPanel>
+                    <Button Name="WelcomeSampleButton" DockPanel.Dock="Right" Classes="toolbar-primary" Margin="12,0,0,0"
+                            VerticalAlignment="Center" Content="Try it with sample players"
+                            Command="{Binding TrySamplePlayersCommand}"
+                            ToolTip.Tip="Loads 177 invented players so you can explore every view. Nothing is saved as your own file." />
+                    <TextBlock TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center"
+                               Text="New here? Look around with a squad of invented players first. Fill in your own cards when you're ready." />
+                  </DockPanel>
+                </Border>
+                <TextBlock Text="Your own cards" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0" />
+                <StackPanel Spacing="6">
                   <TextBlock TextWrapping="Wrap" FontSize="13"
                              Text="1.  Create your player file from the template (one row per card)." />
                   <TextBlock TextWrapping="Wrap" FontSize="13"
@@ -3890,6 +3919,8 @@ Right-click     Context menu on grid" />
                   HorizontalAlignment="Right" Margin="0,12,0,0" />
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="10">
+              <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"
+                         Text="Just looking? On the Welcome screen, Try it with sample players loads 177 invented players to explore. Hover a role on the left or a column header for what it means." />
               <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="1. Make your player file" />
               <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"
                          Text="On the Welcome screen, click 'Create my player file from the template'. It copies the template into your Imports folder as 'My players.xlsx' and opens it. You can also copy 'Player template.xlsx' (or .csv) from the app's Templates folder yourself." />

@@ -166,7 +166,7 @@
           <Border Classes="section">
             <StackPanel>
               <TextBlock Classes="h" Text="Identity" />
-              <Grid ColumnDefinitions="Auto,170,24,Auto,170,24,Auto,*" RowDefinitions="Auto,8,Auto,8,Auto">
+              <Grid ColumnDefinitions="Auto,170,24,Auto,170,24,Auto,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">
                 <TextBlock Classes="lbl" Text="Position" Margin="0,0,8,0" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding PositionOptions}" SelectedItem="{Binding Position}" HorizontalAlignment="Stretch"
                           ToolTip.Tip="CSV affinity column (Natural/Trainable) and the nav group (GK/DEF/MID/ATT)" />
@@ -184,7 +184,10 @@
                 <CheckBox Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2" Content="Card must be usable at CB and DMF"
                           IsChecked="{Binding RequiresDualCbDmfAffinity}" />
 
-                <TextBox Grid.Row="4" Grid.ColumnSpan="8" Text="{Binding Notes}" Watermark="Notes — what this role is for (shown here only)"
+                <TextBox Grid.Row="4" Grid.ColumnSpan="8" Text="{Binding Summary}" x:Name="RoleSummaryBox"
+                         Watermark="Summary — one plain-English line, shown when hovering the role in the main window"
+                         ToolTip.Tip="What a player should know about this role in one sentence, e.g. 'Striker who runs in behind'." />
+                <TextBox Grid.Row="6" Grid.ColumnSpan="8" Text="{Binding Notes}" Watermark="Notes — design details for this role (shown here only)"
                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" />
               </Grid>
             </StackPanel>

@@ -10,8 +10,11 @@ How to start
 2. Double-click ProgressionPlanner.exe.
 3. Windows may show "Windows protected your PC" because the app isn't code-signed.
    Click "More info", then "Run anyway". You only need to do this once.
-4. The Welcome screen walks you through creating your player file from the template
-   (Templates\Player template.xlsx). Fill it in, save it in the Imports folder, click Reload.
+4. Want to look around first? On the Welcome screen click "Try it with sample players":
+   177 invented players load so you can explore everything without typing anything.
+5. For your own cards, the Welcome screen walks you through creating your player file from the
+   template (Templates\Player template.xlsx). Fill it in, save it in the Imports folder, click Reload.
+Tip: hover a role name on the left, or a column header, for a plain-English explanation.
 
 Where your data goes
 --------------------

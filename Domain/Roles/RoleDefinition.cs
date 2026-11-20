@@ -17,6 +17,12 @@ public sealed class RoleDefinition
     /// <summary>Methodology key shown in UI/exports, e.g. "CF-Drib-Sub".</summary>
     public string Name { get; init; } = "";
 
+    /// <summary>
+    /// One plain-English line saying what the role is for, shown when hovering the role in the main
+    /// window. No effect on the engine.
+    /// </summary>
+    public string Summary { get; init; } = "";
+
     /// <summary>Design rationale (shown to users; no effect on the engine).</summary>
     public string Notes { get; init; } = "";
 

@@ -16,6 +16,9 @@ public partial class RoleNavNode : ObservableObject
     /// <summary>UI label (e.g. "Shrtlst", "First23", "CF-Pace").</summary>
     public string Label { get; set; } = "";
 
+    /// <summary>Hover text: what the view or role is (a role's plain-English summary).</summary>
+    public string Tip { get; set; } = "";
+
     public ObservableCollection<RoleNavNode> Children { get; } = new();
 
     public bool HasChildren => Children.Count > 0;

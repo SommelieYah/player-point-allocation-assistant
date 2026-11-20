@@ -7,10 +7,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Release version: bump here (see Docs/DEVELOPERS.md → Releasing) -->
-    <Version>1.0.1</Version>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
-    <FileVersion>1.0.1.0</FileVersion>
-    <InformationalVersion>1.0.1</InformationalVersion>
+    <Version>1.0.2</Version>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
+    <FileVersion>1.0.2.0</FileVersion>
+    <InformationalVersion>1.0.2</InformationalVersion>
     <Product>Progression Planner for eFootball</Product>
     <AssemblyTitle>Progression Planner for eFootball</AssemblyTitle>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -36,6 +36,8 @@
     <!-- Blank player file shipped next to the app (Welcome screen copies it into Imports) -->
     <None Include="Templates\Player template.xlsx" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Templates\Player template.csv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Invented players for the Welcome screen's "Try it with sample players" (Tools/make_test_squad.py) -->
+    <None Include="Templates\Sample players.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- Built-in role (methodology) definitions; loaded by Domain/Roles/RoleRegistry -->

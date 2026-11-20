@@ -24,7 +24,7 @@ JOBS = [
     ("settings-window.png",  "settings.png",         (0, 238, 760, 535)),
     ("role-editor-forced.png", "role_editor_forced.png", (242, 290, 1010, 725)),
     ("role-editor-body-profiles.png", "role_editor_body.png", (242, 405, 1010, 1000)),
-    ("welcome-panel.png",    "welcome.png",          (360, 310, 970, 645)),
+    ("welcome-panel.png",    "welcome.png",          (360, 265, 968, 687)),
 ]
 
 

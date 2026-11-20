@@ -66,13 +66,26 @@ Get-ChildItem -LiteralPath $publishDir -File | Where-Object {
 # Templates, user guide, start notes, empty Imports, portable marker
 Copy-Item -LiteralPath (Join-Path $projectDir "Templates") -Destination (Join-Path $stage "Templates") -Recurse
 Remove-Item -LiteralPath (Join-Path $stage "Templates/make_player_template.py") -ErrorAction SilentlyContinue
-Copy-Item -LiteralPath (Join-Path $projectDir "README.md") -Destination (Join-Path $stage "README.md")
+# Markdown for users (UTF-8, no BOM)
+function Copy-UserMarkdown([string]$src, [string]$dest) {
+    $text = [System.IO.File]::ReadAllText($src)
+    [System.IO.File]::WriteAllText($dest, $text, (New-Object System.Text.UTF8Encoding($false)))
+}
+Copy-UserMarkdown (Join-Path $projectDir "README.md") (Join-Path $stage "README.md")
 # README screenshots, at the same relative path, so the guide shows its pictures offline in any
-# Markdown viewer (about 0.3 MB of PNGs; the rest of Docs/ is developer material and stays out).
+# Markdown viewer (about 0.3 MB of PNGs; the developer docs in Docs/ stay out).
 $readmeImages = Join-Path $projectDir "Docs/images"
 if (Test-Path -LiteralPath $readmeImages) {
     New-Item -ItemType Directory -Force -Path (Join-Path $stage "Docs") | Out-Null
     Copy-Item -LiteralPath $readmeImages -Destination (Join-Path $stage "Docs/images") -Recurse
+}
+# The plain-English guide the README links to, plus the two pages it cites for its evidence
+foreach ($doc in @("HOW_IT_WORKS.md", "SOURCES_LEDGER.md", "TEAM_PLAYSTYLES.md")) {
+    $src = Join-Path $projectDir "Docs/$doc"
+    if (Test-Path -LiteralPath $src) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $stage "Docs") | Out-Null
+        Copy-UserMarkdown $src (Join-Path $stage "Docs/$doc")
+    }
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "HOW TO START.txt") -Destination (Join-Path $stage "HOW TO START.txt")
 New-Item -ItemType Directory -Force -Path (Join-Path $stage "Imports") | Out-Null

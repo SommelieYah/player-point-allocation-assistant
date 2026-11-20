@@ -131,11 +131,11 @@ public partial class PlayerRow : ObservableObject
     public int RoleCount => Result?.RoleCount ?? 0;
     public string RoleRankLabel => RoleRank > 0 ? $"#{RoleRank}" : "—";
     public string RoleRankTooltip => RoleRank > 0
-        ? $"Rank {RoleRank} of {RoleCount} for {Methodology} (by Fit = P0 profile + body; profile {ProfileCompletionLabel})"
+        ? $"Rank {RoleRank} of {RoleCount} for {Methodology}, by Fit (targets met: {ProfileCompletionLabel})"
         : "Rank not computed yet";
     public double GapToLeader => Result?.GapToLeader ?? 0;
     public double LeaderScoreAfter => Result?.LeaderScoreAfter ?? 0;
-    /// <summary>Δ vs global #1 After; empty for leader or unknown.</summary>
+    /// <summary>Δ vs the role's #1 in Fit; "0.0" for the leader, "—" when unknown.</summary>
     public string GapToLeaderLabel =>
         RoleRank <= 0 ? "—"
         : RoleRank == 1 ? "0.0"
@@ -806,6 +806,13 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(RoleNavFiltered));
     }
 
+    /// <summary>"CF-Pace: Striker who runs in behind…" (the role's summary), or just the name.</summary>
+    public static string RoleTip(string role)
+    {
+        var summary = Domain.Roles.RoleRegistry.Get(role)?.Summary;
+        return string.IsNullOrWhiteSpace(summary) ? role : $"{role}: {summary}";
+    }
+
     void BuildRoleNavGroups()
     {
         var wasExpanded = new HashSet<string>(
@@ -814,11 +821,11 @@ public partial class MainViewModel : ObservableObject
 
         RoleNavGroups.Clear();
 
-        RoleNavNode Leaf(string id, string label) =>
-            new() { Id = id, Label = label, IsSelected = false };
+        RoleNavNode Leaf(string id, string label, string tip = "") =>
+            new() { Id = id, Label = label, IsSelected = false, Tip = tip.Length > 0 ? tip : label };
 
-        RoleNavGroups.Add(Leaf("All", "All"));
-        RoleNavGroups.Add(Leaf("Shortlist", "Shrtlst"));
+        RoleNavGroups.Add(Leaf("All", "All", "Every card in every role it can play."));
+        RoleNavGroups.Add(Leaf("Shortlist", "Shrtlst", "The best cards for each role (Build All Shortlists)."));
         // First23 is a group of saved slot profiles (see below)
 
         var byFamily = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
@@ -847,7 +854,7 @@ public partial class MainViewModel : ObservableObject
             IsExpanded = false,
         };
         foreach (var (id, name) in First23SlotsStore.ListProfiles())
-            f23.Children.Add(Leaf("f23:" + id, name));
+            f23.Children.Add(Leaf("f23:" + id, name, $"First 23 squad: {name}"));
         RoleNavGroups.Add(f23);
 
         // Position groups — Id must NOT collide with methodology names (e.g. "GK")
@@ -860,7 +867,7 @@ public partial class MainViewModel : ObservableObject
                 IsExpanded = false,
             };
             foreach (var m in byFamily[fam])
-                group.Children.Add(Leaf(m, m));
+                group.Children.Add(Leaf(m, m, RoleTip(m)));
             RoleNavGroups.Add(group);
         }
 
@@ -872,7 +879,7 @@ public partial class MainViewModel : ObservableObject
             IsExpanded = false,
         };
         foreach (var m in ProgressionEngine.ShortlistMethodologies)
-            pools.Children.Add(Leaf("pool:" + m, m));
+            pools.Children.Add(Leaf("pool:" + m, m, "Shortlist pool. " + RoleTip(m)));
         RoleNavGroups.Add(pools);
 
         foreach (var node in RoleNavGroups)
@@ -4297,6 +4304,47 @@ public partial class MainViewModel : ObservableObject
     public static string TemplatePath => TemplatePathOverride
         ?? Path.Combine(AppContext.BaseDirectory, "Templates", "Player template.xlsx");
 
+    /// <summary>Tests only: use this sample file instead of the one shipped next to the app.</summary>
+    public static string? SamplePlayersPathOverride { get; set; }
+
+    /// <summary>Invented players shipped with the app (Templates/Sample players.csv), for trying it out.</summary>
+    public static string SamplePlayersPath => SamplePlayersPathOverride
+        ?? Path.Combine(AppContext.BaseDirectory, "Templates", "Sample players.csv");
+
+    /// <summary>
+    /// True while the invented sample players are loaded (Welcome → Try it with sample players). Shows a
+    /// banner; the sample file is never remembered as the last player file, and the next start (or any
+    /// real file) replaces it.
+    /// </summary>
+    [ObservableProperty] private bool _isSampleData;
+
+    /// <summary>Welcome: load the invented sample players so the planner can be explored straight away.</summary>
+    [RelayCommand]
+    private void TrySamplePlayers()
+    {
+        if (!File.Exists(SamplePlayersPath))
+        {
+            WelcomeNote = "The sample players file is missing from the app's Templates folder. Reinstall the app to get it back.";
+            return;
+        }
+        WelcomeNote = "";
+        LoadFromPath(SamplePlayersPath, autoShortlist: true, sample: true);
+    }
+
+    /// <summary>Sample banner: leave the samples and go back to the Welcome screen.</summary>
+    [RelayCommand]
+    private void LeaveSamplePlayers()
+    {
+        SelectedRow = null;
+        _allPlayers = new();
+        IsSampleData = false;
+        _cache.Clear();
+        InvalidateRoleRanks();
+        NotifyWelcomeState();
+        RefreshGrid();
+        Log("Sample players closed.");
+    }
+
     /// <summary>Opens a file or folder with the system's default app (set by the window; null in tests).</summary>
     public Func<string, Task>? OpenPathAsync { get; set; }
 
@@ -4313,6 +4361,8 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task CreatePlayerFileFromTemplateAsync()
     {
+        // From the sample banner: back to the Welcome screen, where the result is shown
+        if (IsSampleData) LeaveSamplePlayers();
         try
         {
             if (!File.Exists(TemplatePath))
@@ -4771,12 +4821,13 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Refresh() => RefreshGrid();
 
-    public void LoadFromPath(string path, bool autoShortlist = false)
+    public void LoadFromPath(string path, bool autoShortlist = false, bool sample = false)
     {
         try
         {
             var loader = new CsvPlayerLoader();
             _allPlayers = loader.Load(path);
+            IsSampleData = sample && _allPlayers.Count > 0;
             NotifyWelcomeState();
             if (_allPlayers.Count > 0) WelcomeNote = "";
             _cache.Clear();
@@ -4784,10 +4835,15 @@ public partial class MainViewModel : ObservableObject
             RebuildMetaFilterValues();
             AttributeRuleFields = AttributeRules.FieldsFor(_allPlayers);
             JoinedDataPresent = _allPlayers.Any(p => !string.IsNullOrWhiteSpace(p.Joined));
-            _settings.LastCsvPath = path;
-            _settings.Save();
+            if (!sample)
+            {
+                _settings.LastCsvPath = path;
+                _settings.Save();
+            }
             ShowEmptyState = false;
-            Log($"Loaded {_allPlayers.Count} players from {Path.GetFileName(path)}");
+            Log(sample
+                ? $"Loaded {_allPlayers.Count} invented sample players (not your cards)"
+                : $"Loaded {_allPlayers.Count} players from {Path.GetFileName(path)}");
             int boosted = _allPlayers.Count(p => p.Boosters.Count > 0);
             if (boosted > 0) Log($"Card boosters: {boosted} player(s) have a booster (+{BoosterService.BonusPerAttribute} in-match per boosted attribute)");
             foreach (var w in loader.Warnings) Log(w);

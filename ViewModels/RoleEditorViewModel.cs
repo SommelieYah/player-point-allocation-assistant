@@ -53,6 +53,8 @@ public partial class RoleEditorViewModel : ObservableObject, IDisposable
     // ---------- draft ----------
     [ObservableProperty] private string _name = "";
     [ObservableProperty] private string _notes = "";
+    /// <summary>One plain-English line shown when hovering the role in the main window.</summary>
+    [ObservableProperty] private string _summary = "";
     [ObservableProperty] private string _position = "CF";
     [ObservableProperty] private ProgressionEngine.RoleFamily _family = ProgressionEngine.RoleFamily.Attack;
     [ObservableProperty] private bool _isSub;
@@ -281,6 +283,7 @@ public partial class RoleEditorViewModel : ObservableObject, IDisposable
         try
         {
             Name = d.Name;
+            Summary = d.Summary;
             Notes = d.Notes;
             Position = d.Position;
             Family = d.Family;
@@ -395,6 +398,7 @@ public partial class RoleEditorViewModel : ObservableObject, IDisposable
         return new RoleDefinition
         {
             Name = (nameOverride ?? Name ?? "").Trim(),
+            Summary = (Summary ?? "").Trim(),
             Notes = Notes ?? "",
             Position = Position ?? "",
             Family = Family,
@@ -440,7 +444,7 @@ public partial class RoleEditorViewModel : ObservableObject, IDisposable
         base.OnPropertyChanged(e);
         switch (e.PropertyName)
         {
-            case nameof(Name): case nameof(Notes): case nameof(Position): case nameof(Family):
+            case nameof(Name): case nameof(Summary): case nameof(Notes): case nameof(Position): case nameof(Family):
             case nameof(IsSub): case nameof(SubOf): case nameof(InShortlist): case nameof(RequiresDualCbDmfAffinity):
             case nameof(BodyCutProfile): case nameof(BodyFitProfile): case nameof(WarnWithoutSlideTackle):
             case nameof(PreferredPlaystylesText): case nameof(PreferInvertedFoot):
@@ -824,6 +828,7 @@ sealed class RoleDefinitionCopy
     public RoleDefinition Value => new()
     {
         Name = _name,
+        Summary = _src.Summary,
         Notes = _src.Notes,
         Position = _src.Position,
         Family = _src.Family,

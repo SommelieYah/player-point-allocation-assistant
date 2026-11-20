@@ -3,6 +3,7 @@
   "Roles": [
     {
       "Name": "GK",
+      "Summary": "Goalkeeper: shot-stopping first (awareness, reflexes, reach), then catching and parrying.",
       "Notes": "B folded into A: catching/parrying rise with GK3/GK2 while buying S/A. No kicking/throwing distribution skills are required or scored.",
       "Position": "GK",
       "Family": "Gk",
@@ -52,6 +53,7 @@
     },
     {
       "Name": "GK-Sub",
+      "Summary": "Goalkeeper: shot-stopping first (awareness, reflexes, reach), then catching and parrying. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "B folded into A: catching/parrying rise with GK3/GK2 while buying S/A. No kicking/throwing distribution skills are required or scored.",
       "Position": "GK",
       "Family": "Gk",
@@ -102,6 +104,7 @@
     },
     {
       "Name": "CB",
+      "Summary": "Centre-back for a deep, compact defence: reading the game and tackling first, then winning headers and duels and keeping up with dribblers.",
       "Notes": "Long Ball Counter deep-block CB: DA + Tackling core; Heading 89 / PC / Accel to win lobs and stay with dribblers; top speed secondary; Jump first spare-point sink.",
       "Position": "CB",
       "Family": "Defence",
@@ -172,6 +175,7 @@
     },
     {
       "Name": "CB-Sub",
+      "Summary": "Centre-back for a deep, compact defence: reading the game and tackling first, then winning headers and duels and keeping up with dribblers. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Long Ball Counter deep-block CB: DA + Tackling core; Heading 89 / PC / Accel to win lobs and stay with dribblers; top speed secondary; Jump first spare-point sink.",
       "Position": "CB",
       "Family": "Defence",
@@ -243,6 +247,7 @@
     },
     {
       "Name": "LB-Def",
+      "Summary": "Stay-at-home left back: defends first, stays goal-side with quick acceleration and wins back-post headers.",
       "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
       "Position": "LB",
       "Family": "Defence",
@@ -313,6 +318,7 @@
     },
     {
       "Name": "LB-Def-Sub",
+      "Summary": "Stay-at-home left back: defends first, stays goal-side with quick acceleration and wins back-post headers. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
       "Position": "LB",
       "Family": "Defence",
@@ -384,6 +390,7 @@
     },
     {
       "Name": "RB-Def",
+      "Summary": "Stay-at-home right back: defends first, stays goal-side with quick acceleration and wins back-post headers.",
       "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
       "Position": "RB",
       "Family": "Defence",
@@ -454,6 +461,7 @@
     },
     {
       "Name": "RB-Def-Sub",
+      "Summary": "Stay-at-home right back: defends first, stays goal-side with quick acceleration and wins back-post headers. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Stay-at-home full-back: DA + Tackling core; Accel + Def Engagement to stay goal-side; PC, back-post Heading 89, Speed. Prefers Defensive Full-back cards.",
       "Position": "RB",
       "Family": "Defence",
@@ -525,6 +533,7 @@
     },
     {
       "Name": "LMF-Def",
+      "Summary": "Left midfielder who defends like an extra centre-back, covering the half-space in a deep block.",
       "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
       "Position": "LMF",
       "Family": "Defence",
@@ -593,6 +602,7 @@
     },
     {
       "Name": "LMF-Def-Sub",
+      "Summary": "Left midfielder who defends like an extra centre-back, covering the half-space in a deep block. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
       "Position": "LMF",
       "Family": "Defence",
@@ -662,6 +672,7 @@
     },
     {
       "Name": "RMF-Def",
+      "Summary": "Right midfielder who defends like an extra centre-back, covering the half-space in a deep block.",
       "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
       "Position": "RMF",
       "Family": "Defence",
@@ -730,6 +741,7 @@
     },
     {
       "Name": "RMF-Def-Sub",
+      "Summary": "Right midfielder who defends like an extra centre-back, covering the half-space in a deep block. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "CB-style line (LBC half-space / 3-CB cover). No engagement floor. Same S/A/B shape as CB: DA + tackling, then pace, then heading + PC. lofted_pass dropped (was FB-launch).",
       "Position": "RMF",
       "Family": "Defence",
@@ -799,6 +811,7 @@
     },
     {
       "Name": "LMF-Drib",
+      "Summary": "Left midfielder who carries the ball forward with close control and dribbling.",
       "Notes": "Wide-mid carrier (dribbling threshold pack).",
       "Position": "LMF",
       "Family": "Attack",
@@ -863,6 +876,7 @@
     },
     {
       "Name": "LMF-Drib-Sub",
+      "Summary": "Left midfielder who carries the ball forward with close control and dribbling. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Wide-mid carrier (dribbling threshold pack).",
       "Position": "LMF",
       "Family": "Attack",
@@ -928,6 +942,7 @@
     },
     {
       "Name": "RMF-Drib",
+      "Summary": "Right midfielder who carries the ball forward with close control and dribbling.",
       "Notes": "Wide-mid carrier (dribbling threshold pack).",
       "Position": "RMF",
       "Family": "Attack",
@@ -992,6 +1007,7 @@
     },
     {
       "Name": "RMF-Drib-Sub",
+      "Summary": "Right midfielder who carries the ball forward with close control and dribbling. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Wide-mid carrier (dribbling threshold pack).",
       "Position": "RMF",
       "Family": "Attack",
@@ -1057,6 +1073,7 @@
     },
     {
       "Name": "DMF-Def",
+      "Summary": "Defensive midfielder who screens the back line: reading the game and tackling.",
       "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1128,6 +1145,7 @@
     },
     {
       "Name": "DMF-Def-Sub",
+      "Summary": "Defensive midfielder who screens the back line: reading the game and tackling. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1200,6 +1218,7 @@
     },
     {
       "Name": "DMF-Pivot",
+      "Summary": "Defensive midfielder who can drop into the back line: defending first, with a centre-back's heading and strength as insurance.",
       "Notes": "Starts as DMF-Def, drops to CB when leading. S = shared defensive core (between pure DMF and pure CB). A = CB aerial insurance (heading + PC). B = screen mobility (accel); Sub adds recovery speed. Card must be usable at both CB and DMF.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1270,6 +1289,7 @@
     },
     {
       "Name": "DMF-Pivot-Sub",
+      "Summary": "Defensive midfielder who can drop into the back line: defending first, with a centre-back's heading and strength as insurance. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Starts as DMF-Def, drops to CB when leading. S = shared defensive core (between pure DMF and pure CB). A = CB aerial insurance (heading + PC). B = screen mobility (accel); Sub adds recovery speed. Card must be usable at both CB and DMF.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1342,6 +1362,7 @@
     },
     {
       "Name": "DMF-Launch",
+      "Summary": "Deep playmaker for long-ball counters: defends, then launches long passes forward.",
       "Notes": "Long Ball Counter launcher: DA + Lofted Pass core; Low Pass; Accel and PC secondary.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1406,6 +1427,7 @@
     },
     {
       "Name": "DMF-Launch-Sub",
+      "Summary": "Deep playmaker for long-ball counters: defends, then launches long passes forward. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Long Ball Counter launcher: DA + Lofted Pass core; Low Pass; Accel and PC secondary.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1471,6 +1493,7 @@
     },
     {
       "Name": "DMF",
+      "Summary": "Classic defensive midfielder who screens the defence: reading the game and tackling first.",
       "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1537,6 +1560,7 @@
     },
     {
       "Name": "DMF-Sub",
+      "Summary": "Classic defensive midfielder who screens the defence: reading the game and tackling first. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "LBC screen. S = def awareness + tackling only; engagement/aggression are passengers.",
       "Position": "DMF",
       "Family": "Defence",
@@ -1604,6 +1628,7 @@
     },
     {
       "Name": "LB-Off",
+      "Summary": "Attacking left back: pace and mobility first, then dribbling and passing to join attacks.",
       "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
       "Position": "LB",
       "Family": "Attack",
@@ -1667,6 +1692,7 @@
     },
     {
       "Name": "LB-Off-Sub",
+      "Summary": "Attacking left back: pace and mobility first, then dribbling and passing to join attacks. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
       "Position": "LB",
       "Family": "Attack",
@@ -1731,6 +1757,7 @@
     },
     {
       "Name": "RB-Off",
+      "Summary": "Attacking right back: pace and mobility first, then dribbling and passing to join attacks.",
       "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
       "Position": "RB",
       "Family": "Attack",
@@ -1794,6 +1821,7 @@
     },
     {
       "Name": "RB-Off-Sub",
+      "Summary": "Attacking right back: pace and mobility first, then dribbling and passing to join attacks. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Offensive full-back: mobility S; Dribbling + Passing A; soft B.",
       "Position": "RB",
       "Family": "Attack",
@@ -1858,6 +1886,7 @@
     },
     {
       "Name": "CMF",
+      "Summary": "Box-to-box central midfielder: defensive bite first, then passing, with dribbling and agility as extras.",
       "Notes": "S = def awareness + tackling (no engagement floor); Passing A; Dribbling/Dexterity B.",
       "Position": "CMF",
       "Family": "Mid",
@@ -1926,6 +1955,7 @@
     },
     {
       "Name": "CMF-Sub",
+      "Summary": "Impact substitute for central midfield: agility and defensive bite, then passing and pace to change a game late on. With Super-Sub, every target is 1 lower.",
       "Notes": "Impact sub: S = Dexterity + Defending bite; A = pure Passing; B = speed + Dribbling.",
       "Position": "CMF",
       "Family": "Mid",
@@ -1995,6 +2025,7 @@
     },
     {
       "Name": "AMF",
+      "Summary": "Attacking midfielder who dribbles and creates: ball skills first, agility next, finishing and pace as extras.",
       "Notes": "Dribbling S; Dexterity A; finishing/speed B.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2060,6 +2091,7 @@
     },
     {
       "Name": "AMF-Sub",
+      "Summary": "Attacking midfielder who dribbles and creates: ball skills first, agility next, finishing and pace as extras. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Dribbling S; Dexterity A; finishing/speed B.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2126,6 +2158,7 @@
     },
     {
       "Name": "AMF-Pass",
+      "Summary": "Playmaker behind the strikers: passing first, then ball control.",
       "Notes": "S = Passing only (no attacking awareness); A = ball control primary.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2192,6 +2225,7 @@
     },
     {
       "Name": "AMF-Pass-Sub",
+      "Summary": "Playmaker behind the strikers: passing first, then ball control. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "S = Passing only (no attacking awareness); A = ball control primary.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2259,6 +2293,7 @@
     },
     {
       "Name": "AMF-Drib",
+      "Summary": "Attacking midfielder who carries the ball and creates under pressure: close control, dribbling and balance.",
       "Notes": "Carry / create under pressure (dribbling threshold pack). S: BC 86 first-touch unlock, Drib 90 / TP 90 soft knees. A: Balance 89 step, PC 89 contact floor, Accel 90. B: Speed 90, link-play residual.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2329,6 +2364,7 @@
     },
     {
       "Name": "AMF-Drib-Sub",
+      "Summary": "Substitute version of AMF-Drib with more explosive acceleration and dribbling, finishing as an extra. With Super-Sub, every target is 1 lower.",
       "Notes": "Same dribbling floors as AMF-Drib plus more explosion (Accel 91, Drib 91); finishing as B.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2400,6 +2436,7 @@
     },
     {
       "Name": "AMF-Speed",
+      "Summary": "Attacking midfielder who makes late runs into the box: pace and finishing.",
       "Notes": "Late runs / box arrivals.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2468,6 +2505,7 @@
     },
     {
       "Name": "AMF-Speed-Sub",
+      "Summary": "Attacking midfielder who makes late runs into the box: pace and finishing. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Late runs / box arrivals.",
       "Position": "AMF",
       "Family": "Attack",
@@ -2537,6 +2575,7 @@
     },
     {
       "Name": "LWF-Cut",
+      "Summary": "Left winger who cuts inside onto the stronger foot: agility and ball control first, pace next, shooting as an extra.",
       "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
       "Position": "LWF",
       "Family": "Attack",
@@ -2600,6 +2639,7 @@
     },
     {
       "Name": "LWF-Cut-Sub",
+      "Summary": "Left winger who cuts inside onto the stronger foot: agility and ball control first, pace next, shooting as an extra. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
       "Position": "LWF",
       "Family": "Attack",
@@ -2664,6 +2704,7 @@
     },
     {
       "Name": "RWF-Cut",
+      "Summary": "Right winger who cuts inside onto the stronger foot: agility and ball control first, pace next, shooting as an extra.",
       "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
       "Position": "RWF",
       "Family": "Attack",
@@ -2727,6 +2768,7 @@
     },
     {
       "Name": "RWF-Cut-Sub",
+      "Summary": "Right winger who cuts inside onto the stronger foot: agility and ball control first, pace next, shooting as an extra. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
       "Position": "RWF",
       "Family": "Attack",
@@ -2791,6 +2833,7 @@
     },
     {
       "Name": "LWF-Inside",
+      "Summary": "Inside forward on the left: dribbles in from the flank, keeps the ball and curls shots across goal from around 20 yards.",
       "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
       "Position": "LWF",
       "Family": "Attack",
@@ -2860,6 +2903,7 @@
     },
     {
       "Name": "LWF-Inside-Sub",
+      "Summary": "Inside forward on the left: dribbles in from the flank, keeps the ball and curls shots across goal from around 20 yards. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
       "Position": "LWF",
       "Family": "Attack",
@@ -2930,6 +2974,7 @@
     },
     {
       "Name": "RWF-Inside",
+      "Summary": "Inside forward on the right: dribbles in from the flank, keeps the ball and curls shots across goal from around 20 yards.",
       "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
       "Position": "RWF",
       "Family": "Attack",
@@ -2999,6 +3044,7 @@
     },
     {
       "Name": "RWF-Inside-Sub",
+      "Summary": "Inside forward on the right: dribbles in from the flank, keeps the ball and curls shots across goal from around 20 yards. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
       "Position": "RWF",
       "Family": "Attack",
@@ -3069,6 +3115,7 @@
     },
     {
       "Name": "LWF-Cross",
+      "Summary": "Left winger who stays wide and crosses: pace and mobility first, then passing and dribbling, curl as an extra.",
       "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
       "Position": "LWF",
       "Family": "Attack",
@@ -3132,6 +3179,7 @@
     },
     {
       "Name": "LWF-Cross-Sub",
+      "Summary": "Left winger who stays wide and crosses: pace and mobility first, then passing and dribbling, curl as an extra. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
       "Position": "LWF",
       "Family": "Attack",
@@ -3196,6 +3244,7 @@
     },
     {
       "Name": "RWF-Cross",
+      "Summary": "Right winger who stays wide and crosses: pace and mobility first, then passing and dribbling, curl as an extra.",
       "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
       "Position": "RWF",
       "Family": "Attack",
@@ -3259,6 +3308,7 @@
     },
     {
       "Name": "RWF-Cross-Sub",
+      "Summary": "Right winger who stays wide and crosses: pace and mobility first, then passing and dribbling, curl as an extra. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Mobility S (Dexterity + LBS); Passing + Dribbling A; curl B.",
       "Position": "RWF",
       "Family": "Attack",
@@ -3323,6 +3373,7 @@
     },
     {
       "Name": "SS",
+      "Summary": "Second striker: agility and ball control first, pace next, balance and finishing as extras.",
       "Notes": "Dexterity + Dribbling (BC) S; LBS A; balance (Dexterity dual-use) + finishing B.",
       "Position": "SS",
       "Family": "Attack",
@@ -3391,6 +3442,7 @@
     },
     {
       "Name": "SS-Sub",
+      "Summary": "Second striker: agility and ball control first, pace next, balance and finishing as extras. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Dexterity + Dribbling (BC) S; LBS A; balance (Dexterity dual-use) + finishing B.",
       "Position": "SS",
       "Family": "Attack",
@@ -3460,6 +3512,7 @@
     },
     {
       "Name": "CF-Pace",
+      "Summary": "Striker who runs in behind: anticipation, acceleration and finishing first, top speed next.",
       "Notes": "Dexterity + Shooting on S (awareness + accel + finishing); speed A; Dribbling B.",
       "Position": "CF",
       "Family": "Attack",
@@ -3529,6 +3582,7 @@
     },
     {
       "Name": "CF-Pace-Sub",
+      "Summary": "Striker who runs in behind: anticipation, acceleration and finishing first, top speed next. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Dexterity + Shooting on S (awareness + accel + finishing); speed A; Dribbling B.",
       "Position": "CF",
       "Family": "Attack",
@@ -3599,6 +3653,7 @@
     },
     {
       "Name": "CF-Trgt",
+      "Summary": "Target man: wins headers and holds the ball up, then finishing and anticipation.",
       "Notes": "Aerial pair spans S to A via heading buys; awareness + finishing A; Dribbling B.",
       "Position": "CF",
       "Family": "Attack",
@@ -3665,6 +3720,7 @@
     },
     {
       "Name": "CF-Trgt-Sub",
+      "Summary": "Target man: wins headers and holds the ball up, then finishing and anticipation. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Aerial pair spans S to A via heading buys; awareness + finishing A; Dribbling B.",
       "Position": "CF",
       "Family": "Attack",
@@ -3732,6 +3788,7 @@
     },
     {
       "Name": "CF-Drib",
+      "Summary": "Striker who dribbles through a defence: dribbling, close control and acceleration first, then finishing and balance.",
       "Notes": "Slalom dribbler through a defence: Dribbling, Tight Possession and Acceleration (on-ball speed pick-up) core; Finishing, Balance (ride challenges), Speed (top speed with the ball = Speed + Dribbling), Ball Control; then PC, Att Awareness, Curl.",
       "Position": "CF",
       "Family": "Attack",
@@ -3803,6 +3860,7 @@
     },
     {
       "Name": "CF-Drib-Sub",
+      "Summary": "Striker who dribbles through a defence: dribbling, close control and acceleration first, then finishing and balance. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Slalom dribbler through a defence: Dribbling, Tight Possession and Acceleration (on-ball speed pick-up) core; Finishing, Balance (ride challenges), Speed (top speed with the ball = Speed + Dribbling), Ball Control; then PC, Att Awareness, Curl.",
       "Position": "CF",
       "Family": "Attack",
@@ -3875,6 +3933,7 @@
     },
     {
       "Name": "CF-Bal",
+      "Summary": "Strong, balanced striker who stays on their feet through challenges and finishes: balance is the core.",
       "Notes": "Balance 95 as primary S/A identity (stay upright + finish). Balance is in both S and A, so it carries both bands' weight.",
       "Position": "CF",
       "Family": "Attack",
@@ -3944,6 +4003,7 @@
     },
     {
       "Name": "CF-Bal-Sub",
+      "Summary": "Strong, balanced striker who stays on their feet through challenges and finishes: balance is the core. Bench version: with Super-Sub, every target is 1 lower.",
       "Notes": "Balance 95 as primary S/A identity (stay upright + finish). Balance is in both S and A, so it carries both bands' weight.",
       "Position": "CF",
       "Family": "Attack",

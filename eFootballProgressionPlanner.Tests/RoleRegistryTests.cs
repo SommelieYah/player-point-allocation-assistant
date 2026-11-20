@@ -16,6 +16,19 @@ public class RoleRegistryTests
     }
 
     [Fact]
+    public void Every_BuiltIn_Role_Has_A_Plain_English_Summary()
+    {
+        foreach (var r in RoleRegistry.BuiltIns)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(r.Summary), $"{r.Name} has no summary");
+            Assert.True(r.Summary.Length <= 220, $"{r.Name} summary is too long for a tooltip");
+            Assert.DoesNotContain("P0", r.Summary);    // engine jargon stays in Notes
+        }
+        Assert.StartsWith("CF-Pace: Striker who runs in behind", ViewModels.MainViewModel.RoleTip("CF-Pace"));
+        Assert.Equal("NoSuchRole", ViewModels.MainViewModel.RoleTip("NoSuchRole"));
+    }
+
+    [Fact]
     public void Every_SkillRule_In_Catalog_Is_Used_By_Some_Role()
     {
         foreach (var id in SkillRuleCatalog.Descriptions.Keys)

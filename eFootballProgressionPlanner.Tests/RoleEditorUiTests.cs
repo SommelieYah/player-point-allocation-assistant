@@ -63,6 +63,8 @@ public class RoleEditorUiTests
             // Edit: balance S 95 → 90, turn on Momentum Dribbling
             vm.FloorsS.First(r => r.Attr == "balance").Value = 90;
             vm.SkillRules.First(t => t.Id == SkillRuleCatalog.MomentumDribbling).IsOn = true;
+            Assert.StartsWith("Strong, balanced striker", vm.Summary);
+            vm.Summary = "My balanced striker";
             vm.RecheckNow();
             Pump();
             Assert.True(vm.IsDirty);
@@ -80,6 +82,8 @@ public class RoleEditorUiTests
             Assert.Equal(RoleOrigin.Modified, RoleRegistry.OriginOf("CF-Bal"));
             Assert.Equal(90, ProgressionEngine.GetPriorityFloors("CF-Bal", "S")["balance"]);
             Assert.True(RoleRegistry.Get("CF-Bal")!.HasSkillRule(SkillRuleCatalog.MomentumDribbling));
+            Assert.Equal("My balanced striker", RoleRegistry.Get("CF-Bal")!.Summary);
+            Assert.Equal("CF-Bal: My balanced striker", MainViewModel.RoleTip("CF-Bal"));
             Assert.True(File.Exists(tmp));
             Assert.Contains("\"CF-Bal\"", File.ReadAllText(tmp));
 

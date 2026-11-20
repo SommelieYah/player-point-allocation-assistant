@@ -298,7 +298,9 @@ repository.
   (about 39 MB) containing `ProgressionPlanner/` with the single-file self-contained exe (native
   libraries embedded and self-extracted at runtime, trimming off for Avalonia), `Templates/`,
   `README.md` with its screenshots in `Docs/images/` (so the guide's pictures show offline),
-  `HOW TO START.txt`, `Imports/`, `LICENSE.txt` and the `portable.txt` marker.
+  `Docs/HOW_IT_WORKS.md` with the two pages it cites (`SOURCES_LEDGER.md`, `TEAM_PLAYSTYLES.md`),
+  `HOW TO START.txt`, `Imports/`, `LICENSE.txt` and the `portable.txt` marker. `Templates/` includes `Sample players.csv`, the invented squad
+  behind the Welcome screen's **Try it with sample players** (same file as the test fixture).
 - **Publish on GitHub:** commit the version bump, then push a tag `vX.Y.Z` matching it
   (`git tag v1.0.0`, `git push origin v1.0.0`). `.github/workflows/release.yml` (repo root) checks
   the tag matches `<Version>`, builds, runs the full test suite (one automatic retry for the

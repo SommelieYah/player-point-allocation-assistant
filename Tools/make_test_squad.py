@@ -1,4 +1,5 @@
-"""Builds eFootballProgressionPlanner.Tests/Fixtures/players_invented.csv: the INVENTED test squad.
+"""Builds the INVENTED squad: eFootballProgressionPlanner.Tests/Fixtures/players_invented.csv (tests)
+and Templates/Sample players.csv (the app's "Try it with sample players" button), identical files.
 
 177 fictional cards used by the test suite (the role snapshot, UI tests, boosters, filters ...).
 Every name, club, nation, id and number is made up (ids start 92...); nothing comes from real player
@@ -213,12 +214,15 @@ def main():
                 dup[attr] = clamp(src[attr] + rng.randint(-2, 4))
         dup["progression_points"] = 66
         rows.append(dup)
-    out = os.path.join(ROOT, "eFootballProgressionPlanner.Tests", "Fixtures", "players_invented.csv")
-    with open(out, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS)
-        w.writeheader()
-        w.writerows(rows)
-    print(f"wrote {len(rows)} invented cards to {out}")
+    # The same squad twice: the test fixture, and the "Try it with sample players" file shipped
+    # with the app (Welcome screen). A test checks the two stay identical.
+    for out in (os.path.join(ROOT, "eFootballProgressionPlanner.Tests", "Fixtures", "players_invented.csv"),
+                os.path.join(ROOT, "Templates", "Sample players.csv")):
+        with open(out, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        print(f"wrote {len(rows)} invented cards to {out}")
 
 
 if __name__ == "__main__":
