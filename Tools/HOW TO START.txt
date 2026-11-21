@@ -1,30 +1,78 @@
 Progression Planner for eFootball
 =================================
 An unofficial, fan-made tool. Not affiliated with Konami.
-You supply your own player data.
+You supply your own player data. Nothing needs installing and it never goes online.
 
-How to start
-------------
-1. Unzip this folder anywhere you like (for example Documents\ProgressionPlanner).
-   Don't run it from inside the zip.
-2. Double-click ProgressionPlanner.exe.
-3. Windows may show "Windows protected your PC" because the app isn't code-signed.
-   Click "More info", then "Run anyway". You only need to do this once.
-4. Want to look around first? On the Welcome screen click "Try it with sample players":
-   177 invented players load so you can explore everything without typing anything.
-5. For your own cards, the Welcome screen walks you through creating your player file from the
-   template (Templates\Player template.xlsx). Fill it in, save it in the Imports folder, click Reload.
-Tip: hover a role name on the left, or a column header, for a plain-English explanation.
+Unpack the download into a folder of its own first (for example Documents\ProgressionPlanner),
+then follow the section for your computer. Don't run it from inside the zip.
+
+
+WINDOWS
+-------
+1. Double-click ProgressionPlanner.exe.
+
+2. The first time, Windows may show a blue box: "Windows protected your PC".
+   This appears because the app isn't code-signed (signing costs a yearly fee that a free
+   fan project doesn't pay). It does NOT mean a virus was found. To continue:
+     a. Click the small "More info" link under the message.
+     b. A "Run anyway" button appears at the bottom. Click it.
+   You only need to do this once.
+
+   No "Run anyway" button? Close the box, then:
+     a. Right-click ProgressionPlanner.exe and choose Properties.
+     b. On the General tab, tick "Unblock" at the bottom, then OK.
+     c. Double-click ProgressionPlanner.exe again.
+   On a work or school PC an administrator may have blocked unsigned apps altogether.
+
+   Want to check your download is genuine? Each download on the Releases page has a .sha256
+   file next to it. In PowerShell, run:
+       Get-FileHash .\ProgressionPlanner-*-win-x64.zip
+   and compare the long number with the one in the .sha256 file.
+
+
+MAC  (macOS 12 or later; use the "osx-arm64" download for Apple silicon (M1 and later),
+      "osx-x64" for older Intel Macs)
+---
+1. Double-click the .tar.gz to unpack it, and move the ProgressionPlanner folder where you like.
+2. The first time, macOS blocks apps from unidentified developers. To allow it:
+     a. Open the ProgressionPlanner folder, right-click (or Control-click) "ProgressionPlanner"
+        and choose Open. Click Open again in the warning.
+     b. If there's no Open button: try once, then go to System Settings > Privacy & Security,
+        scroll down and click "Open Anyway" next to the message about ProgressionPlanner.
+   Or, in Terminal (drag the folder in after "cd "):
+       cd ~/Documents/ProgressionPlanner
+       xattr -dr com.apple.quarantine .
+       ./ProgressionPlanner
+3. A Terminal window opens alongside the planner. Leave it open while you use the planner
+   (closing it closes the planner).
+
+
+LINUX  (x64)
+-----
+1. Unpack:  tar -xzf ProgressionPlanner-*-linux-x64.tar.gz
+2. Run:     cd ProgressionPlanner && ./ProgressionPlanner
+3. It needs a desktop session (X11, or Wayland with XWayland) and a few common libraries. If it
+   won't start, install them (Debian/Ubuntu):
+       sudo apt install libice6 libsm6 libfontconfig1
+
+
+ON EVERY COMPUTER
+-----------------
+* Want to look around first? On the Welcome screen click "Try it with sample players":
+  177 invented players load so you can explore everything without typing anything.
+* For your own cards, the Welcome screen walks you through creating your player file from the
+  template (Templates/Player template.xlsx). Fill it in, save it in the Imports folder, click Reload.
+* Hover a role name on the left, or a column header, for a plain-English explanation.
 
 Where your data goes
 --------------------
 Everything stays in this folder, next to the app:
-  Imports\      your player files (the newest one loads at start-up)
-  Exports\      rank exports, allocation logs, threat checks
-  Settings\     First 23 profiles and manual levels
-  PlannerData\  settings, your custom roles and body profiles, logs
-To move or back up the app, copy the whole folder. To upgrade, unzip the new version and
+  Imports/      your player files (the newest one loads at start-up)
+  Exports/      rank exports, allocation logs, threat checks
+  Settings/     First 23 profiles and manual levels
+  PlannerData/  settings, your custom roles and body profiles, logs
+To move or back up the app, copy the whole folder. To upgrade, unpack the new version and
 copy your Imports, Settings and PlannerData folders into it.
 
-If something goes wrong, the app shows a message and saves details in PlannerData\logs.
-See README.md for the full guide.
+If something goes wrong, the app shows a message and saves details in PlannerData/logs.
+See README.md for the full guide, and Docs/HOW_IT_WORKS.md for how the planner decides.

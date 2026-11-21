@@ -94,7 +94,7 @@
     <Border Grid.Column="0" Classes="section" Margin="0,0,10,0">
       <Grid RowDefinitions="Auto,Auto,*,Auto">
         <TextBlock Classes="h" Text="Roles" />
-        <TextBox Grid.Row="1" Watermark="Filter roles…" Text="{Binding RoleFilter}" Margin="0,0,0,8" />
+        <TextBox AutomationProperties.Name="Filter roles" Grid.Row="1" Watermark="Filter roles…" Text="{Binding RoleFilter}" Margin="0,0,0,8" />
         <ListBox Grid.Row="2" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
                  Background="Transparent">
           <ListBox.ItemTemplate>
@@ -129,7 +129,7 @@
       <Border Grid.Row="0" Classes="section">
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBox Text="{Binding Name}" IsEnabled="{Binding IsNameEditable}" Width="260" FontSize="15" FontWeight="SemiBold"
+            <TextBox AutomationProperties.Name="Role name" Text="{Binding Name}" IsEnabled="{Binding IsNameEditable}" Width="260" FontSize="15" FontWeight="SemiBold"
                      ToolTip.Tip="Role name. Built-in names can't be changed — use 'New role from this one'." />
             <TextBlock Text="● unsaved" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center"
                        IsVisible="{Binding IsDirty}" />
@@ -168,26 +168,26 @@
               <TextBlock Classes="h" Text="Identity" />
               <Grid ColumnDefinitions="Auto,170,24,Auto,170,24,Auto,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto">
                 <TextBlock Classes="lbl" Text="Position" Margin="0,0,8,0" />
-                <ComboBox Grid.Column="1" ItemsSource="{Binding PositionOptions}" SelectedItem="{Binding Position}" HorizontalAlignment="Stretch"
+                <ComboBox AutomationProperties.Name="Position" Grid.Column="1" ItemsSource="{Binding PositionOptions}" SelectedItem="{Binding Position}" HorizontalAlignment="Stretch"
                           ToolTip.Tip="CSV affinity column (Natural/Trainable) and the nav group (GK/DEF/MID/ATT)" />
                 <TextBlock Grid.Column="3" Classes="lbl" Text="Family" Margin="0,0,8,0" />
-                <ComboBox Grid.Column="4" ItemsSource="{Binding FamilyOptions}" SelectedItem="{Binding Family}" HorizontalAlignment="Stretch"
+                <ComboBox AutomationProperties.Name="Family" Grid.Column="4" ItemsSource="{Binding FamilyOptions}" SelectedItem="{Binding Family}" HorizontalAlignment="Stretch"
                           ToolTip.Tip="Attack: never buys Defending. Gk: buys only GK categories. Also sets nothing else — weights come from the floors." />
                 <CheckBox Grid.Column="6" Content="In 'Build all shortlists'" IsChecked="{Binding InShortlist}" />
 
                 <CheckBox Grid.Row="2" Grid.ColumnSpan="2" Content="Sub / impact role" IsChecked="{Binding IsSub}"
                           ToolTip.Tip="Sub role: cards with Super-Sub get +1 to every stat except Stamina in-match (second half), so every floor drops by 1" />
                 <TextBlock Grid.Row="2" Grid.Column="3" Classes="lbl" Text="Sub of" Margin="0,0,8,0" IsVisible="{Binding IsSub}" />
-                <ComboBox Grid.Row="2" Grid.Column="4" ItemsSource="{Binding SubOfOptions}" SelectedItem="{Binding SubOf}"
+                <ComboBox AutomationProperties.Name="Bench version of starter role" Grid.Row="2" Grid.Column="4" ItemsSource="{Binding SubOfOptions}" SelectedItem="{Binding SubOf}"
                           HorizontalAlignment="Stretch" IsVisible="{Binding IsSub}"
                           ToolTip.Tip="Starter role this is the bench variant of (used by First 23)" />
                 <CheckBox Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2" Content="Card must be usable at CB and DMF"
                           IsChecked="{Binding RequiresDualCbDmfAffinity}" />
 
-                <TextBox Grid.Row="4" Grid.ColumnSpan="8" Text="{Binding Summary}" x:Name="RoleSummaryBox"
+                <TextBox AutomationProperties.Name="Role summary" Grid.Row="4" Grid.ColumnSpan="8" Text="{Binding Summary}" x:Name="RoleSummaryBox"
                          Watermark="Summary — one plain-English line, shown when hovering the role in the main window"
                          ToolTip.Tip="What a player should know about this role in one sentence, e.g. 'Striker who runs in behind'." />
-                <TextBox Grid.Row="6" Grid.ColumnSpan="8" Text="{Binding Notes}" Watermark="Notes — design details for this role (shown here only)"
+                <TextBox AutomationProperties.Name="Role notes" Grid.Row="6" Grid.ColumnSpan="8" Text="{Binding Notes}" Watermark="Notes — design details for this role (shown here only)"
                          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" />
               </Grid>
             </StackPanel>
@@ -213,8 +213,8 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FloorRow">
                             <Grid ColumnDefinitions="168,56,26" Margin="0,2,12,2">
-                              <ComboBox ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
-                              <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                              <ComboBox AutomationProperties.Name="S target attribute" ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                              <NumericUpDown AutomationProperties.Name="{Binding Attr, StringFormat='S target for {0}'}" Grid.Column="1" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                               <Button Grid.Column="2" Classes="x" Content="✕" Command="{Binding RemoveRowCommand}" ToolTip.Tip="Remove" />
                             </Grid>
                           </DataTemplate>
@@ -237,8 +237,8 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FloorRow">
                             <Grid ColumnDefinitions="168,56,26" Margin="0,2,12,2">
-                              <ComboBox ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
-                              <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                              <ComboBox AutomationProperties.Name="A target attribute" ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                              <NumericUpDown AutomationProperties.Name="{Binding Attr, StringFormat='A target for {0}'}" Grid.Column="1" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                               <Button Grid.Column="2" Classes="x" Content="✕" Command="{Binding RemoveRowCommand}" ToolTip.Tip="Remove" />
                             </Grid>
                           </DataTemplate>
@@ -261,8 +261,8 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FloorRow">
                             <Grid ColumnDefinitions="168,56,26" Margin="0,2,12,2">
-                              <ComboBox ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
-                              <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                              <ComboBox AutomationProperties.Name="B target attribute" ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                              <NumericUpDown AutomationProperties.Name="{Binding Attr, StringFormat='B target for {0}'}" Grid.Column="1" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                               <Button Grid.Column="2" Classes="x" Content="✕" Command="{Binding RemoveRowCommand}" ToolTip.Tip="Remove" />
                             </Grid>
                           </DataTemplate>
@@ -286,8 +286,8 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ForcedTargetEditRow">
                     <Grid ColumnDefinitions="168,64,26,26,26" Margin="0,2">
-                      <ComboBox ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
-                      <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="40" Maximum="100" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                      <ComboBox AutomationProperties.Name="Forced target attribute" ItemsSource="{ReflectionBinding #Root.DataContext.AttributeOptions}" SelectedItem="{Binding Attr}" HorizontalAlignment="Stretch" FontSize="12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={x:Static conv:AttributeDisplayNameConverter.Instance}}" /></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                      <NumericUpDown AutomationProperties.Name="{Binding Attr, StringFormat='Forced target for {0}'}" Grid.Column="1" Value="{Binding Value}" Minimum="40" Maximum="100" Increment="1" FormatString="0" Margin="4,0,0,0" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                       <Button Grid.Column="2" Classes="x" Content="↑" Command="{Binding MoveUpCommand}" ToolTip.Tip="Train earlier" />
                       <Button Grid.Column="3" Classes="x" Content="↓" Command="{Binding MoveDownCommand}" ToolTip.Tip="Train later" />
                       <Button Grid.Column="4" Classes="x" Content="✕" Command="{Binding RemoveRowCommand}" ToolTip.Tip="Remove" />
@@ -320,7 +320,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <AutoCompleteBox Width="260" Text="{Binding NewRequiredSkill}" ItemsSource="{Binding KnownSkills}"
+                <AutoCompleteBox AutomationProperties.Name="Add a required skill" Width="260" Text="{Binding NewRequiredSkill}" ItemsSource="{Binding KnownSkills}"
                                  FilterMode="ContainsOrdinal" Watermark="Add skill…" />
                 <Button Classes="tb" Content="Add" Command="{Binding AddRequiredSkillCommand}" />
               </StackPanel>
@@ -339,7 +339,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:SkillRuleToggle">
-                    <CheckBox IsChecked="{Binding IsOn}" Margin="0,0,10,2" VerticalContentAlignment="Top">
+                    <CheckBox AutomationProperties.Name="{Binding Description}" IsChecked="{Binding IsOn}" Margin="0,0,10,2" VerticalContentAlignment="Top">
                       <StackPanel>
                         <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12" />
                         <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource Brush.Warning}"
@@ -360,9 +360,9 @@
                          Text="Floor cuts lower targets (fewer points) for cards with the right physique; body fit only affects First 23 Fit. Edit or add profiles under Body profiles below." />
               <Grid ColumnDefinitions="Auto,*,24,Auto,*" RowDefinitions="Auto,6,Auto">
                 <TextBlock Classes="lbl" Text="Floor cuts" Margin="0,0,8,0" />
-                <ComboBox Grid.Column="1" ItemsSource="{Binding BodyCutOptions}" SelectedItem="{Binding BodyCutProfile}" HorizontalAlignment="Stretch" />
+                <ComboBox AutomationProperties.Name="Body cut profile" Grid.Column="1" ItemsSource="{Binding BodyCutOptions}" SelectedItem="{Binding BodyCutProfile}" HorizontalAlignment="Stretch" />
                 <TextBlock Grid.Column="3" Classes="lbl" Text="First 23 body fit" Margin="0,0,8,0" />
-                <ComboBox Grid.Column="4" ItemsSource="{Binding BodyFitOptions}" SelectedItem="{Binding BodyFitProfile}" HorizontalAlignment="Stretch" />
+                <ComboBox AutomationProperties.Name="Body fit profile" Grid.Column="4" ItemsSource="{Binding BodyFitOptions}" SelectedItem="{Binding BodyFitProfile}" HorizontalAlignment="Stretch" />
                 <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="sub" TextWrapping="Wrap" Text="{Binding BodyCutDescription}" />
                 <TextBlock Grid.Row="2" Grid.Column="3" Grid.ColumnSpan="2" Classes="sub" TextWrapping="Wrap" Text="{Binding BodyFitDescription}" />
               </Grid>
@@ -377,8 +377,8 @@
               <TextBlock Classes="sub"
                          Text="Floor cuts lower an attribute's target when the card's body matches (fewer training points). First 23 body fit adds Fit points for a good physique. Built-in profiles are read-only: Customise one to edit it in place, or Duplicate it under a new name. Saved to PlannerData/body_profiles.user.json." />
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <ComboBox x:Name="BodyKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" Width="170" />
-                <ComboBox x:Name="BodyProfileBox" ItemsSource="{Binding ProfileNames}" SelectedItem="{Binding SelectedProfileName}" Width="200" />
+                <ComboBox AutomationProperties.Name="Body profile kind" x:Name="BodyKindBox" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" Width="170" />
+                <ComboBox AutomationProperties.Name="Body profile" x:Name="BodyProfileBox" ItemsSource="{Binding ProfileNames}" SelectedItem="{Binding SelectedProfileName}" Width="200" />
                 <Button Classes="tb" Content="Customise" Command="{Binding CustomiseCommand}" IsEnabled="{Binding CanCustomise}"
                         ToolTip.Tip="Make this built-in editable (your copy overrides it)" />
                 <Button Classes="tb" Content="Reset to built-in" Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}" />
@@ -387,7 +387,7 @@
               <TextBlock Classes="sub" Text="{Binding ProfileStatus}" />
               <TextBlock Classes="sub" Text="{Binding UsedBy}" />
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="BodyNewNameBox" Text="{Binding NewName}" Watermark="New profile name" Width="200" />
+                <TextBox AutomationProperties.Name="New body profile name" x:Name="BodyNewNameBox" Text="{Binding NewName}" Watermark="New profile name" Width="200" />
                 <Button Classes="tb" Content="Duplicate as…" Command="{Binding DuplicateCommand}"
                         ToolTip.Tip="Copy the selected profile under the new name" />
                 <Button Classes="tb" Content="New empty…" Command="{Binding NewCommand}" />
@@ -398,7 +398,7 @@
               <StackPanel Spacing="6" IsEnabled="{Binding IsEditable}">
                 <Grid ColumnDefinitions="Auto,*">
                   <TextBlock Classes="lbl" Text="Description" Margin="0,0,8,0" />
-                  <TextBox Grid.Column="1" Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" />
+                  <TextBox AutomationProperties.Name="Body profile description" Grid.Column="1" Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" />
                 </Grid>
 
                 <!-- Floor cut rules -->
@@ -408,21 +408,21 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CutRowVm">
                         <WrapPanel Margin="0,2">
-                          <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.AttributeChoices}" SelectedItem="{Binding Attribute}" Width="170" />
+                          <ComboBox AutomationProperties.Name="Rule attribute" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.AttributeChoices}" SelectedItem="{Binding Attribute}" Width="170" />
                           <TextBlock Classes="lbl" Text=" −" Margin="6,0,2,0" />
-                          <NumericUpDown Value="{Binding Cut}" Minimum="0" Maximum="30" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                          <NumericUpDown AutomationProperties.Name="Cut" Value="{Binding Cut}" Minimum="0" Maximum="30" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                           <TextBlock Classes="lbl" Text=" min" Margin="6,0,2,0" />
-                          <NumericUpDown Value="{Binding Min}" Minimum="0" Maximum="99" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                          <NumericUpDown AutomationProperties.Name="Never below" Value="{Binding Min}" Minimum="0" Maximum="99" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                           <TextBlock Classes="lbl" Text=" when" Margin="8,0,4,0" />
-                          <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.MetricChoices}" SelectedItem="{Binding Metric1}" Width="200" />
-                          <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.OpChoices}" SelectedItem="{Binding Op1}" Width="110" Margin="4,0" />
-                          <NumericUpDown Value="{Binding Value1}" Minimum="0" Maximum="400" Increment="0.5" FormatString="0.##" Width="80" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
-                          <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.JoinChoices}" SelectedItem="{Binding Join}" Width="70" Margin="6,0,4,0"
+                          <ComboBox AutomationProperties.Name="First measurement" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.MetricChoices}" SelectedItem="{Binding Metric1}" Width="200" />
+                          <ComboBox AutomationProperties.Name="First comparison" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.OpChoices}" SelectedItem="{Binding Op1}" Width="110" Margin="4,0" />
+                          <NumericUpDown AutomationProperties.Name="First value" Value="{Binding Value1}" Minimum="0" Maximum="400" Increment="0.5" FormatString="0.##" Width="80" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                          <ComboBox AutomationProperties.Name="And or or" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.JoinChoices}" SelectedItem="{Binding Join}" Width="70" Margin="6,0,4,0"
                                     ToolTip.Tip="Add a second condition (and / or)" />
                           <StackPanel Orientation="Horizontal" IsVisible="{Binding HasSecond}">
-                            <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.MetricChoices}" SelectedItem="{Binding Metric2}" Width="200" />
-                            <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.OpChoices}" SelectedItem="{Binding Op2}" Width="110" Margin="4,0" />
-                            <NumericUpDown Value="{Binding Value2}" Minimum="0" Maximum="400" Increment="0.5" FormatString="0.##" Width="80" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                            <ComboBox AutomationProperties.Name="Second measurement" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.MetricChoices}" SelectedItem="{Binding Metric2}" Width="200" />
+                            <ComboBox AutomationProperties.Name="Second comparison" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.OpChoices}" SelectedItem="{Binding Op2}" Width="110" Margin="4,0" />
+                            <NumericUpDown AutomationProperties.Name="Second value" Value="{Binding Value2}" Minimum="0" Maximum="400" Increment="0.5" FormatString="0.##" Width="80" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                           </StackPanel>
                           <Button Classes="x" Content="✕" Margin="6,0,0,0" ToolTip.Tip="Remove this rule"
                                   Command="{Binding $parent[Expander].((vm:BodyProfileEditorViewModel)DataContext).RemoveCutRowCommand}"
@@ -447,15 +447,15 @@
                       <DataTemplate x:DataType="vm:FitRowVm">
                         <WrapPanel Margin="0,2">
                           <TextBlock Classes="lbl" Text="Group" Margin="0,0,4,0" />
-                          <NumericUpDown Value="{Binding Group}" Minimum="1" Maximum="50" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                          <NumericUpDown AutomationProperties.Name="Group" Value="{Binding Group}" Minimum="1" Maximum="50" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                           <TextBlock Classes="lbl" Text=" +" Margin="8,0,2,0" />
-                          <NumericUpDown Value="{Binding Points}" Minimum="-20" Maximum="20" Increment="0.5" FormatString="0.##" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                          <NumericUpDown AutomationProperties.Name="Points" Value="{Binding Points}" Minimum="-20" Maximum="20" Increment="0.5" FormatString="0.##" Width="70" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                           <TextBlock Classes="lbl" Text=" when" Margin="8,0,4,0" />
-                          <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.MetricChoices}" SelectedItem="{Binding Metric}" Width="200" />
-                          <ComboBox ItemsSource="{x:Static vm:BodyProfileEditorViewModel.OpChoices}" SelectedItem="{Binding Op}" Width="110" Margin="4,0" />
-                          <NumericUpDown Value="{Binding Value}" Minimum="0" Maximum="400" Increment="0.5" FormatString="0.##" Width="80" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
+                          <ComboBox AutomationProperties.Name="Measurement" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.MetricChoices}" SelectedItem="{Binding Metric}" Width="200" />
+                          <ComboBox AutomationProperties.Name="Comparison" ItemsSource="{x:Static vm:BodyProfileEditorViewModel.OpChoices}" SelectedItem="{Binding Op}" Width="110" Margin="4,0" />
+                          <NumericUpDown AutomationProperties.Name="Value" Value="{Binding Value}" Minimum="0" Maximum="400" Increment="0.5" FormatString="0.##" Width="80" ShowButtonSpinner="False" HorizontalContentAlignment="Center" />
                           <TextBlock Classes="lbl" Text=" and has skill" Margin="8,0,4,0" />
-                          <TextBox Text="{Binding Skill}" Watermark="(optional)" Width="150" FontSize="12" />
+                          <TextBox AutomationProperties.Name="Needs skill, optional" Text="{Binding Skill}" Watermark="(optional)" Width="150" FontSize="12" />
                           <Button Classes="x" Content="✕" Margin="6,0,0,0" ToolTip.Tip="Remove this line"
                                   Command="{Binding $parent[Expander].((vm:BodyProfileEditorViewModel)DataContext).RemoveFitRowCommand}"
                                   CommandParameter="{Binding}" />
@@ -502,18 +502,18 @@
                 <TextBlock Grid.Column="3" Classes="lbl" Text="B" HorizontalAlignment="Center" />
 
                 <TextBlock Grid.Row="2" Classes="lbl" Text="Completion weights (score bonus, First 23 Fit)" Margin="0,0,12,0" />
-                <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding CompletionS}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
-                <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding CompletionA}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
-                <NumericUpDown Grid.Row="2" Grid.Column="3" Value="{Binding CompletionB}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="Completion weight S" Grid.Row="2" Grid.Column="1" Value="{Binding CompletionS}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="Completion weight A" Grid.Row="2" Grid.Column="2" Value="{Binding CompletionA}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="Completion weight B" Grid.Row="2" Grid.Column="3" Value="{Binding CompletionB}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
 
                 <TextBlock Grid.Row="4" Classes="lbl" Text="Stage targets (log display only)" Margin="0,0,12,0" />
-                <NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding StageS}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
-                <NumericUpDown Grid.Row="4" Grid.Column="2" Value="{Binding StageA}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
-                <NumericUpDown Grid.Row="4" Grid.Column="3" Value="{Binding StageB}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="Stage target S" Grid.Row="4" Grid.Column="1" Value="{Binding StageS}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="Stage target A" Grid.Row="4" Grid.Column="2" Value="{Binding StageA}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="Stage target B" Grid.Row="4" Grid.Column="3" Value="{Binding StageB}" Minimum="0" Maximum="1" Increment="0.05" FormatString="0.00" Margin="2,0" />
 
                 <TextBlock Grid.Row="6" Classes="lbl" Text="A : B weights (not used by the live allocator)" Margin="0,0,12,0" />
-                <NumericUpDown Grid.Row="6" Grid.Column="2" Value="{Binding AbA}" Minimum="0" Maximum="5" Increment="0.1" FormatString="0.0" Margin="2,0" />
-                <NumericUpDown Grid.Row="6" Grid.Column="3" Value="{Binding AbB}" Minimum="0" Maximum="5" Increment="0.1" FormatString="0.0" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="A weight" Grid.Row="6" Grid.Column="2" Value="{Binding AbA}" Minimum="0" Maximum="5" Increment="0.1" FormatString="0.0" Margin="2,0" />
+                <NumericUpDown AutomationProperties.Name="B weight" Grid.Row="6" Grid.Column="3" Value="{Binding AbB}" Minimum="0" Maximum="5" Increment="0.1" FormatString="0.0" Margin="2,0" />
               </Grid>
 
               <StackPanel>
@@ -535,13 +535,13 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <AutoCompleteBox Width="260" Text="{Binding NewCoreSkill}" ItemsSource="{Binding KnownSkills}"
+                  <AutoCompleteBox AutomationProperties.Name="Add a core skill" Width="260" Text="{Binding NewCoreSkill}" ItemsSource="{Binding KnownSkills}"
                                    FilterMode="ContainsOrdinal" Watermark="Add core skill…" />
                   <Button Classes="tb" Content="Add" Command="{Binding AddCoreSkillCommand}" />
                 </StackPanel>
                 <CheckBox Content="Notice when the card lacks Slide Tackle" IsChecked="{Binding WarnWithoutSlideTackle}" Margin="0,8,0,0" />
                 <TextBlock Text="Preferred playing styles (Fit bonus, comma-separated)" FontSize="12" Opacity="0.7" Margin="0,10,0,2" />
-                <TextBox Text="{Binding PreferredPlaystylesText}" Watermark="e.g. Defensive Full-back, Anchor Man"
+                <TextBox AutomationProperties.Name="Preferred playing styles" Text="{Binding PreferredPlaystylesText}" Watermark="e.g. Defensive Full-back, Anchor Man"
                          ToolTip.Tip="Cards whose primary or defensive playing style is listed get a Fit bonus in this role" />
                 <CheckBox Content="Prefer inverted cards (wide roles: right foot on the left, left foot on the right)"
                           IsChecked="{Binding PreferInvertedFoot}" Margin="0,6,0,0"
@@ -593,10 +593,10 @@
         <Grid RowDefinitions="Auto,Auto,Auto,*">
           <TextBlock Classes="h" Text="Live preview" />
           <Grid Grid.Row="1" ColumnDefinitions="*,8,Auto,4,64" Margin="0,0,0,6">
-            <AutoCompleteBox ItemsSource="{Binding PreviewPlayers}" SelectedItem="{Binding PreviewPlayer}"
+            <AutoCompleteBox AutomationProperties.Name="Preview card" ItemsSource="{Binding PreviewPlayers}" SelectedItem="{Binding PreviewPlayer}"
                              FilterMode="ContainsOrdinal" Watermark="Search a card…" MinimumPrefixLength="1" />
             <TextBlock Grid.Column="2" Classes="lbl" Text="pts" />
-            <NumericUpDown Grid.Column="4" Value="{Binding PreviewPoints}" Minimum="0" Maximum="400" Increment="1" FormatString="0"
+            <NumericUpDown AutomationProperties.Name="Preview points" Grid.Column="4" Value="{Binding PreviewPoints}" Minimum="0" Maximum="400" Increment="1" FormatString="0"
                            ShowButtonSpinner="False" HorizontalContentAlignment="Center"
                            ToolTip.Tip="Progression points to allocate" />
           </Grid>

@@ -90,7 +90,7 @@
             <TextBlock Classes="sub"
                        Text="Your efp folder: the one that holds Imports (player files), Exports and Settings. Leave empty to find it automatically." />
             <Grid ColumnDefinitions="*,Auto,Auto">
-              <TextBox x:Name="DataFolderBox" Text="{Binding DataFolder}" Watermark="Automatic" FontSize="12" />
+              <TextBox AutomationProperties.Name="Data folder" x:Name="DataFolderBox" Text="{Binding DataFolder}" Watermark="Automatic" FontSize="12" />
               <Button Grid.Column="1" x:Name="BrowseButton" Classes="tb" Margin="6,0,0,0" Content="Browse…" Click="OnBrowseDataFolder" />
               <Button Grid.Column="2" Classes="tb" Margin="6,0,0,0" Content="Use automatic" Command="{Binding UseAutomaticFolderCommand}" />
             </Grid>
@@ -132,13 +132,13 @@
                        Text="What the app opens with. &quot;Last used&quot; keeps whatever you had when you last closed it. Applies next start." />
             <Grid ColumnDefinitions="220,Auto" RowDefinitions="Auto,Auto,Auto">
               <TextBlock Classes="lbl" Text="Starting view" />
-              <ComboBox Grid.Column="1" x:Name="StartupViewBox" ItemsSource="{Binding StartupViewOptions}"
+              <ComboBox AutomationProperties.Name="Starting view" Grid.Column="1" x:Name="StartupViewBox" ItemsSource="{Binding StartupViewOptions}"
                         SelectedItem="{Binding StartupView}" />
               <TextBlock Grid.Row="1" Classes="lbl" Margin="0,6,0,0" Text="Manager boost" />
-              <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" ItemsSource="{Binding StartupManagerBoostOptions}"
+              <ComboBox AutomationProperties.Name="Manager boost at startup" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" ItemsSource="{Binding StartupManagerBoostOptions}"
                         SelectedItem="{Binding StartupManagerBoost}" />
               <TextBlock Grid.Row="2" Classes="lbl" Margin="0,6,0,0" Text="Scoring model" />
-              <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" ItemsSource="{Binding StartupScoringModelOptions}"
+              <ComboBox AutomationProperties.Name="Scoring model at startup" Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" ItemsSource="{Binding StartupScoringModelOptions}"
                         SelectedItem="{Binding StartupScoringModel}" />
             </Grid>
           </StackPanel>
@@ -151,7 +151,7 @@
             <TextBlock Classes="sub" Text="Crash logs and UI warning logs. Older logs are deleted automatically." />
             <Grid ColumnDefinitions="220,Auto">
               <TextBlock Classes="lbl" Text="Keep logs for (days)" />
-              <NumericUpDown Grid.Column="1" x:Name="LogDaysBox" Value="{Binding LogRetentionDays}"
+              <NumericUpDown AutomationProperties.Name="Keep logs for, in days" Grid.Column="1" x:Name="LogDaysBox" Value="{Binding LogRetentionDays}"
                              Minimum="1" Maximum="365" Increment="1" FormatString="0" />
             </Grid>
             <StackPanel Orientation="Horizontal" Spacing="8">

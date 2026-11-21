@@ -72,6 +72,7 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 - First 23 **auto-best** still uses built-in role names (DMF/wing/CF-sub logic). When extending it to custom roles, use `RoleDefinition.Line` / `Side` / `SubOf` and `RoleRegistry.SubVariantOf` / `StarterOf` instead of name prefixes and `+ "-Sub"`.
 - Game-knowledge decisions (tested skill effects and thresholds; the Amadeusz/Skye database wins where sources conflict): `Docs/GAME_KNOWLEDGE_VALIDATION.md` §7. Specs: `GameKnowledgeRulesTests`.
 - Verified rules and known issues: `Docs/PROGRESSION_RULES_REFERENCE.md`; generated tables: `Docs/PROGRESSION_RULES_GENERATED.md` (`dotnet fsi Docs/tools/dump_rules.fsx`).
+- **Accessibility:** `AccessibilityTests` require a spoken name for every interactive control (give icon-only buttons and unlabelled inputs `AutomationProperties.Name`), keyboard reach of search/table/Overview, theme text ≥ 4.5:1 and no `TextBlock` below `Opacity="0.55"`. See Docs/DEVELOPERS.md → Accessibility.
 - **Behaviour guard:** `RoleSnapshotTests` (≈3 min) must stay green for refactors. For a deliberate behaviour change, run it with `UPDATE_ROLE_SNAPSHOT=1` and review the golden diff.
 
 ### Filters

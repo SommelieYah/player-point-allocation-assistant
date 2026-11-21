@@ -12,6 +12,13 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <!-- Screen readers: the text box inside number and search boxes takes its control's accessible name -->
+    <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+      <Setter Property="AutomationProperties.Name" Value="{Binding $parent[NumericUpDown].(AutomationProperties.Name)}" />
+    </Style>
+    <Style Selector="AutoCompleteBox /template/ TextBox#PART_TextBox">
+      <Setter Property="AutomationProperties.Name" Value="{Binding $parent[AutoCompleteBox].(AutomationProperties.Name)}" />
+    </Style>
     <!-- Tooltips (all windows, incl. the Name-cell card): slate panel, no bright frame -->
     <Style Selector="ToolTip">
       <Setter Property="Background" Value="{DynamicResource Brush.ToolTipBackground}" />

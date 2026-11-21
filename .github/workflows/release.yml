@@ -1,9 +1,11 @@
 # Builds and publishes a release when you push a version tag (e.g. v1.0.0).
 #   1. Bump <Version> in the .csproj and commit.
 #   2. git tag v1.0.0 && git push origin v1.0.0   (or create the tag in GitHub Desktop / on github.com)
-# Runs the tests, builds the self-contained Windows zip with the same script as
-# "Publish Release.bat", and attaches it to a GitHub Release for that tag.
-# "Run workflow" (manual) builds the zip as a downloadable artifact without making a release.
+# Runs the tests on Windows, then builds the self-contained downloads with Tools/publish-release.ps1:
+# Windows (.zip, on Windows), Linux x64 (.tar.gz, on Linux) and Mac Apple silicon / Intel (.tar.gz, on
+# a Mac, so the app is ad-hoc signed as Apple silicon requires). Each gets a .sha256 checksum file, and
+# all of them are attached to a GitHub Release for the tag.
+# "Run workflow" (manual) builds every download as artifacts without making a release.
 name: Release
 
 on:
@@ -20,7 +22,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -58,23 +60,93 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File "$env:PROJECT_DIR/Tools/publish-release.ps1"
 
-      - name: Keep the zip as a workflow artifact
+      - name: Keep the download as a workflow artifact
         uses: actions/upload-artifact@v6
         with:
-          name: release-zip
-          path: ${{ env.PROJECT_DIR }}/dist/*.zip
+          name: download-win-x64
+          path: |
+            ${{ env.PROJECT_DIR }}/dist/*.zip
+            ${{ env.PROJECT_DIR }}/dist/*.sha256
           if-no-files-found: error
 
-      - name: Create the GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+  mac-linux:
+    needs: windows   # only once the tests have passed
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: macos-latest, rid: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish the ${{ matrix.rid }} download
         shell: pwsh
+        run: pwsh -NoProfile -File "$env:PROJECT_DIR/Tools/publish-release.ps1" -Runtime ${{ matrix.rid }}
+
+      - name: Keep the download as a workflow artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: download-${{ matrix.rid }}
+          path: |
+            ${{ env.PROJECT_DIR }}/dist/*.tar.gz
+            ${{ env.PROJECT_DIR }}/dist/*.sha256
+          if-no-files-found: error
+
+  release:
+    needs: [windows, mac-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Collect the downloads
+        uses: actions/download-artifact@v5
+        with:
+          pattern: download-*
+          path: downloads
+          merge-multiple: true
+
+      - name: Create the GitHub Release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          $zip = Get-ChildItem -Path "$env:PROJECT_DIR/dist" -Filter *.zip | Select-Object -First 1
-          $notes = @"
-          Download **$($zip.Name)**, unzip it anywhere and run **ProgressionPlanner.exe** (no install needed).
-          Windows may say "Windows protected your PC" because the app isn't code-signed: click **More info → Run anyway**.
+          ls -la downloads
+          sums=$(cat downloads/*.sha256)
+          cat > notes.md <<NOTES
+          **Pick the download for your computer, unpack it into a folder of its own, and start the app.** Nothing to install, and it never goes online. Full steps for each computer are in *HOW TO START.txt* inside the download.
+
+          | Computer | Download | Start it |
+          |---|---|---|
+          | Windows 10/11 | \`ProgressionPlanner-${TAG#v}-win-x64.zip\` | Double-click **ProgressionPlanner.exe** |
+          | Mac with Apple silicon (M1 and later) | \`ProgressionPlanner-${TAG#v}-osx-arm64.tar.gz\` | Right-click **ProgressionPlanner** → Open |
+          | Mac with an Intel chip | \`ProgressionPlanner-${TAG#v}-osx-x64.tar.gz\` | Right-click **ProgressionPlanner** → Open |
+          | Linux (x64) | \`ProgressionPlanner-${TAG#v}-linux-x64.tar.gz\` | Run \`./ProgressionPlanner\` |
+
+          **First time on Windows:** a blue *"Windows protected your PC"* box may appear, because the app isn't code-signed (signing costs a yearly fee a free fan project doesn't pay). It doesn't mean a virus was found. Click **More info**, then **Run anyway**. No *Run anyway* button? Right-click the .exe → **Properties** → tick **Unblock** → OK.
+
+          **First time on a Mac:** macOS blocks apps from unidentified developers. Right-click (Control-click) **ProgressionPlanner** → **Open** → **Open**, or allow it in **System Settings → Privacy & Security → Open Anyway**.
+
+          New here? Click **Try it with sample players** on the Welcome screen to explore with invented players before filling in your own.
+
           Unofficial fan-made tool, not affiliated with Konami. You supply your own player data.
-          "@
-          gh release create "${{ github.ref_name }}" "$($zip.FullName)" --title "Progression Planner ${{ github.ref_name }}" --notes $notes --verify-tag
+
+          <details><summary>SHA-256 checksums (to check a download is genuine)</summary>
+
+          \`\`\`
+          ${sums}
+          \`\`\`
+          </details>
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" downloads/* --title "Progression Planner $TAG" --notes-file notes.md --verify-tag

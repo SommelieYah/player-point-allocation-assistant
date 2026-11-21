@@ -126,6 +126,27 @@ Gear → **Settings…** (`SettingsWindow` + `ViewModels/SettingsViewModel.cs`);
 `Services/AppSettings.cs` and are applied by `MainViewModel.ApplyRuntimeSettings` or at startup
 (data folder → `CsvPlayerLoader.DataFolder`, startup defaults).
 
+## Accessibility
+
+Guarded by `AccessibilityTests` (run with the rest of the suite):
+
+- **Screen readers.** Every visible control a user can act on (main window with the sample players and
+  a row selected, Settings, Role editor) must have a spoken name from Avalonia's UI Automation layer:
+  not empty, and not a type name like "Avalonia.Controls.StackPanel" (what an icon-only button
+  announces without a name). Text buttons are named by their text; everything else gets
+  `AutomationProperties.Name` (inputs use their visible label, repeated rows bind it, e.g.
+  "One level more of {0}"). `App.axaml` passes a `NumericUpDown`'s / `AutoCompleteBox`'s name to its
+  inner text box. Add a name whenever you add an icon-only button or an input without a text label.
+- **Keyboard.** Tab reaches the search box, the table and the Overview's controls (Calculate, the
+  level buttons); the arrow keys select rows. Focus never gets stuck.
+- **Contrast.** Theme text colours (`TextPrimary`, `TextMuted`, `TextFaint`, accent, info, red, green)
+  are at least 4.5:1 (WCAG AA) on every background, and no `TextBlock` is dimmed below
+  `Opacity="0.55"` (TextPrimary at 0.55 on the panel colour is 5.0:1; 0.5 would be 4.3:1).
+
+**Not verified:** a real screen reader (Narrator/NVDA, VoiceOver, Orca) on each system, and how
+visible the keyboard focus outline is in every control. The checks above use the same automation data
+those readers use, but please report anything that doesn't read well in practice.
+
 ## Attribute rules
 
 `Services/AttributeRules.cs`, saved as `AppSettings.AttributeRules`. Card-value rules (height, body,
@@ -291,11 +312,13 @@ repository.
 - **Version:** bump `<Version>` (and `AssemblyVersion`/`FileVersion`/`InformationalVersion`) in
   `eFootballProgressionPlanner.csproj`. `AppInfo.Version` shows it in the title bar, the gear menu
   and crash logs ("(dev)" when not running from a release).
-- **Build the zip locally:** double-click `Publish Release.bat` (repo root), or run
+- **Build a download locally:** double-click `Publish Release.bat` (repo root), or run
   `pwsh -File Tools/publish-release.ps1` (Windows PowerShell 5.1 or PowerShell 7). Options:
-  `-Runtime linux-x64` (or osx-x64), `-NoZip` (stage only), `-ReadyToRun` (faster start, about
-  +11 MB; off by default), `-OutDir <folder>`. Output: `dist/ProgressionPlanner-<version>-win-x64.zip`
-  (about 39 MB) containing `ProgressionPlanner/` with the single-file self-contained exe (native
+  `-Runtime linux-x64 | osx-arm64 | osx-x64`, `-NoZip` (stage only), `-ReadyToRun` (faster start,
+  about +11 MB; off by default), `-OutDir <folder>`. Windows downloads are `.zip`; Mac and Linux
+  downloads are `.tar.gz` and must be built on Mac/Linux, so the app keeps its executable permission
+  (and on a Mac the SDK ad-hoc signs it, which Apple silicon requires). Each download gets a `.sha256`
+  file. Output: `dist/ProgressionPlanner-<version>-<runtime>.zip|.tar.gz` (about 39 MB) containing `ProgressionPlanner/` with the single-file self-contained exe (native
   libraries embedded and self-extracted at runtime, trimming off for Avalonia), `Templates/`,
   `README.md` with its screenshots in `Docs/images/` (so the guide's pictures show offline),
   `Docs/HOW_IT_WORKS.md` with the two pages it cites (`SOURCES_LEDGER.md`, `TEAM_PLAYSTYLES.md`),
@@ -304,8 +327,11 @@ repository.
 - **Publish on GitHub:** commit the version bump, then push a tag `vX.Y.Z` matching it
   (`git tag v1.0.0`, `git push origin v1.0.0`). `.github/workflows/release.yml` (repo root) checks
   the tag matches `<Version>`, builds, runs the full test suite (one automatic retry for the
-  timing-sensitive UI tests), runs the same publish script and creates a GitHub Release with the
-  zip. "Run workflow" on the Actions tab builds the zip as an artifact without a release.
+  timing-sensitive UI tests) on Windows, then runs the same publish script for every download:
+  Windows on Windows, Linux on Ubuntu and both Macs on a macOS runner. A final job collects them,
+  writes release notes (one row per computer, first-run help, SHA-256 checksums) and creates the
+  GitHub Release. "Run workflow" on the Actions tab builds every download as artifacts without a
+  release.
   `.github/workflows/ci.yml` builds and tests on every push/PR that touches the app.
 
 ## Release checklist

@@ -1,10 +1,17 @@
 <#
-  Builds the release zip: a self-contained, single-file Windows app plus the player template,
-  user guide (with its screenshots) and a portable marker, so it runs without installing .NET and keeps its data
-  beside the exe.
+  Builds a release download: a self-contained, single-file app plus the player template, sample
+  players, user guide (with its screenshots) and a portable marker, so it runs without installing .NET
+  and keeps its data beside the app.
 
-    pwsh -File Tools/publish-release.ps1                 # win-x64 zip in <project>/dist
-    pwsh -File Tools/publish-release.ps1 -Runtime linux-x64 -NoZip   # e.g. for a smoke test
+    pwsh -File Tools/publish-release.ps1                          # Windows: .zip in <project>/dist
+    pwsh -File Tools/publish-release.ps1 -Runtime linux-x64       # Linux: .tar.gz
+    pwsh -File Tools/publish-release.ps1 -Runtime osx-arm64       # Mac (Apple silicon): .tar.gz
+    pwsh -File Tools/publish-release.ps1 -Runtime osx-x64         # Mac (Intel): .tar.gz
+    pwsh -File Tools/publish-release.ps1 -Runtime linux-x64 -NoZip   # stage only, e.g. for a smoke test
+
+  Windows downloads are .zip; Mac and Linux downloads are .tar.gz, because a .zip made on Windows
+  loses the "executable" permission those systems need. Build Mac downloads on a Mac (the .NET SDK
+  then ad-hoc signs the app, which Apple silicon requires). Each download gets a .sha256 file.
 
   Works in Windows PowerShell 5.1 and PowerShell 7. Used by "Publish Release.bat" and the
   GitHub release workflow, so a local build and a CI build are identical.
@@ -29,7 +36,10 @@ $name = "ProgressionPlanner-$version-$Runtime"
 $publishDir = Join-Path $OutDir "publish-$Runtime"
 $stageRoot = Join-Path $OutDir "stage-$Runtime"
 $stage = Join-Path $stageRoot "ProgressionPlanner"
-$zip = Join-Path $OutDir "$name.zip"
+$targetIsWindows = $Runtime -like "win-*"
+# Windows PowerShell 5.1 has no $IsWindows (and only runs on Windows)
+$hostIsWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
+$zip = Join-Path $OutDir ($(if ($targetIsWindows) { "$name.zip" } else { "$name.tar.gz" }))
 
 Write-Host "Publishing Progression Planner $version for $Runtime ..."
 foreach ($d in @($publishDir, $stageRoot)) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force } }
@@ -54,7 +64,6 @@ $pubArgs = @(
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 
 # The app: one exe (Windows) or one binary (Linux/mac), renamed to a friendly name.
-$targetIsWindows = $Runtime -like "win-*"
 $built = Join-Path $publishDir ($(if ($targetIsWindows) { "eFootballProgressionPlanner.exe" } else { "eFootballProgressionPlanner" }))
 $exeName = $(if ($targetIsWindows) { "ProgressionPlanner.exe" } else { "ProgressionPlanner" })
 Copy-Item -LiteralPath $built -Destination (Join-Path $stage $exeName)
@@ -100,13 +109,30 @@ if (Test-Path -LiteralPath (Join-Path $projectDir "LICENSE")) {
     Copy-Item -LiteralPath (Join-Path $projectDir "LICENSE") -Destination (Join-Path $stage "LICENSE.txt")
 }
 
+if (-not $targetIsWindows -and -not $hostIsWindows) {
+    # Make sure the app is executable inside the archive (tar keeps the permission)
+    & chmod +x (Join-Path $stage $exeName)
+    if ($LASTEXITCODE -ne 0) { throw "chmod failed ($LASTEXITCODE)" }
+}
+
 if (-not $NoZip) {
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($stageRoot, $zip,
-        [System.IO.Compression.CompressionLevel]::Optimal, $false)
+    if ($targetIsWindows) {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [System.IO.Compression.ZipFile]::CreateFromDirectory($stageRoot, $zip,
+            [System.IO.Compression.CompressionLevel]::Optimal, $false)
+    } else {
+        if ($hostIsWindows) {
+            throw "Build Mac/Linux downloads on Mac or Linux, so the app keeps its executable permission."
+        }
+        & tar -czf $zip -C $stageRoot "ProgressionPlanner"
+        if ($LASTEXITCODE -ne 0) { throw "tar failed ($LASTEXITCODE)" }
+    }
+    # Checksum file next to the download ("<hash>  <file name>", the format sha256sum -c expects)
+    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    Set-Content -LiteralPath "$zip.sha256" -Encoding ascii -Value "$hash  $(Split-Path -Leaf $zip)"
     $mb = [math]::Round((Get-Item -LiteralPath $zip).Length / 1MB, 1)
-    Write-Host "Created $zip ($mb MB)"
+    Write-Host "Created $zip ($mb MB), SHA-256 $hash"
 } else {
     Write-Host "Staged in $stage"
 }

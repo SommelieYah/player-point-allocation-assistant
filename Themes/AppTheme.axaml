@@ -14,7 +14,7 @@
   <Color x:Key="AccentColor">#C6F135</Color>
   <Color x:Key="TextPrimary">#E4E4E7</Color>
   <Color x:Key="TextMuted">#A1A1AA</Color>
-  <Color x:Key="TextFaint">#8B8B94</Color>
+  <Color x:Key="TextFaint">#8F8F98</Color>
   <Color x:Key="BorderColor">#262A36</Color>
 
   <SolidColorBrush x:Key="Brush.BackgroundPrimary" Color="{StaticResource BackgroundPrimary}" />

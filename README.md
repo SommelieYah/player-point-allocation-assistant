@@ -52,18 +52,35 @@ Technical and developer notes: [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md).
 
 ## Getting started
 
-### Download (Windows, no install needed)
+### Download (no install needed)
 
-1. Open the **Releases** page of this repository and download the latest
-   `ProgressionPlanner-<version>-win-x64.zip`.
-2. Unzip it anywhere you like (for example `Documents\ProgressionPlanner`). Don't run it from
-   inside the zip.
-3. Double-click **ProgressionPlanner.exe**.
-4. Windows may show *"Windows protected your PC"* because the app isn't code-signed. Click
-   **More info**, then **Run anyway**. You only need to do this once.
+Open the **Releases** page of this repository and pick the download for your computer:
+
+| Computer | Download |
+|---|---|
+| Windows 10 or 11 | `ProgressionPlanner-<version>-win-x64.zip` |
+| Mac with Apple silicon (M1 and later) | `ProgressionPlanner-<version>-osx-arm64.tar.gz` |
+| Mac with an Intel chip | `ProgressionPlanner-<version>-osx-x64.tar.gz` |
+| Linux (x64) | `ProgressionPlanner-<version>-linux-x64.tar.gz` |
+
+Unpack it into a folder of its own (for example `Documents\ProgressionPlanner`), then:
+
+- **Windows:** double-click **ProgressionPlanner.exe**. The first time, a blue *"Windows protected
+  your PC"* box may appear. That's because the app isn't code-signed (signing costs a yearly fee
+  that a free fan project doesn't pay); it doesn't mean a virus was found. Click **More info**, then
+  **Run anyway**. No *Run anyway* button? Right-click the .exe → **Properties** → tick **Unblock** →
+  **OK**, and double-click it again.
+- **Mac:** right-click (Control-click) **ProgressionPlanner** → **Open** → **Open**. If there's no
+  Open button, try once, then click **Open Anyway** in **System Settings → Privacy & Security**. A
+  Terminal window opens alongside the planner; leave it open while you use it.
+- **Linux:** run `./ProgressionPlanner` from the unpacked folder. It needs a desktop session (X11,
+  or Wayland with XWayland); if it won't start, install `libice6 libsm6 libfontconfig1`.
+
+*HOW TO START.txt* in the download has the same steps in more detail. To check a download is
+genuine, compare its SHA-256 checksum with the `.sha256` file next to it on the Releases page.
 
 The released app keeps everything in its own folder: `Imports`, `Exports`, `Settings` and
-`PlannerData` sit next to `ProgressionPlanner.exe`. To back it up or move it, copy the whole folder.
+`PlannerData` sit next to the app. To back it up or move it, copy the whole folder.
 To upgrade, unzip the new version and copy your `Imports`, `Settings` and `PlannerData` folders into
 it. The version number is shown in the title bar and at the bottom of the gear menu (⚙).
 
@@ -438,8 +455,14 @@ the planner trains the card differently for each.
 
 **Does it need the internet?** No. The planner works entirely offline and never connects to anything.
 
-**Does it work on Mac or Linux?** The release download is for Windows. On other systems, run it from
-the source code with the .NET 8 SDK (`dotnet run`); see [Getting started](#getting-started).
+**Can I use it with a keyboard or a screen reader?** Yes: Tab moves between controls, the arrow keys
+select rows in the table, and every button and input has a name a screen reader can read out. Text
+colours meet the WCAG AA contrast level. These are checked by automated tests rather than with every
+screen reader, so if something doesn't read well, please open an issue.
+
+**Does it work on Mac or Linux?** Yes. There are downloads for Macs (Apple silicon and Intel) and for
+Linux (x64); see [Download](#download-no-install-needed). The Windows version is the one tested most:
+if something looks wrong on a Mac or Linux, please open an issue.
 
 ---
 

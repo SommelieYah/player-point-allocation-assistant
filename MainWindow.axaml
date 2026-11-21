@@ -540,6 +540,7 @@
     </Style>
     <Style Selector="Button.toolbar-primary">
       <Setter Property="Height" Value="32" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -866,8 +867,9 @@
     <Style Selector="Border.detail-card">
       <Setter Property="Margin" Value="0,0,0,10" />
     </Style>
+    <!-- Categories the plan didn't buy: fainter, but still readable (contrast ≥ 4.5:1) -->
     <Style Selector="Border.cat-pill">
-      <Setter Property="Opacity" Value="0.30" />
+      <Setter Property="Opacity" Value="0.6" />
     </Style>
     <Style Selector="Border.cat-pill-invested">
       <Setter Property="Opacity" Value="1" />
@@ -930,7 +932,7 @@
         <Style Selector="TextBlock.info-icon">
       <Setter Property="Text" Value="ⓘ" />
       <Setter Property="FontSize" Value="11" />
-      <Setter Property="Opacity" Value="0.45" />
+      <Setter Property="Opacity" Value="0.6" />
       <Setter Property="Margin" Value="6,0,0,0" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Cursor" Value="Help" />
@@ -968,7 +970,7 @@
     <Style Selector="TextBlock.alloc-section">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Opacity" Value="0.45" />
+      <Setter Property="Opacity" Value="0.6" />
       <Setter Property="LetterSpacing" Value="0.5" />
       <Setter Property="Margin" Value="0,6,0,2" />
     </Style>
@@ -1643,18 +1645,18 @@
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <TextBlock Text="Mgr" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold"
                            Opacity="0.7" />
-                <Button Classes="toolbar" Content="−" Width="22" Height="22" Padding="0" FontSize="12"
+                <Button AutomationProperties.Name="Lower manager boost" Classes="toolbar" Content="−" Width="22" Height="22" Padding="0" FontSize="12"
                         Command="{Binding DecreaseManagerBoostCommand}" />
                 <TextBlock Text="{Binding ManagerBoost}" Width="16" TextAlignment="Center"
                            VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
-                <Button Classes="toolbar" Content="+" Width="22" Height="22" Padding="0" FontSize="12"
+                <Button AutomationProperties.Name="Raise manager boost" Classes="toolbar" Content="+" Width="22" Height="22" Padding="0" FontSize="12"
                         Command="{Binding IncreaseManagerBoostCommand}" />
               </StackPanel>
             </Border>
 
             <!-- Compare: pin + clear side by side -->
             <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-              <Button Classes="toolbar" Height="32" Padding="10,0"
+              <Button AutomationProperties.Name="Compare: pin the selected card as player B" Classes="toolbar" Height="32" Padding="10,0"
                       Command="{Binding SetCompareCommand}"
                       ToolTip.Tip="Pin the selected card as compare B (P)">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -1671,7 +1673,7 @@
             </StackPanel>
 
             <!-- Export -->
-            <Button Classes="toolbar" Height="32" Padding="10,0" VerticalAlignment="Center"
+            <Button AutomationProperties.Name="Export" Classes="toolbar" Height="32" Padding="10,0" VerticalAlignment="Center"
                     ToolTip.Tip="Copy and export">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <PathIcon Classes="toolbar-glyph" Width="14" Height="14"
@@ -1693,7 +1695,7 @@
             </Button>
 
             <!-- Settings: preferences only -->
-            <Button Classes="toolbar-icon" Height="32" VerticalAlignment="Center"
+            <Button AutomationProperties.Name="Settings" Classes="toolbar-icon" Height="32" VerticalAlignment="Center"
                     ToolTip.Tip="Settings">
               <PathIcon Classes="toolbar-glyph"
                         Data="M9.5,2 L10.5,5.5 L14,4.5 L13,8 L16.5,9.5 L13.5,11.5 L15,15 L11.5,13.5 L10,17 L8.5,13.5 L5,15 L6.5,11.5 L3.5,9.5 L7,8 L6,4.5 L9.5,5.5 Z M10,8.5 A1.5,1.5 0 1 0 10,11.5 A1.5,1.5 0 1 0 10,8.5" />
@@ -1739,14 +1741,14 @@
 
             <!-- Load + search -->
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,6" VerticalAlignment="Center">
-              <Button Classes="toolbar-icon-primary" Height="32"
+              <Button AutomationProperties.Name="Load player file" Classes="toolbar-icon-primary" Height="32"
                       Command="{Binding LoadCsvCommand}"
                       ToolTip.Tip="Load player file: CSV, XLS, XLSX or ODS (Ctrl+O)"
                       VerticalAlignment="Center">
                 <PathIcon Classes="toolbar-glyph"
                           Data="M4,4 H12 L16,8 V20 H4 Z M12,4 V8 H16 M8,12 H12 M8,15 H14 M8,18 H13" />
               </Button>
-              <TextBox x:Name="SearchBox" Text="{Binding SearchText}"
+              <TextBox AutomationProperties.Name="Search players by name, nation or skill" x:Name="SearchBox" Text="{Binding SearchText}"
                        Width="250" MinWidth="200" Height="32"
                        Watermark="Search name, nation, skill… ( / )"
                        VerticalAlignment="Center" FontSize="12"
@@ -1830,7 +1832,7 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4" VerticalAlignment="Center">
             <TextBlock Text="Style" FontSize="11" Opacity="0.6" VerticalAlignment="Center" />
-            <ComboBox ItemsSource="{Binding ToolbarPlaystyleOptions}"
+            <ComboBox AutomationProperties.Name="Filter by playing style" ItemsSource="{Binding ToolbarPlaystyleOptions}"
                       SelectedItem="{Binding ToolbarPlaystyleFilter}"
                       Width="150" Height="28" FontSize="12"
                       ToolTip.Tip="Playstyle (primary or secondary)" />
@@ -1847,7 +1849,7 @@
                     <StackPanel Spacing="10">
                       <DockPanel LastChildFill="False">
                         <TextBlock Text="META" FontSize="10" FontWeight="SemiBold"
-                                   Opacity="0.5" LetterSpacing="0.6"
+                                   Opacity="0.6" LetterSpacing="0.6"
                                    VerticalAlignment="Center" DockPanel.Dock="Left" />
                         <Button Content="Clear" Classes="toolbar" Height="22" Padding="8,0"
                                 FontSize="10" Margin="8,0,0,0" DockPanel.Dock="Left"
@@ -1878,7 +1880,7 @@
                       <Border Height="1" Background="{DynamicResource Brush.BorderColor}" Margin="0,2,0,0" />
                       <DockPanel LastChildFill="False">
                         <TextBlock Text="ATTRIBUTE RULES" FontSize="10" FontWeight="SemiBold"
-                                   Opacity="0.5" LetterSpacing="0.6"
+                                   Opacity="0.6" LetterSpacing="0.6"
                                    VerticalAlignment="Center" DockPanel.Dock="Left"
                                    ToolTip.Tip="All rules must pass. Attributes are checked after training for the row's role; body, other and skills use card values." />
                         <Button Content="Clear rules" Classes="toolbar" Height="22" Padding="8,0"
@@ -2009,7 +2011,7 @@
           </StackPanel>
           <!-- Right: timestamp + last message -->
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="{Binding StatusTimestamp}" FontSize="10" Opacity="0.5"
+            <TextBlock Text="{Binding StatusTimestamp}" FontSize="10" Opacity="0.6"
                        FontFamily="Consolas,Courier New,monospace" VerticalAlignment="Center" />
             <TextBlock Text="{Binding StatusSummary}" FontSize="10" Opacity="0.55"
                        TextAlignment="Right" TextTrimming="CharacterEllipsis"
@@ -2026,7 +2028,7 @@
         <Border DockPanel.Dock="Left" Width="128" Margin="4,4,0,4" Classes="role-nav-rail">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Text="POSITIONS" FontSize="10" FontWeight="SemiBold"
-                       Opacity="0.45" LetterSpacing="0.6" Margin="4,0,0,6" />
+                       Opacity="0.6" LetterSpacing="0.6" Margin="4,0,0,6" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <ItemsControl ItemsSource="{Binding RoleNavGroups}">
                 <ItemsControl.ItemTemplate>
@@ -2043,7 +2045,7 @@
 
                       <!-- Group: GK / DEF / MID / ATT -->
                       <StackPanel IsVisible="{Binding HasChildren}">
-                        <Button Classes="nav-group"
+                        <Button AutomationProperties.Name="{Binding Label}" Classes="nav-group"
                                 Classes.nav-selected="{Binding IsSelected}"
                                 Command="{Binding #Root.((vm:MainViewModel)DataContext).ToggleNavGroupCommand}"
                                 CommandParameter="{Binding Id}"
@@ -2163,7 +2165,7 @@
                     <!-- First 23 editor: predicted squad — starters | subs -->
                     <DockPanel IsVisible="{Binding IsFirst23EditorOpen}" Margin="0">
                       <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
-                        <TextBlock Text="SQUAD" FontSize="11" FontWeight="SemiBold" Opacity="0.5" LetterSpacing="0.6" />
+                        <TextBlock Text="SQUAD" FontSize="11" FontWeight="SemiBold" Opacity="0.6" LetterSpacing="0.6" />
                         <TextBlock FontSize="12" Opacity="0.65">
                           <Run Text="XI Σ Fit " />
                           <Run Text="{Binding First23EditorTotalFit, StringFormat='{}{0:0.00}'}" FontWeight="SemiBold" />
@@ -2214,7 +2216,7 @@
                                    HorizontalAlignment="Center"
                                    Foreground="{DynamicResource Brush.TextPrimary}" />
                         <TextBlock Text="Click a row in the grid to open the scorecard, skills, and booster ranking."
-                                   FontSize="11" Opacity="0.5" HorizontalAlignment="Center"
+                                   FontSize="11" Opacity="0.6" HorizontalAlignment="Center"
                                    TextWrapping="Wrap" MaxWidth="240" TextAlignment="Center" />
                       </StackPanel>
                     </Border>
@@ -2394,7 +2396,7 @@
                                 <TextBlock Classes="level-name" Text="{Binding Name}" FontSize="11"
                                            TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center" Margin="0,0,4,0" />
-                                <Button Grid.Column="1" Content="−" Width="20" Height="20" Padding="0"
+                                <Button AutomationProperties.Name="{Binding Name, StringFormat='One level less of {0}'}" Grid.Column="1" Content="−" Width="20" Height="20" Padding="0"
                                         FontSize="12" Margin="0,0,2,0" CornerRadius="4"
                                         Background="#232736" BorderBrush="#343A4A" BorderThickness="1"
                                         Tag="{Binding Name}"
@@ -2407,7 +2409,7 @@
                                              FontFamily="Consolas,Courier New,monospace"
                                              TextAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <Button Grid.Column="3" Content="+" Width="20" Height="20" Padding="0"
+                                <Button AutomationProperties.Name="{Binding Name, StringFormat='One level more of {0}'}" Grid.Column="3" Content="+" Width="20" Height="20" Padding="0"
                                         FontSize="12" CornerRadius="4"
                                         Background="#232736" BorderBrush="#343A4A" BorderThickness="1"
                                         Tag="{Binding Name}"
@@ -2421,7 +2423,7 @@
 <!-- Key attrs by band -->
                       <TextBlock Text="KEY ATTRS" Classes="inspector-section" />
                       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                        <TextBox Text="{Binding InspectorStatSearch}"
+                        <TextBox AutomationProperties.Name="Filter key attributes by name" Text="{Binding InspectorStatSearch}"
                                  Watermark="Filter key stats…"
                                  Height="28" FontSize="11"
                                  Background="{DynamicResource Brush.BackgroundPrimary}"
@@ -2641,7 +2643,7 @@
                   <StackPanel Spacing="8" Margin="0,8,0,0">
                     <TextBlock Text="BLUE BOOSTERS" FontSize="10" FontWeight="Bold" Opacity="0.6" LetterSpacing="0.6" />
                     <TextBlock Text="Each booster is re-planned: the build is re-allocated with it equipped (+1 per boosted attr, in-match after the 99 cap), so training it no longer needs goes to other stats. Value = Fit; Δ = gain vs no booster. Hover for the stat changes."
-                               FontSize="10" Opacity="0.5" TextWrapping="Wrap" />
+                               FontSize="10" Opacity="0.6" TextWrapping="Wrap" />
                     <!-- Card's own booster (import column): candidates below replace it -->
                     <TextBlock Text="{Binding SelectedBoosterText, StringFormat='Card {0} — the list ranks replacements for it (marked current).'}"
                                IsVisible="{Binding HasSelectedBooster}" FontSize="10" TextWrapping="Wrap"
@@ -2685,7 +2687,7 @@
                     <TextBlock Text="{Binding TopBoosterPairSummary}" FontSize="11" FontWeight="SemiBold"
                                IsVisible="{Binding HasBoosterPairRankings}" Opacity="0.85" TextWrapping="Wrap" />
                     <TextBlock Text="Players who can equip two boosters. All pairs are estimated cheaply; the top 10 pairs are re-planned and reordered (overlapping attrs stack to +2). Hover shows which."
-                               FontSize="9" Opacity="0.4" TextWrapping="Wrap"
+                               FontSize="9" Opacity="0.6" TextWrapping="Wrap"
                                IsVisible="{Binding HasBoosterPairRankings}" />
                     <ItemsControl ItemsSource="{Binding BoosterPairRankings}" IsVisible="{Binding HasBoosterPairRankings}">
                       <ItemsControl.ItemTemplate>
@@ -2715,7 +2717,7 @@
                     </ItemsControl>
 
                     <TextBlock Text="Select a player to rank boosters for their methodology."
-                               FontSize="11" Opacity="0.45" Margin="0,12,0,0"
+                               FontSize="11" Opacity="0.6" Margin="0,12,0,0"
                                IsVisible="{Binding !HasBoosterRankings}" />
                   </StackPanel>
                 </ScrollViewer>
@@ -2763,7 +2765,7 @@
 
                     <!-- Legend -->
                     <TextBlock Text="Red = missing required · Green = owned required · Amber = combo gap · Blue = other owned"
-                               FontSize="9" Opacity="0.4" TextWrapping="Wrap" />
+                               FontSize="9" Opacity="0.6" TextWrapping="Wrap" />
 
                     <!-- RED: required missing -->
                     <TextBlock Text="REQUIRED — MISSING (token)" FontSize="9" FontWeight="SemiBold"
@@ -2806,12 +2808,12 @@
                     </ItemsControl>
 
                     <TextBlock Text="No matrix required skills for this role."
-                               FontSize="10" Opacity="0.4"
+                               FontSize="10" Opacity="0.6"
                                IsVisible="{Binding !SelectedHasRequiredSkills}" />
 
                     <!-- AMBER/VIOLET: combo + tactical gaps -->
                     <TextBlock Text="OTHER GAPS (combo / tactical)" FontSize="9" FontWeight="SemiBold"
-                               Opacity="0.5" Margin="0,6,0,0"
+                               Opacity="0.6" Margin="0,6,0,0"
                                IsVisible="{Binding SelectedHasGapOther}" />
                     <ItemsControl ItemsSource="{Binding SelectedGapOtherItems}"
                                   IsVisible="{Binding SelectedHasGapOther}">
@@ -2905,7 +2907,7 @@
                       <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,24,0,0">
                         <TextBlock Text="Compare two builds" FontSize="14" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" Opacity="0.85" />
-                        <TextBlock FontSize="11" Opacity="0.5" TextWrapping="Wrap" MaxWidth="240"
+                        <TextBlock FontSize="11" Opacity="0.6" TextWrapping="Wrap" MaxWidth="240"
                                    TextAlignment="Center" HorizontalAlignment="Center"
                                    Text="Select player A in the grid, then press P (or right‑click Compare) to pin player B." />
                       </StackPanel>
@@ -3225,13 +3227,13 @@
                         BorderThickness="1" CornerRadius="8">
                   <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
                     <TextBlock Grid.ColumnSpan="2" Text="AUTO BEST — uncheck roles to exclude (CF-Trgt off by default)"
-                               FontSize="10" FontWeight="SemiBold" Opacity="0.5" LetterSpacing="0.5"
+                               FontSize="10" FontWeight="SemiBold" Opacity="0.6" LetterSpacing="0.5"
                                Margin="0,0,0,6" />
 
                     <!-- Pool filters full width under controls -->
                     <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="6" Margin="0,0,0,8">
 <TextBlock Text="POOL FILTERS (apply to Auto Best &amp; Preview — Nation · League · Team · Playstyle)" FontSize="10" FontWeight="SemiBold"
-                           Opacity="0.45" LetterSpacing="0.5" />
+                           Opacity="0.6" LetterSpacing="0.5" />
                 <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*,Auto,*">
                   <TextBlock Text="Nation" VerticalAlignment="Center" FontSize="11" Opacity="0.7" Margin="0,0,8,0" />
                   <ComboBox Grid.Column="1" ItemsSource="{Binding First23NationOptions}"
@@ -3257,29 +3259,29 @@
                     <StackPanel Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="DEF" FontSize="11" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" Width="32" />
-                        <Button Classes="toolbar" Content="−" Width="22" Height="22" Padding="0"
+                        <Button AutomationProperties.Name="One fewer defenders" Classes="toolbar" Content="−" Width="22" Height="22" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="def-" FontSize="12" />
                         <TextBlock Text="{Binding AutoBestDef}" Width="18" FontSize="12" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="22" Height="22" Padding="0"
+                        <Button AutomationProperties.Name="One more defenders" Classes="toolbar" Content="+" Width="22" Height="22" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="def+" FontSize="12" />
                       </StackPanel>
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="of which DMF" FontSize="10" Opacity="0.6" VerticalAlignment="Center" Width="72" />
-                        <Button Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One fewer DMFs among the defenders" Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="dmf-" FontSize="11" />
                         <TextBlock Text="{Binding AutoBestDmfs}" Width="18" FontSize="11" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One more DMFs among the defenders" Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="dmf+" FontSize="11" />
                       </StackPanel>
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="of which Wing" FontSize="10" Opacity="0.6" VerticalAlignment="Center" Width="72" />
-                        <Button Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One fewer wing defenders" Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="defw-" FontSize="11" />
                         <TextBlock Text="{Binding AutoBestDefWingers}" Width="18" FontSize="11" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One more wing defenders" Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="defw+" FontSize="11" />
                       </StackPanel>
                       <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,6,0,2">
@@ -3326,20 +3328,20 @@
                     <StackPanel Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="MID" FontSize="11" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" Width="32" />
-                        <Button Classes="toolbar" Content="−" Width="22" Height="22" Padding="0"
+                        <Button AutomationProperties.Name="One fewer midfielders" Classes="toolbar" Content="−" Width="22" Height="22" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="mid-" FontSize="12" />
                         <TextBlock Text="{Binding AutoBestMid}" Width="18" FontSize="12" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="22" Height="22" Padding="0"
+                        <Button AutomationProperties.Name="One more midfielders" Classes="toolbar" Content="+" Width="22" Height="22" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="mid+" FontSize="12" />
                       </StackPanel>
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="of which Wing" FontSize="10" Opacity="0.6" VerticalAlignment="Center" Width="72" />
-                        <Button Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One fewer wide midfielders" Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="midw-" FontSize="11" />
                         <TextBlock Text="{Binding AutoBestMidWingers}" Width="18" FontSize="11" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One more wide midfielders" Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="midw+" FontSize="11" />
                       </StackPanel>
                       <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,6,0,2">
@@ -3386,20 +3388,20 @@
                     <StackPanel Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="ATT" FontSize="11" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" Width="32" />
-                        <Button Classes="toolbar" Content="−" Width="22" Height="22" Padding="0"
+                        <Button AutomationProperties.Name="One fewer attackers" Classes="toolbar" Content="−" Width="22" Height="22" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="att-" FontSize="12" />
                         <TextBlock Text="{Binding AutoBestAtt}" Width="18" FontSize="12" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="22" Height="22" Padding="0"
+                        <Button AutomationProperties.Name="One more attackers" Classes="toolbar" Content="+" Width="22" Height="22" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="att+" FontSize="12" />
                       </StackPanel>
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="of which Wing" FontSize="10" Opacity="0.6" VerticalAlignment="Center" Width="72" />
-                        <Button Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One fewer wingers among the attackers" Classes="toolbar" Content="−" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="attw-" FontSize="11" />
                         <TextBlock Text="{Binding AutoBestAttWingers}" Width="18" FontSize="11" FontWeight="SemiBold"
                                    TextAlignment="Center" VerticalAlignment="Center" />
-                        <Button Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
+                        <Button AutomationProperties.Name="One more wingers among the attackers" Classes="toolbar" Content="+" Width="20" Height="20" Padding="0"
                                 Command="{Binding NudgeAutoBestCommand}" CommandParameter="attw+" FontSize="11" />
                       </StackPanel>
                       <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,6,0,2">
