@@ -4,6 +4,9 @@ namespace eFootballProgressionPlanner.Models;
 
 public class ProgressionResult
 {
+    /// <summary>A shallow copy (the shared test store hands each window its own, see MainViewModel.SharedAllocations).</summary>
+    public ProgressionResult Copy() => (ProgressionResult)MemberwiseClone();
+
     public Player Original { get; set; } = null!;
     public Player Trained { get; set; } = null!;
     public string Methodology { get; set; } = "";

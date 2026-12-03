@@ -19,6 +19,7 @@ public partial class App : Application
             // VM read role lists (roles refer to body profiles by name)
             Services.BodyProfilesStore.LoadIntoRegistry();
             Services.UserRolesStore.LoadIntoRegistry();
+            Services.TargetRulesStore.LoadIntoRegistry();   // bulk target rules apply on top of the roles
             desktop.MainWindow = new MainWindow();
         }
         base.OnFrameworkInitializationCompleted();

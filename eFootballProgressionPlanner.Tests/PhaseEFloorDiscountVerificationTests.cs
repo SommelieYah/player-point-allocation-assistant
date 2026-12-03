@@ -92,14 +92,13 @@ public class PhaseEFloorDiscountVerificationTests
     }
 
     [Fact]
-    public void E3_Cmf_ThroughPass_CapsAt82()
+    public void E3_Cmf_ThroughPass_NoLowPassRelief()
     {
         var p = CmfThroughPass();
         var map = new Dictionary<string, int> { ["low_pass"] = 90, ["tight_possession"] = 88 };
         var skill = ProgressionEngine.ComputeSkillCuts(p, "CMF", map);
-        Assert.True(skill["low_pass"].Cut >= 8);
-        int eff = Math.Max(skill["low_pass"].MinFloor, 90 - skill["low_pass"].Cut);
-        Assert.True(eff <= 82);
+        // Through Passing: no Low Pass cut since 2026-11-29 (SOURCES_LEDGER K12).
+        Assert.False(skill.ContainsKey("low_pass"));
 
         // One-Touch on CMF: TP −2
         Assert.True(skill.ContainsKey("tight_possession"));

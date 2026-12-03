@@ -21,6 +21,15 @@ public partial class RoleNavNode : ObservableObject
 
     public ObservableCollection<RoleNavNode> Children { get; } = new();
 
+    /// <summary>A role pill that can be moved to the Archived group (position-group or Pools role).</summary>
+    public bool CanArchive { get; set; }
+
+    /// <summary>A role pill inside the Archived group (can be restored).</summary>
+    public bool IsArchived { get; set; }
+
+    /// <summary>A First 23 profile pill (its context menu edits profiles).</summary>
+    public bool IsFirst23Profile => Id.StartsWith("f23:", System.StringComparison.OrdinalIgnoreCase);
+
     public bool HasChildren => Children.Count > 0;
     public bool IsLeaf => Children.Count == 0;
 

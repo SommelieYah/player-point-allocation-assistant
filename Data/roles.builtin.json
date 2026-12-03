@@ -9,7 +9,6 @@
       "Family": "Gk",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "gk_awareness": 95,
@@ -60,7 +59,6 @@
       "IsSub": true,
       "SubOf": "GK",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "gk_awareness": 95,
@@ -110,7 +108,6 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -119,7 +116,7 @@
         "A": {
           "heading": 89,
           "physical_contact": 85,
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "speed": 90,
@@ -134,7 +131,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "LongReachTackle",
         "AcrobaticClearance",
         "Fortress"
@@ -182,7 +178,6 @@
       "IsSub": true,
       "SubOf": "CB",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -191,7 +186,7 @@
         "A": {
           "heading": 89,
           "physical_contact": 85,
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "speed": 90,
@@ -206,7 +201,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "LongReachTackle",
         "AcrobaticClearance",
         "Fortress"
@@ -253,14 +247,13 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 90,
           "tackling": 90
         },
         "A": {
-          "acceleration": 88,
+          "acceleration": 90,
           "def_engagement": 85
         },
         "B": {
@@ -325,14 +318,13 @@
       "IsSub": true,
       "SubOf": "LB-Def",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
           "tackling": 90
         },
         "A": {
-          "acceleration": 88,
+          "acceleration": 90,
           "def_engagement": 85
         },
         "B": {
@@ -396,14 +388,13 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 90,
           "tackling": 90
         },
         "A": {
-          "acceleration": 88,
+          "acceleration": 90,
           "def_engagement": 85
         },
         "B": {
@@ -468,14 +459,13 @@
       "IsSub": true,
       "SubOf": "RB-Def",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
           "tackling": 90
         },
         "A": {
-          "acceleration": 88,
+          "acceleration": 90,
           "def_engagement": 85
         },
         "B": {
@@ -539,7 +529,6 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -547,7 +536,7 @@
         },
         "A": {
           "speed": 90,
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "heading": 89,
@@ -609,7 +598,6 @@
       "IsSub": true,
       "SubOf": "LMF-Def",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -617,7 +605,7 @@
         },
         "A": {
           "speed": 90,
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "heading": 89,
@@ -678,7 +666,6 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -686,7 +673,7 @@
         },
         "A": {
           "speed": 90,
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "heading": 89,
@@ -748,7 +735,6 @@
       "IsSub": true,
       "SubOf": "RMF-Def",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -756,7 +742,7 @@
         },
         "A": {
           "speed": 90,
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "heading": 89,
@@ -811,26 +797,24 @@
     },
     {
       "Name": "LMF-Drib",
-      "Summary": "Left midfielder who carries the ball forward with close control and dribbling.",
-      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Summary": "Left midfielder who takes the ball cleanly and carries it past players without being knocked off it: close control, then balance and acceleration.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Wide-mid carrier.",
       "Position": "LMF",
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "ball_control": 86,
           "dribbling": 90,
           "tight_possession": 90
         },
         "A": {
           "balance": 89,
-          "physical_contact": 89,
-          "acceleration": 90
+          "acceleration": 90,
+          "ball_control": 88
         },
         "B": {
-          "speed": 90,
+          "speed": 88,
           "low_pass": 82,
           "lofted_pass": 82
         }
@@ -850,7 +834,6 @@
       "CoreSkills": [],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -872,31 +855,33 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
     },
     {
       "Name": "LMF-Drib-Sub",
-      "Summary": "Left midfielder who carries the ball forward with close control and dribbling. Bench version: with Super-Sub, every target is 1 lower.",
-      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Summary": "Left midfielder who takes the ball cleanly and carries it past players without being knocked off it: close control, then balance and acceleration. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Wide-mid carrier.",
       "Position": "LMF",
       "Family": "Attack",
       "IsSub": true,
       "SubOf": "LMF-Drib",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "ball_control": 86,
-          "dribbling": 91,
+          "dribbling": 90,
           "tight_possession": 90
         },
         "A": {
-          "acceleration": 90,
           "balance": 89,
-          "physical_contact": 89
+          "acceleration": 90,
+          "ball_control": 88
         },
         "B": {
-          "speed": 90,
+          "speed": 88,
           "att_awareness": 85,
           "finishing": 80
         }
@@ -916,7 +901,6 @@
       "CoreSkills": [],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -938,30 +922,154 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "LMF-Pass",
+      "Summary": "Left midfielder who passes and moves: accurate passing and early runs into space first, then long balls, acceleration and a clean first touch.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Speed 85 B (wide runs). Added 2026-11-29. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "LMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "speed": 85
+        }
+      },
+      "RequiredSkills": [
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "LMF-Pass-Sub",
+      "Summary": "Left midfielder who passes and moves: accurate passing and early runs into space first, then long balls, acceleration and a clean first touch. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Speed 85 B (wide runs). Added 2026-11-29. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "LMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LMF-Pass",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "speed": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
     },
     {
       "Name": "RMF-Drib",
-      "Summary": "Right midfielder who carries the ball forward with close control and dribbling.",
-      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Summary": "Right midfielder who takes the ball cleanly and carries it past players without being knocked off it: close control, then balance and acceleration.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Wide-mid carrier.",
       "Position": "RMF",
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "ball_control": 86,
           "dribbling": 90,
           "tight_possession": 90
         },
         "A": {
           "balance": 89,
-          "physical_contact": 89,
-          "acceleration": 90
+          "acceleration": 90,
+          "ball_control": 88
         },
         "B": {
-          "speed": 90,
+          "speed": 88,
           "low_pass": 82,
           "lofted_pass": 82
         }
@@ -981,7 +1089,6 @@
       "CoreSkills": [],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -1003,31 +1110,33 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
     },
     {
       "Name": "RMF-Drib-Sub",
-      "Summary": "Right midfielder who carries the ball forward with close control and dribbling. Bench version: with Super-Sub, every target is 1 lower.",
-      "Notes": "Wide-mid carrier (dribbling threshold pack).",
+      "Summary": "Right midfielder who takes the ball cleanly and carries it past players without being knocked off it: close control, then balance and acceleration. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Wide-mid carrier.",
       "Position": "RMF",
       "Family": "Attack",
       "IsSub": true,
       "SubOf": "RMF-Drib",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "ball_control": 86,
-          "dribbling": 91,
+          "dribbling": 90,
           "tight_possession": 90
         },
         "A": {
-          "acceleration": 90,
           "balance": 89,
-          "physical_contact": 89
+          "acceleration": 90,
+          "ball_control": 88
         },
         "B": {
-          "speed": 90,
+          "speed": 88,
           "att_awareness": 85,
           "finishing": 80
         }
@@ -1047,7 +1156,6 @@
       "CoreSkills": [],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -1069,7 +1177,133 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "RMF-Pass",
+      "Summary": "Right midfielder who passes and moves: accurate passing and early runs into space first, then long balls, acceleration and a clean first touch.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Speed 85 B (wide runs). Added 2026-11-29. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "RMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "speed": 85
+        }
+      },
+      "RequiredSkills": [
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "RMF-Pass-Sub",
+      "Summary": "Right midfielder who passes and moves: accurate passing and early runs into space first, then long balls, acceleration and a clean first touch. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Speed 85 B (wide runs). Added 2026-11-29. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "RMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RMF-Pass",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "speed": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
     },
     {
       "Name": "DMF-Def",
@@ -1079,14 +1313,13 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 90,
           "tackling": 88
         },
         "A": {
-          "acceleration": 88,
+          "acceleration": 90,
           "def_engagement": 85,
           "aggression": 85
         },
@@ -1102,7 +1335,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "LongReachTackle",
         "Fortress"
       ],
@@ -1152,14 +1384,13 @@
       "IsSub": true,
       "SubOf": "DMF-Def",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
           "tackling": 90
         },
         "A": {
-          "acceleration": 88,
+          "acceleration": 90,
           "def_engagement": 85,
           "aggression": 85
         },
@@ -1175,7 +1406,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "LongReachTackle",
         "Fortress"
       ],
@@ -1224,7 +1454,7 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": true,
+      "AlsoPlaysAt": "CB",
       "Floors": {
         "S": {
           "def_awareness": 92,
@@ -1236,7 +1466,7 @@
           "def_engagement": 85
         },
         "B": {
-          "acceleration": 88
+          "acceleration": 90
         }
       },
       "RequiredSkills": [
@@ -1247,7 +1477,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "Fortress"
       ],
       "BodyCutProfile": "DefensiveLine",
@@ -1296,7 +1525,7 @@
       "IsSub": true,
       "SubOf": "DMF-Pivot",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": true,
+      "AlsoPlaysAt": "CB",
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -1308,7 +1537,7 @@
           "def_engagement": 85
         },
         "B": {
-          "acceleration": 88,
+          "acceleration": 90,
           "speed": 90
         }
       },
@@ -1320,7 +1549,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "Fortress"
       ],
       "BodyCutProfile": "DefensiveLine",
@@ -1368,7 +1596,6 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 90,
@@ -1378,7 +1605,7 @@
           "low_pass": 85
         },
         "B": {
-          "acceleration": 88,
+          "acceleration": 90,
           "physical_contact": 85,
           "ball_control": 82
         }
@@ -1434,7 +1661,6 @@
       "IsSub": true,
       "SubOf": "DMF-Launch",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
@@ -1444,7 +1670,7 @@
           "low_pass": 85
         },
         "B": {
-          "acceleration": 88,
+          "acceleration": 90,
           "physical_contact": 85,
           "ball_control": 82
         }
@@ -1499,14 +1725,13 @@
       "Family": "Defence",
       "IsSub": false,
       "InShortlist": false,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 90,
           "tackling": 88
         },
         "A": {
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "physical_contact": 85
@@ -1520,7 +1745,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "LongReachTackle",
         "Fortress"
       ],
@@ -1567,14 +1791,13 @@
       "IsSub": true,
       "SubOf": "DMF",
       "InShortlist": false,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 95,
           "tackling": 90
         },
         "A": {
-          "acceleration": 88
+          "acceleration": 90
         },
         "B": {
           "physical_contact": 85
@@ -1588,7 +1811,6 @@
       ],
       "SkillRules": [
         "Blocker",
-        "AerialFort",
         "LongReachTackle",
         "Fortress"
       ],
@@ -1634,7 +1856,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": false,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -1699,7 +1920,6 @@
       "IsSub": true,
       "SubOf": "LB-Off",
       "InShortlist": false,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -1763,7 +1983,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": false,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -1828,7 +2047,6 @@
       "IsSub": true,
       "SubOf": "RB-Off",
       "InShortlist": false,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -1892,7 +2110,6 @@
       "Family": "Mid",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "def_awareness": 88,
@@ -1903,7 +2120,7 @@
           "lofted_pass": 85
         },
         "B": {
-          "acceleration": 88,
+          "acceleration": 90,
           "ball_control": 92
         }
       },
@@ -1962,7 +2179,6 @@
       "IsSub": true,
       "SubOf": "CMF",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -2024,6 +2240,130 @@
       }
     },
     {
+      "Name": "CMF-Pass",
+      "Summary": "Central playmaker who passes and moves: accurate passing and early runs into space first, then long balls, acceleration and a clean first touch.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Tight Possession 85 B. Added 2026-11-29; CMF (box-to-box, defence first) is unchanged. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "CMF",
+      "Family": "Mid",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "tight_possession": 85
+        }
+      },
+      "RequiredSkills": [
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "OneTouchPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "CMF-Pass-Sub",
+      "Summary": "Central playmaker who passes and moves: accurate passing and early runs into space first, then long balls, acceleration and a clean first touch. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Tight Possession 85 B. Added 2026-11-29; CMF (box-to-box, defence first) is unchanged. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "CMF",
+      "Family": "Mid",
+      "IsSub": true,
+      "SubOf": "CMF-Pass",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "tight_possession": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "OneTouchPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
       "Name": "AMF",
       "Summary": "Attacking midfielder who dribbles and creates: ball skills first, agility next, finishing and pace as extras.",
       "Notes": "Dribbling S; Dexterity A; finishing/speed B.",
@@ -2031,7 +2371,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -2098,7 +2437,6 @@
       "IsSub": true,
       "SubOf": "AMF",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -2157,32 +2495,31 @@
       }
     },
     {
-      "Name": "AMF-Pass",
-      "Summary": "Playmaker behind the strikers: passing first, then ball control.",
-      "Notes": "S = Passing only (no attacking awareness); A = ball control primary.",
+      "Name": "AMF-Touch",
+      "Summary": "Attacking midfielder who takes the ball cleanly and goes: first touch and acceleration first, then dribbling speed.",
+      "Notes": "First-touch AMF: Dexterity + Dribbling on S (accel + BC 95); dribbling and speed A (Speed moved from B 88 to A 90 on 2026-11-26); finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
       "Position": "AMF",
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "low_pass": 90,
-          "lofted_pass": 88
+          "acceleration": 90,
+          "ball_control": 95
         },
         "A": {
-          "ball_control": 90
+          "dribbling": 90,
+          "speed": 90
         },
         "B": {
-          "balance": 85,
-          "finishing": 80
+          "finishing": 85
         }
       },
       "RequiredSkills": [
+        "Double Touch",
         "One-touch Pass",
         "Through Passing",
-        "Outside Curler",
-        "Double Touch"
+        "Long-range Shooting"
       ],
       "SkillRules": [
         "LongRangeShooting",
@@ -2192,7 +2529,7 @@
         "GameChangingPass"
       ],
       "BodyCutProfile": "None",
-      "BodyFitProfile": "PaceAttacker",
+      "BodyFitProfile": "None",
       "CoreSkills": [
         "One-touch Pass"
       ],
@@ -2206,7 +2543,8 @@
         "low_pass",
         "lofted_pass",
         "acceleration",
-        "att_awareness"
+        "att_awareness",
+        "speed"
       ],
       "StageTargets": {
         "S": 0.95,
@@ -2221,36 +2559,36 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "ScoreWeakFootTouch": true
     },
     {
-      "Name": "AMF-Pass-Sub",
-      "Summary": "Playmaker behind the strikers: passing first, then ball control. Bench version: with Super-Sub, every target is 1 lower.",
-      "Notes": "S = Passing only (no attacking awareness); A = ball control primary.",
+      "Name": "AMF-Touch-Sub",
+      "Summary": "Attacking midfielder who takes the ball cleanly and goes: first touch and acceleration first, then dribbling speed. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "First-touch AMF: Dexterity + Dribbling on S (accel + BC 95); dribbling and speed A (Speed moved from B 88 to A 90 on 2026-11-26); finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
       "Position": "AMF",
       "Family": "Attack",
       "IsSub": true,
-      "SubOf": "AMF-Pass",
+      "SubOf": "AMF-Touch",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "low_pass": 90,
-          "lofted_pass": 90
+          "acceleration": 90,
+          "ball_control": 95
         },
         "A": {
-          "ball_control": 90
+          "dribbling": 90,
+          "speed": 90
         },
         "B": {
-          "finishing": 85,
-          "acceleration": 88
+          "finishing": 85
         }
       },
       "RequiredSkills": [
         "Super-Sub",
+        "Double Touch",
         "One-touch Pass",
-        "Through Passing",
-        "Outside Curler"
+        "Through Passing"
       ],
       "SkillRules": [
         "LongRangeShooting",
@@ -2260,7 +2598,7 @@
         "GameChangingPass"
       ],
       "BodyCutProfile": "None",
-      "BodyFitProfile": "PaceAttacker",
+      "BodyFitProfile": "None",
       "CoreSkills": [
         "One-touch Pass"
       ],
@@ -2274,7 +2612,8 @@
         "low_pass",
         "lofted_pass",
         "acceleration",
-        "att_awareness"
+        "att_awareness",
+        "speed"
       ],
       "StageTargets": {
         "S": 0.95,
@@ -2289,30 +2628,153 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "ScoreWeakFootTouch": true
     },
     {
-      "Name": "AMF-Drib",
-      "Summary": "Attacking midfielder who carries the ball and creates under pressure: close control, dribbling and balance.",
-      "Notes": "Carry / create under pressure (dribbling threshold pack). S: BC 86 first-touch unlock, Drib 90 / TP 90 soft knees. A: Balance 89 step, PC 89 contact floor, Accel 90. B: Speed 90, link-play residual.",
+      "Name": "AMF-Pass",
+      "Summary": "Playmaker behind the strikers who keeps finding space: accurate passing and early runs first, then long balls, acceleration and a clean first touch.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Tight Possession 85 B (turn in tight spaces). Reworked 2026-11-29 (was Low 90 / Lofted 88 core, Ball Control 90, no awareness). Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
       "Position": "AMF",
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "ball_control": 86,
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "tight_possession": 85
+        }
+      },
+      "RequiredSkills": [
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "OneTouchPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "AMF-Pass-Sub",
+      "Summary": "Playmaker behind the strikers who keeps finding space: accurate passing and early runs first, then long balls, acceleration and a clean first touch. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Passing midfielder: core Low Pass 90 + Offensive Awareness 90; Lofted Pass 88 (quick long balls), Acceleration 90, Ball Control 85 (receive cleanly) next. Tight Possession 85 B (turn in tight spaces). Reworked 2026-11-29 (was Low 90 / Lofted 88 core, Ball Control 90, no awareness). Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "AMF-Pass",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "low_pass": 90,
+          "att_awareness": 90
+        },
+        "A": {
+          "lofted_pass": 88,
+          "acceleration": 90,
+          "ball_control": 85
+        },
+        "B": {
+          "tight_possession": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Visionary Pass",
+        "Through Passing",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "OneTouchPass"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "One-touch Pass"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "low_pass",
+        "lofted_pass",
+        "att_awareness",
+        "acceleration",
+        "ball_control",
+        "tight_possession",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "AMF-Drib",
+      "Summary": "Attacking midfielder who takes the ball cleanly under pressure and dribbles out of trouble without being knocked off it: close control, then balance.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Carry / create under pressure.",
+      "Position": "AMF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
           "dribbling": 90,
           "tight_possession": 90
         },
         "A": {
           "balance": 89,
-          "physical_contact": 89,
-          "acceleration": 90
+          "acceleration": 90,
+          "ball_control": 88
         },
         "B": {
-          "speed": 90,
+          "speed": 88,
           "att_awareness": 85,
           "low_pass": 82
         }
@@ -2337,7 +2799,6 @@
       ],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -2345,7 +2806,8 @@
         "low_pass",
         "lofted_pass",
         "acceleration",
-        "att_awareness"
+        "att_awareness",
+        "speed"
       ],
       "StageTargets": {
         "S": 0.95,
@@ -2360,31 +2822,33 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
     },
     {
       "Name": "AMF-Drib-Sub",
-      "Summary": "Substitute version of AMF-Drib with more explosive acceleration and dribbling, finishing as an extra. With Super-Sub, every target is 1 lower.",
-      "Notes": "Same dribbling floors as AMF-Drib plus more explosion (Accel 91, Drib 91); finishing as B.",
+      "Summary": "Attacking midfielder who takes the ball cleanly under pressure and dribbles out of trouble without being knocked off it: close control, then balance. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Carry / create under pressure.",
       "Position": "AMF",
       "Family": "Attack",
       "IsSub": true,
       "SubOf": "AMF-Drib",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
-          "ball_control": 86,
-          "dribbling": 91,
+          "dribbling": 90,
           "tight_possession": 90
         },
         "A": {
-          "acceleration": 90,
           "balance": 89,
-          "physical_contact": 89
+          "acceleration": 90,
+          "ball_control": 88
         },
         "B": {
-          "speed": 90,
+          "speed": 88,
           "finishing": 85,
           "att_awareness": 88
         }
@@ -2409,7 +2873,6 @@
       ],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -2417,7 +2880,8 @@
         "low_pass",
         "lofted_pass",
         "acceleration",
-        "att_awareness"
+        "att_awareness",
+        "speed"
       ],
       "StageTargets": {
         "S": 0.95,
@@ -2432,7 +2896,11 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
     },
     {
       "Name": "AMF-Speed",
@@ -2442,7 +2910,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -2512,7 +2979,6 @@
       "IsSub": true,
       "SubOf": "AMF-Speed",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -2581,7 +3047,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -2646,7 +3111,6 @@
       "IsSub": true,
       "SubOf": "LWF-Cut",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -2703,6 +3167,392 @@
       }
     },
     {
+      "Name": "LWF-Touch",
+      "Summary": "Left winger who kills the ball dead and runs: first touch and acceleration first, then top speed with the ball.",
+      "Notes": "First-touch winger: Dexterity + Dribbling on S (accel + BC 95); speed and dribbling A (on-ball top speed = Speed + Dribbling); curl and finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "speed": 90,
+          "dribbling": 90
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "LWF-Touch-Sub",
+      "Summary": "Left winger who kills the ball dead and runs: first touch and acceleration first, then top speed with the ball. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "First-touch winger: Dexterity + Dribbling on S (accel + BC 95); speed and dribbling A (on-ball top speed = Speed + Dribbling); curl and finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LWF-Touch",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "speed": 90,
+          "dribbling": 90
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "LWF-Drib",
+      "Summary": "Left winger who kills the ball and dribbles past defenders without being knocked off it: close control, then balance and acceleration.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Winger: Finishing and Curl 85 B.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "acceleration": 90,
+          "ball_control": 88
+        },
+        "B": {
+          "speed": 88,
+          "finishing": 85,
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Marseille Turn",
+        "Long Range Curler",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "finishing",
+        "curl",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true,
+      "RatedStats": [
+        "physical_contact"
+      ]
+    },
+    {
+      "Name": "LWF-Drib-Sub",
+      "Summary": "Left winger who kills the ball and dribbles past defenders without being knocked off it: close control, then balance and acceleration. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Winger: Finishing and Curl 85 B.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LWF-Drib",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "acceleration": 90,
+          "ball_control": 88
+        },
+        "B": {
+          "speed": 88,
+          "finishing": 85,
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Marseille Turn",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "finishing",
+        "curl",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true,
+      "RatedStats": [
+        "physical_contact"
+      ]
+    },
+    {
+      "Name": "LWF-Pass",
+      "Summary": "Left winger who gets into space early to receive and combine: awareness and acceleration first, then passing and a clean first touch.",
+      "Notes": "Passing winger, receiver first (owner decision 2026-11-29, option M): core Offensive Awareness 90 + Acceleration 90 (be running when the ball is won, get there fast); Low Pass 88 and Ball Control 85 next (take the long ball cleanly, then combine); Lofted Pass 85 and Speed 88 B. On the owner's squad Low Pass 90 would cost about 40 points from a ~74 base. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "low_pass": 88,
+          "ball_control": 85
+        },
+        "B": {
+          "lofted_pass": 85,
+          "speed": 88
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "att_awareness",
+        "acceleration",
+        "low_pass",
+        "ball_control",
+        "lofted_pass",
+        "speed",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "LWF-Pass-Sub",
+      "Summary": "Left winger who gets into space early to receive and combine: awareness and acceleration first, then passing and a clean first touch. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Passing winger, receiver first (owner decision 2026-11-29, option M): core Offensive Awareness 90 + Acceleration 90 (be running when the ball is won, get there fast); Low Pass 88 and Ball Control 85 next (take the long ball cleanly, then combine); Lofted Pass 85 and Speed 88 B. On the owner's squad Low Pass 90 would cost about 40 points from a ~74 base. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "LWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "LWF-Pass",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "low_pass": 88,
+          "ball_control": 85
+        },
+        "B": {
+          "lofted_pass": 85,
+          "speed": 88
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "One-touch Pass",
+        "Through Passing"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "att_awareness",
+        "acceleration",
+        "low_pass",
+        "ball_control",
+        "lofted_pass",
+        "speed",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
       "Name": "RWF-Cut",
       "Summary": "Right winger who cuts inside onto the stronger foot: agility and ball control first, pace next, shooting as an extra.",
       "Notes": "Dexterity + Dribbling (BC) on S; LBS A; Shooting B.",
@@ -2710,7 +3560,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -2775,7 +3624,6 @@
       "IsSub": true,
       "SubOf": "RWF-Cut",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -2832,6 +3680,392 @@
       }
     },
     {
+      "Name": "RWF-Touch",
+      "Summary": "Right winger who kills the ball dead and runs: first touch and acceleration first, then top speed with the ball.",
+      "Notes": "First-touch winger: Dexterity + Dribbling on S (accel + BC 95); speed and dribbling A (on-ball top speed = Speed + Dribbling); curl and finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "speed": 90,
+          "dribbling": 90
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "RWF-Touch-Sub",
+      "Summary": "Right winger who kills the ball dead and runs: first touch and acceleration first, then top speed with the ball. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "First-touch winger: Dexterity + Dribbling on S (accel + BC 95); speed and dribbling A (on-ball top speed = Speed + Dribbling); curl and finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RWF-Touch",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "speed": 90,
+          "dribbling": 90
+        },
+        "B": {
+          "curl": 85,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Long Range Curler",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "RWF-Drib",
+      "Summary": "Right winger who kills the ball and dribbles past defenders without being knocked off it: close control, then balance and acceleration.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Winger: Finishing and Curl 85 B.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "acceleration": 90,
+          "ball_control": 88
+        },
+        "B": {
+          "speed": 88,
+          "finishing": 85,
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "Marseille Turn",
+        "Long Range Curler",
+        "First-time Shot"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "finishing",
+        "curl",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true,
+      "RatedStats": [
+        "physical_contact"
+      ]
+    },
+    {
+      "Name": "RWF-Drib-Sub",
+      "Summary": "Right winger who kills the ball and dribbles past defenders without being knocked off it: close control, then balance and acceleration. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Winger: Finishing and Curl 85 B.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RWF-Drib",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "dribbling": 90,
+          "tight_possession": 90
+        },
+        "A": {
+          "balance": 89,
+          "acceleration": 90,
+          "ball_control": 88
+        },
+        "B": {
+          "speed": 88,
+          "finishing": 85,
+          "curl": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "Marseille Turn",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "Dribbler",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "acceleration",
+        "speed",
+        "finishing",
+        "curl",
+        "att_awareness"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true,
+      "RatedStats": [
+        "physical_contact"
+      ]
+    },
+    {
+      "Name": "RWF-Pass",
+      "Summary": "Right winger who gets into space early to receive and combine: awareness and acceleration first, then passing and a clean first touch.",
+      "Notes": "Passing winger, receiver first (owner decision 2026-11-29, option M): core Offensive Awareness 90 + Acceleration 90 (be running when the ball is won, get there fast); Low Pass 88 and Ball Control 85 next (take the long ball cleanly, then combine); Lofted Pass 85 and Speed 88 B. On the owner's squad Low Pass 90 would cost about 40 points from a ~74 base. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "low_pass": 88,
+          "ball_control": 85
+        },
+        "B": {
+          "lofted_pass": 85,
+          "speed": 88
+        }
+      },
+      "RequiredSkills": [
+        "One-touch Pass",
+        "Through Passing"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "att_awareness",
+        "acceleration",
+        "low_pass",
+        "ball_control",
+        "lofted_pass",
+        "speed",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
+      "Name": "RWF-Pass-Sub",
+      "Summary": "Right winger who gets into space early to receive and combine: awareness and acceleration first, then passing and a clean first touch. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Passing winger, receiver first (owner decision 2026-11-29, option M): core Offensive Awareness 90 + Acceleration 90 (be running when the ball is won, get there fast); Low Pass 88 and Ball Control 85 next (take the long ball cleanly, then combine); Lofted Pass 85 and Speed 88 B. On the owner's squad Low Pass 90 would cost about 40 points from a ~74 base. Evidence (SOURCES_LEDGER S19-S21, K12, K24): Offensive Awareness only drives computer-controlled runs; below 90 those runs and one-twos are penalised (EFE code read, Amadeusz tests), run wait 0.15 s at 90, none from 97. Low/Lofted Pass error falls fastest 60-90, little after; card 85 unlocks special pass motions. Weak-foot passes count Low Pass 15/11/7/3 lower (WFA Low..Very High); half is scored (ScoreWeakFootPass, judgement). Through Passing gives no Low Pass relief (no role has it since 2026-11-29, K12): its +5 is for through balls only. No body-fit bonus: nothing ties physique to passing. Built for Long Ball Counter (owner decision 2026-11-29): get into space early when the ball is won, play the first pass forward.",
+      "Position": "RWF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "RWF-Pass",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "acceleration": 90
+        },
+        "A": {
+          "low_pass": 88,
+          "ball_control": 85
+        },
+        "B": {
+          "lofted_pass": 85,
+          "speed": 88
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "One-touch Pass",
+        "Through Passing"
+      ],
+      "SkillRules": [],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "att_awareness",
+        "acceleration",
+        "low_pass",
+        "ball_control",
+        "lofted_pass",
+        "speed",
+        "balance"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootPass": true
+    },
+    {
       "Name": "LWF-Inside",
       "Summary": "Inside forward on the left: dribbles in from the flank, keeps the ball and curls shots across goal from around 20 yards.",
       "Notes": "Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. Dribbling + Accel core; Finishing 90, Curl, TP; prefers inverted cards.",
@@ -2839,7 +4073,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "dribbling": 90,
@@ -2909,7 +4142,6 @@
       "Family": "Attack",
       "IsSub": true,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "dribbling": 90,
@@ -2980,7 +4212,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "dribbling": 90,
@@ -3050,7 +4281,6 @@
       "Family": "Attack",
       "IsSub": true,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "dribbling": 90,
@@ -3121,7 +4351,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -3186,7 +4415,6 @@
       "IsSub": true,
       "SubOf": "LWF-Cross",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -3250,7 +4478,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -3315,7 +4542,6 @@
       "IsSub": true,
       "SubOf": "RWF-Cross",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90,
@@ -3379,7 +4605,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -3449,7 +4674,6 @@
       "IsSub": true,
       "SubOf": "SS",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "acceleration": 90
@@ -3511,22 +4735,164 @@
       }
     },
     {
+      "Name": "SS-Touch",
+      "Summary": "Second striker who takes the ball cleanly between the lines and turns to run: first touch and acceleration first.",
+      "Notes": "First-touch SS: Dexterity + Dribbling on S (accel + BC 95); speed and dribbling A; balance and finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "SS",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "speed": 90,
+          "dribbling": 90
+        },
+        "B": {
+          "balance": 90,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Double Touch",
+        "First-time Shot",
+        "One-touch Pass",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "SS-Touch-Sub",
+      "Summary": "Second striker who takes the ball cleanly between the lines and turns to run: first touch and acceleration first. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "First-touch SS: Dexterity + Dribbling on S (accel + BC 95); speed and dribbling A; balance and finishing B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "SS",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "SS-Touch",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "acceleration": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "speed": 90,
+          "dribbling": 90
+        },
+        "B": {
+          "balance": 90,
+          "finishing": 85
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "Double Touch",
+        "First-time Shot",
+        "One-touch Pass"
+      ],
+      "SkillRules": [
+        "LongRangeShooting",
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
       "Name": "CF-Pace",
-      "Summary": "Striker who runs in behind: anticipation, acceleration and finishing first, top speed next.",
-      "Notes": "Dexterity + Shooting on S (awareness + accel + finishing); speed A; Dribbling B.",
+      "Summary": "Striker who runs in behind: anticipation, acceleration, top speed and finishing first.",
+      "Notes": "Dexterity + LBS + Shooting on S (awareness + accel + top speed + finishing); ball control and dribbling A. No body-fit bonus: the pace-frame bonus (short legs, low CoG) rests on a refuted claim (SOURCES_LEDGER S14), and it was settling close calls. Speed moved A to S on 2026-11-25.",
       "Position": "CF",
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "att_awareness": 90,
           "finishing": 90,
-          "acceleration": 90
+          "acceleration": 90,
+          "speed": 90
         },
         "A": {
-          "speed": 90,
           "ball_control": 86,
           "dribbling": 85
         },
@@ -3548,7 +4914,7 @@
         "MomentumDribbling"
       ],
       "BodyCutProfile": "None",
-      "BodyFitProfile": "PaceAttacker",
+      "BodyFitProfile": "None",
       "CoreSkills": [
         "First-time Shot"
       ],
@@ -3582,22 +4948,21 @@
     },
     {
       "Name": "CF-Pace-Sub",
-      "Summary": "Striker who runs in behind: anticipation, acceleration and finishing first, top speed next. Bench version: with Super-Sub, every target is 1 lower.",
-      "Notes": "Dexterity + Shooting on S (awareness + accel + finishing); speed A; Dribbling B.",
+      "Summary": "Striker who runs in behind: anticipation, acceleration, top speed and finishing first. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Dexterity + LBS + Shooting on S (awareness + accel + top speed + finishing); ball control and dribbling A. No body-fit bonus: the pace-frame bonus (short legs, low CoG) rests on a refuted claim (SOURCES_LEDGER S14), and it was settling close calls. Speed moved A to S on 2026-11-25.",
       "Position": "CF",
       "Family": "Attack",
       "IsSub": true,
       "SubOf": "CF-Pace",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "att_awareness": 90,
           "finishing": 90,
-          "acceleration": 90
+          "acceleration": 90,
+          "speed": 90
         },
         "A": {
-          "speed": 90,
           "ball_control": 86,
           "dribbling": 85
         },
@@ -3619,7 +4984,7 @@
         "MomentumDribbling"
       ],
       "BodyCutProfile": "None",
-      "BodyFitProfile": "PaceAttacker",
+      "BodyFitProfile": "None",
       "CoreSkills": [
         "First-time Shot"
       ],
@@ -3652,6 +5017,151 @@
       }
     },
     {
+      "Name": "CF-Touch",
+      "Summary": "Striker who runs in behind and controls the ball at pace: first touch, anticipation and pace first, then finishing and curl.",
+      "Notes": "First-touch CF: awareness, accel, speed and BC 95 on S; finishing 90 (curve breakpoint, SOURCES_LEDGER S1) and curl 85 (no breakpoint; for curled finishes around the keeper) A; dribbling and PC B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": false,
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "acceleration": 90,
+          "speed": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "finishing": 90,
+          "curl": 85
+        },
+        "B": {
+          "dribbling": 88,
+          "physical_contact": 80
+        }
+      },
+      "RequiredSkills": [
+        "First-time Shot",
+        "Double Touch",
+        "Long-range Shooting",
+        "Long Range Curler"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.7
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
+      "Name": "CF-Touch-Sub",
+      "Summary": "Striker who runs in behind and controls the ball at pace: first touch, anticipation and pace first, then finishing and curl. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "First-touch CF: awareness, accel, speed and BC 95 on S; finishing 90 (curve breakpoint, SOURCES_LEDGER S1) and curl 85 (no breakpoint; for curled finishes around the keeper) A; dribbling and PC B. Ball Control 95 is core: the first touch keeps the ball closer and he can act sooner after a long trap (eFootball Explained, build 11.1.1); Ball Control has no breakpoint, 95 is a design choice. Weak-foot first touch scored (ScoreWeakFootTouch). No body-fit bonus. Added 2026-11-25. Speed is a leftover sink (2026-11-26).",
+      "Position": "CF",
+      "Family": "Attack",
+      "IsSub": true,
+      "SubOf": "CF-Touch",
+      "InShortlist": true,
+      "Floors": {
+        "S": {
+          "att_awareness": 90,
+          "acceleration": 90,
+          "speed": 90,
+          "ball_control": 95
+        },
+        "A": {
+          "finishing": 90,
+          "curl": 85
+        },
+        "B": {
+          "dribbling": 88,
+          "physical_contact": 80
+        }
+      },
+      "RequiredSkills": [
+        "Super-Sub",
+        "First-time Shot",
+        "Double Touch",
+        "Long-range Shooting"
+      ],
+      "SkillRules": [
+        "LowScreamer",
+        "TrackBack",
+        "PhenomenalFinishing",
+        "DippingKnuckleShot",
+        "MomentumDribbling"
+      ],
+      "BodyCutProfile": "None",
+      "BodyFitProfile": "None",
+      "CoreSkills": [
+        "First-time Shot"
+      ],
+      "WarnWithoutSlideTackle": false,
+      "ResidualSinks": [
+        "physical_contact",
+        "ball_control",
+        "tight_possession",
+        "dribbling",
+        "balance",
+        "finishing",
+        "att_awareness",
+        "acceleration",
+        "curl",
+        "kicking_power",
+        "speed"
+      ],
+      "StageTargets": {
+        "S": 0.95,
+        "A": 0.85,
+        "B": 0.65
+      },
+      "CompletionWeights": {
+        "S": 0.5,
+        "A": 0.3,
+        "B": 0.2
+      },
+      "AbWeights": {
+        "A": 1.5,
+        "B": 1
+      },
+      "ScoreWeakFootTouch": true
+    },
+    {
       "Name": "CF-Trgt",
       "Summary": "Target man: wins headers and holds the ball up, then finishing and anticipation.",
       "Notes": "Aerial pair spans S to A via heading buys; awareness + finishing A; Dribbling B.",
@@ -3659,7 +5169,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "heading": 89,
@@ -3727,7 +5236,6 @@
       "IsSub": true,
       "SubOf": "CF-Trgt",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "heading": 89,
@@ -3788,27 +5296,25 @@
     },
     {
       "Name": "CF-Drib",
-      "Summary": "Striker who dribbles through a defence: dribbling, close control and acceleration first, then finishing and balance.",
-      "Notes": "Slalom dribbler through a defence: Dribbling, Tight Possession and Acceleration (on-ball speed pick-up) core; Finishing, Balance (ride challenges), Speed (top speed with the ball = Speed + Dribbling), Ball Control; then PC, Att Awareness, Curl.",
+      "Summary": "Striker who controls the ball cleanly and dribbles through a defence without being knocked off it: close control, then balance, acceleration and finishing.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Striker: Finishing 90 in A (curve breakpoint, S1); Awareness 90 and Curl 80 B.",
       "Position": "CF",
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "dribbling": 90,
-          "tight_possession": 90,
-          "acceleration": 90
+          "tight_possession": 90
         },
         "A": {
-          "finishing": 90,
           "balance": 89,
-          "speed": 90,
-          "ball_control": 86
+          "acceleration": 90,
+          "finishing": 90,
+          "ball_control": 88
         },
         "B": {
-          "physical_contact": 85,
+          "speed": 88,
           "att_awareness": 90,
           "curl": 80
         }
@@ -3832,7 +5338,6 @@
       ],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -3841,7 +5346,8 @@
         "att_awareness",
         "acceleration",
         "curl",
-        "kicking_power"
+        "kicking_power",
+        "speed"
       ],
       "StageTargets": {
         "S": 0.95,
@@ -3856,32 +5362,34 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
     },
     {
       "Name": "CF-Drib-Sub",
-      "Summary": "Striker who dribbles through a defence: dribbling, close control and acceleration first, then finishing and balance. Bench version: with Super-Sub, every target is 1 lower.",
-      "Notes": "Slalom dribbler through a defence: Dribbling, Tight Possession and Acceleration (on-ball speed pick-up) core; Finishing, Balance (ride challenges), Speed (top speed with the ball = Speed + Dribbling), Ball Control; then PC, Att Awareness, Curl.",
+      "Summary": "Striker who controls the ball cleanly and dribbles through a defence without being knocked off it: close control, then balance, acceleration and finishing. Bench version: with Super-Sub, every target is 1 lower.",
+      "Notes": "Strong-on-the-ball dribbler (reworked 2026-11-26, retuned 2026-11-26 for v1.0.11): close control core (Dribbling 90, Tight Possession 90: top speed with the ball and touch timing, both flatten at 90). Ball Control 88 A: it sets the first touch and feints, not ordinary dribbling (EFE code read; Amadeusz stepover test: same feint timing from 83 to 88); 88 in-match = 85 trained with a +3 manager, which unlocks every special first-touch animation. Balance 89 and Acceleration 90 A (both Dexterity): Balance 89 is a real step (75/83/89/95) in how soon a player regains control after a stumble (EFE and wyzzzzzzz code reads); 90 is not a step anywhere. Speed 88 B. Physical Contact is scored, not trained (RatedStats): linear, no thresholds, partly own value (shielding speed, trip check) and partly the gap to the defender (push, stumble timing; capped at 30); Aerial levels also buy Heading and Jumping, so the role ranks cards that already have it. Weak-foot first touch scored. Open: tall models (174 cm+) may still gain a little above 95 in the dribbling stats (Amadeusz Q&A). Striker: Finishing 90 in A (curve breakpoint, S1); Awareness 90 and Curl 80 B.",
       "Position": "CF",
       "Family": "Attack",
       "IsSub": true,
       "SubOf": "CF-Drib",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "dribbling": 90,
-          "tight_possession": 90,
-          "acceleration": 90
+          "tight_possession": 90
         },
         "A": {
-          "finishing": 90,
           "balance": 89,
-          "speed": 90,
-          "ball_control": 86
+          "acceleration": 90,
+          "finishing": 90,
+          "ball_control": 88
         },
         "B": {
-          "physical_contact": 85,
+          "speed": 88,
           "att_awareness": 90,
           "curl": 80
         }
@@ -3905,7 +5413,6 @@
       ],
       "WarnWithoutSlideTackle": false,
       "ResidualSinks": [
-        "physical_contact",
         "ball_control",
         "tight_possession",
         "dribbling",
@@ -3914,7 +5421,8 @@
         "att_awareness",
         "acceleration",
         "curl",
-        "kicking_power"
+        "kicking_power",
+        "speed"
       ],
       "StageTargets": {
         "S": 0.95,
@@ -3929,7 +5437,11 @@
       "AbWeights": {
         "A": 1.5,
         "B": 1
-      }
+      },
+      "RatedStats": [
+        "physical_contact"
+      ],
+      "ScoreWeakFootTouch": true
     },
     {
       "Name": "CF-Bal",
@@ -3939,7 +5451,6 @@
       "Family": "Attack",
       "IsSub": false,
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "balance": 95,
@@ -4010,7 +5521,6 @@
       "IsSub": true,
       "SubOf": "CF-Bal",
       "InShortlist": true,
-      "RequiresDualCbDmfAffinity": false,
       "Floors": {
         "S": {
           "balance": 95,

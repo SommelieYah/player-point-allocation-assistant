@@ -80,37 +80,34 @@ public class ToolbarUiTests
             vm.FilterNewOnly = vm.FilterNotNew = vm.FilterHasPoints = vm.FilterNoPoints = vm.FilterTrainableOnly = false;
             WaitIdle(vm);
 
-            // Dense: adding a column keeps the Dense width table (doesn't revert to saved Compact widths)
+            // Dense: columns fit their content, and adding a column keeps every other column's width
             vm.SetDensityCommand.Execute("Dense");
             WaitIdle(vm);
             var grid = w.FindControl<DataGrid>("PlayerGrid")!;
             double afterDense = grid.Columns[5].Width.Value; // "After" column
-            Assert.Equal(44, afterDense);
+            Assert.Equal(w.FitColumnWidth("After"), afterDense);
             // Remove then re-add the Team column (independent of which columns start visible)
             var team = vm.ColumnChoices.First(c => c.Key == "Team");
             vm.ToggleColumnChooserCommand.Execute(null);
             team.IsVisible = false;
             vm.ApplyColumnChooserCommand.Execute(null);   // fires ColumnsChanged
             WaitIdle(vm);
-            Assert.Equal(44, grid.Columns[5].Width.Value);
+            Assert.Equal(afterDense, grid.Columns[5].Width.Value);
             vm.ToggleColumnChooserCommand.Execute(null);
             team.IsVisible = true;
             vm.ApplyColumnChooserCommand.Execute(null);
             WaitIdle(vm);
-            Assert.Equal(44, grid.Columns[5].Width.Value);  // After keeps its Dense width
-            // Style / Nation / League / Team: same 10-widest-letter width, wide enough for ~10 chars
-            double ten = grid.Columns[16].Width.Value;
-            foreach (var i in new[] { 17, 18, 19 })
-                Assert.Equal(ten, grid.Columns[i].Width.Value);
-            Assert.InRange(ten, 60, 140);
+            Assert.Equal(afterDense, grid.Columns[5].Width.Value);  // After keeps its fitted width
+            Assert.Null(vm.SavedColumnWidth("After"));               // fitting never saves a width
             Snap(w, realExports, "toolbar_dense");
             // Keep the Dense grid dump (header + cell fit) from the temp root for review
+            w.DumpGridColumns("dense-test");
             var dump = Path.Combine(root, "Exports", "debug", "grid_columns_latest.txt");
             Assert.True(File.Exists(dump), "Dense grid dump not written");
             File.Copy(dump, Path.Combine(realExports, "debug", "grid_columns_dense_test.txt"), overwrite: true);
 
-            // Numbers and built-in role names never clip in Dense. Name may shorten with "…";
-            // Style / Nation / League / Team are cut at ~10 characters by design.
+            // Numbers, roles and positions never clip in Dense. Name, Style, Nation, League and Team may end
+            // in "…" past their maximum width (full text in the tooltip).
             var lines = File.ReadAllLines(dump);
             int start = Array.FindIndex(lines, l => l.StartsWith("cell fit", StringComparison.Ordinal));
             Assert.True(start >= 0, "cell fit section missing");
@@ -158,15 +155,7 @@ public class ToolbarUiTests
 
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3))
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(25);
-        }
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
-        Assert.False(vm.IsBusy);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static void Snap(Window w, string exports, string name)

@@ -15,22 +15,31 @@ the training plan for each card one click away.
 > eFootball is a trademark of Konami. The planner contains no game data: **you supply your own
 > player data** in a spreadsheet. All players in the screenshots below are made up.
 
+> [!IMPORTANT]
+> **A personal hobby project.** This is just me having a go at a tool I wanted for my own squad,
+> shared in case it's useful to someone else. It's tested, but mostly on one Windows PC and one
+> collection, so **it may not work for you**, and its role targets are my opinions, not facts. Use it
+> at your own risk, keep a copy of your player file, and feel free to open an issue if something's
+> wrong. I'll reply and fix things when I have time.
+
 ![The main window: a role ranking on the left, the selected card's training plan on the right](Docs/images/main-window.png)
 
 ## Features
 
 - **A training plan for every card in every role**: points buy category levels, using the game's
   costs and caps, aiming at the targets that matter for that role.
-- **60 ready-made roles** (30 roles plus a Super-Sub version of each), from CB and DMF-Launch to
-  LWF-Cut and CF-Pace. Change any of them, or make your own, in the Role editor.
+- **84 ready-made roles** (42 roles plus a Super-Sub version of each), from CB and DMF-Launch to
+  LWF-Cut and CF-Pace. Change any of them, or make your own, in the Roles window.
 - **Scores you can sort by**: how good the card is after training (**After**), with all the role's
   skills (**AllSk**), and how well it suits the role overall (**Fit / FitSk**).
-- **Shortlists and a First 23 builder** that picks a full squad in the shape you choose.
+- **Shortlists and a First 23 builder** that picks a full squad in the shape you choose, from the roles
+  you tick **Squad**, in your priority order (with "at most N in the XI" limits).
 - **Manager boost and card boosters** are counted, so the planner never trains what they already give.
 - **Boosters tab** ranks which booster would help a card most in a role.
 - **Forced targets**: "get Speed to 92 first, then plan as usual", for a role or a single card.
 - **Filters and attribute rules** such as `Speed ≥ 88` or `Height ≤ 180`.
 - **Exports**: rankings, the current view, allocation logs and a defensive threat check.
+- **Display settings**: text size, row height and font, with a live preview; columns fit their content.
 - **Private and offline**: reads your file, writes only to its own folders, no internet needed.
 
 ## Contents
@@ -211,6 +220,13 @@ Internals (exact formulas, file formats, tests): [Docs/DEVELOPERS.md](Docs/DEVEL
 ranked. **All** shows every card in every role it can play; **Shortlist** the best cards per role;
 **First 23** a full squad.
 
+- **Keyboard:** after clicking a pill, **↑ / ↓** move to the previous / next one and open it, and
+  **← / →** collapse / expand a group. **Tab** moves the arrow keys to the player list, where **↑ / ↓**
+  move between players without popping up the card. **Shift+Tab** goes back to the menu.
+- **Archived:** right-click a role you don't use → **Move to Archived**. It leaves its group (and
+  Pools) for an **Archived** group at the bottom of the menu, and still opens from there.
+  Right-click it there → **Restore from Archived** to put it back. The list is saved with your settings.
+
 **Scores in the table**
 
 - **After**: how good the card is in this role once its progression points are spent.
@@ -252,6 +268,41 @@ is marked, so you can see at a glance whether a different one would suit this ro
 **Build All Shortlists** picks the best cards for every role and then builds the First 23. Set the
 squad shape (how many defenders, midfielders, wingers…) in the First 23 editor.
 
+**Pick from my squad roles** (on by default) builds the squad from the roles ticked **Squad** in the
+[Roles window](#the-roles-window). The DEF, MID and ATT boxes list them; untick **Allow** on any you don't
+want for this profile. Seats at a position go down its squad roles in your priority order, skipping any
+role at its **At most** limit, and round again: two DMF seats get one DMF-Def and one DMF-Launch, a third
+gets DMF-Def again, and one DMF seat gets DMF-Def only. The bench subs follow the same order. With one winger, the better of the left and right winger plays. The keeper and centre-backs
+come from their squad roles too, and the bench uses each role's sub.
+
+Untick **Pick from my squad roles** to pick from every role as before: the boxes then list every role,
+including your own custom roles, grouped by position (for example ATT → Central and Wing). Tick
+**Allow** for the roles it may use, centre-backs included (a custom CB role such as `CB-RB` can start
+too); the keeper comes from your GK roles. Roles you've archived in the position menu sit in an **Archived**
+section at the bottom of each box. Each profile remembers the choice and the ticks for both ways.
+
+**If the boxes can't make a team**, a red note says exactly what's wrong and what to change (for example
+"DEF wing is 2, so it needs one left and one right full-back, but no right-side role is ticked Allow — tick
+Allow on RB-Def or RB-Off"). The box with the problem gets a red outline, rows whose ticks cause it are tinted
+red, and rows you could tick to fix it are tinted amber.
+
+**While it builds**, a blue bar above the player list shows how far along it is (for example "Building
+shortlists: 38 of 74 roles", then each First 23 profile). You can keep browsing, sorting and searching. If
+you change a filter, load another player file, edit roles, or change the manager boost or scoring, the
+planner finishes the current build and then runs one more pass with your changes ("Your latest changes will
+be applied next"). The First 23 **Save** and **Auto Best** buttons and the threat check are greyed out until
+the build finishes, because they would write the same squads.
+
+**Bench rules** (in the same editor) decide which of your near-best cards start and which sit on the
+bench. A rule picks roles and stats, and sends the highest totals to the bench or the First XI. Each
+profile starts with **Fast subs**: the quickest CF-Pace and Cut / Inside wingers go to the bench, to
+come on against tired defenders. Add your own, for example Stamina for midfielders with the highest
+to the First XI.
+
+**The First 23 list** shows the First XI from GK to CF (tinted blue), then a line, then the bench in the
+same position order (tinted grey). Click the Role header to pair each starter with its subs instead (GK,
+GK-Sub, CB, CB-Sub …). New cards get an amber stripe on the left edge and Trainable cards a blue one.
+
 ![The First 23 editor: squad shape boxes and a preview of the picked squad](Docs/images/first23-editor.png)
 
 ### Filters and attribute rules
@@ -288,7 +339,7 @@ happens, and only then spend the rest on the role's usual plan. A forced target 
 - If a target can't be reached, the planner stops at the closest value and says why in the
   allocation log: not enough points, an attribute in that category at the 99 cap, or a value above
   99 that only a booster can give.
-- **For a whole role:** Role editor → **Forced targets (optional)**. Every card planned for that
+- **For a whole role:** Roles window → **Forced targets (optional)**. Every card planned for that
   role uses them.
 - **For one card:** Overview panel → **Forced targets** → **Customise for this card**, then add,
   reorder (↑ ↓) or remove targets. This card's list replaces the role's (an empty list means no
@@ -298,7 +349,7 @@ happens, and only then spend the rest on the role's usual plan. A forced target 
 - Nothing changes unless you set targets. Levels you pin by hand in the Overview (**Levels**) take
   priority: forced targets are skipped for that card while pins are set.
 
-![Forced targets in the Role editor: Speed 90 is trained before the S, A and B targets](Docs/images/role-editor-forced.png)
+![Forced targets in the Roles window: Speed 90 is trained before the S, A and B targets](Docs/images/role-editor-forced.png)
 
 ### Exports
 
@@ -328,10 +379,10 @@ The template (`Templates/Player template.xlsx`, also as `.csv`) has three sheets
 | The 26 attributes (`att_awareness` … `stamina`, incl. GK ones) | Yes | The card's **base** values, before training points or boosters. A missing value counts as 40. |
 | `progression_points` | Yes | Points available at max level. 0 or blank = nothing to plan. |
 | `player_id` | Yes, unique | Your shortlist and First 23 remember cards by it. |
-| `position`, `playstyle`, `height`, `strong_foot` | Recommended | Used for the card-position star, Fit, preferred playstyles and the winger foot bonus. |
+| `position`, `playstyle`, `height`, `strong_foot` | Recommended | Used for the card-position star, Fit, preferred playstyles and the inside-forward weak-foot penalty. |
 | `booster` | Optional | The card's booster name, e.g. `Regista`. |
 | Skills (`skill_1` … `skill_10`, `add_skill_1` … `add_skill_5`) | Optional | In-game skill names. Roles use them (required skills, cheaper targets for some skills). |
-| Weak foot, form, injury resistance, nationality, league, team, weight, age, overall | Optional | Used by filters, attribute rules and tie-breaks. |
+| Weak foot, form, injury resistance, nationality, league, team, weight, age, overall | Optional | Used by filters, attribute rules and tie-breaks. Weak foot accuracy also scores the inside-forward roles (blank = High). |
 | Body measurements and physics (leg coverage radius, jumping height …) | Optional | Lower some role targets for the right physique and add to Fit. Leave blank if you don't have them. |
 
 ### Excel tips
@@ -363,6 +414,23 @@ Gear (⚙) → **Settings…**
 | Startup defaults | Starting view, manager boost and scoring model, or "Last used". Applies the next time you start. |
 | Logs & maintenance | How many days to keep logs, **Open logs folder**. |
 
+### Display
+
+Gear (⚙) → **Display…** sets how the player grid looks, with a live preview (the grid behind changes too):
+
+![The Display window: presets, text size, row height, font and a preview of invented rows](Docs/images/display-window.png)
+
+- **Text size**: Small (11), Medium (12), Large (13), Extra large (14), or any size from 9 to 18.
+- **Row height**: Tight, Normal or Roomy (relative to the text size), or an exact height. Rows can't go
+  lower than the text needs.
+- **Font**: Inter (the planner's own) or System (your computer's).
+- **Presets**: Compact (Medium, Normal rows), Comfortable (Large, Roomy) and Dense (Medium, Tight). Change
+  anything and it becomes Custom.
+
+Columns fit their content: number columns always fit their widest value, and long text (names, playing
+styles, nations, leagues, teams) stops at a set width and ends in "…" (hover for the full text). Drag a
+column edge to set your own width; it's kept until **Reset column widths** in the Display window.
+
 ### Your planner folder
 
 ```
@@ -373,6 +441,7 @@ Gear (⚙) → **Settings…**
 └── PlannerData/   the planner's own files
     ├── settings.json            preferences, shortlist, First 23 picks
     ├── roles.user.json          your custom roles and role changes
+    ├── positions.user.json      your squad ticks and "Same as" ticks (Roles window)
     ├── body_profiles.user.json  your custom body profiles
     └── logs/                    crash and UI logs
 ```
@@ -410,21 +479,90 @@ Settings → **Open settings file**:
 
 ## Customising roles and body profiles
 
-Gear → **Role editor…** lets you change any role or make your own:
+### The Roles window
+
+The **Roles** button opens one window for every role. The list on the left shows one line per position
+(GK, CB, LB … CF) with how many of its roles are in the squad; click a position to open it, and the ▸ beside
+a role to show its sub. You edit subs like any other role. Typing in the filter box opens every match.
+
+![The Roles window: positions on the left with their squad roles, the role's targets in plain words in the middle, and a live preview on the right](Docs/images/roles-window.png)
+
+**Squad**: tick the roles the First 23 picks from at each position (up to 3; a position can have none, but
+the First 23 then can't fill its seats). Unticked roles still have their own shortlists.
+
+**Priority and At most**: a squad role shows its place in the list (the small number beside its Squad
+box). Open it to move it **▲ Earlier** or **▼ Later**, and to set **At most** N in the starting XI (empty
+= no limit). The First 23 fills a position's seats down this list, skipping roles at their limit, and round
+again: with DMF-Def then DMF-Launch, two DMF seats get one of each and a third gets DMF-Def again. If the
+limits leave too few seats, the First 23 says which roles to raise. On RB, RMF and RWF with **Same as** ticked,
+the order and limits follow the left-hand side.
+
+**Show as** switches how a role's targets look. Both edit the same targets, so you can flip between them:
+
+- **Plain words**: 1st, 2nd and 3rd picks (the S, A and B targets). Pick an ability (for example "Reads
+  the play" or "Clean first touch") and how good: **Elite** (95), **Very strong** (90), **Strong** (88),
+  **Good** (85) or **Fair** (80); the number box sets an exact target. Picks on one line are joint.
+  Beside each pick you see the attribute it trains, the others its training category raises with it (Ball
+  Control comes with Dribbling and Tight Possession), and its related skills.
+- **Attributes**: the same targets by attribute name and number, in the S, A and B bands.
+
+**Subs**: a sub has **Copy from starter**, which fills its targets, skills, body and preferences from its
+starter; then change how it should play late in a game (for example quicker, or more defensive).
+
+**Card must also play**: a second position the card has to be Natural or Trainable at as well, for a
+role that moves during a game. DMF-Pivot ships with CB (it drops into the back line); you could set CMF on
+an AMF role that drops deeper. Leave it at (none) for one position.
+
+**RB, RMF and RWF** have **Same as LB / LMF / LWF**. Ticked (the default), their squad roles copy the
+left-hand ones, paired by name (LB-Def → RB-Def), starter and sub; edit them on the left-hand side. If
+the right-hand partner doesn't exist yet, it's made for you: a copy of the left-hand role and its sub
+(`LB-Overlap` → `RB-Overlap`; a name without the position in front gets it, so `Overlap` → `RB-Overlap`).
+Untick it to set the right-hand side up on its own.
+
+#### Adding your own role to the First 23
+
+For example, a centre-back who can also cover at right back:
+
+1. Open **Roles**, pick **CB** and click **New role from this one**.
+2. Give it a short name, such as `CB-RB` (20 characters at most, so its sub's name fits).
+3. Set **Card must also play** to **RB**, and change any targets you want.
+4. **Save**. This adds the role *and* its sub (`CB-RB-Sub`, a copy of CB-Sub), because the First 23 puts
+   each squad role's sub on the bench. Open the sub if it should play differently late in a game.
+5. Tick **Squad** on `CB-RB` in the list. It joins after CB, so two centre-back seats get CB and CB-RB.
+   To have at most one CB-RB, open it and set **At most** to 1: a third seat then goes to CB again.
+6. Open the First 23 editor (with **Pick from my squad roles** on) and click **Preview** or **Auto Best**.
+
+Only cards that are Natural or Trainable at both CB and RB can play `CB-RB`, so if the seat stays empty,
+check that your player file has such cards and that the Natural / Trainable pills include them.
+
+A role without a sub shows a greyed-out Squad box; open it and click **Create sub** to add one.
+Deleting a custom role also deletes its custom sub and takes it out of the squad.
+
+### More role settings
+
+The same window also lets you:
 
 - **Targets** for each attribute in the S / A / B bands (what the planner trains towards).
 - **Required and core skills** for the role.
 - **Skill rules**: skills that make a target cheaper.
 - **Forced targets (optional)**: stats to train first for every card in the role (see
   [Forced targets](#forced-targets-optional)).
+- **Change targets across roles**: change one target on many roles at once, e.g. Acceleration 88 → 90 on
+  every Defence role. Pick the attribute, which targets (equal to / below / above a value), the new value
+  and the roles (by family, or a list). Before saving you see every target it changes and, with **Check
+  impact on my cards**, which cards enter or leave each role's top 10. Changes are kept as **rules** on top
+  of the roles (turn them off or remove them any time), so they keep working when the built-in roles are
+  updated. The **Threshold check** lists targets that sit just off a game threshold (e.g. Speed 88, when
+  the game's speed curve flattens at 90); **Use** fills the form with a matching rule.
 - **Body profiles**: physiques that lower some targets (e.g. long legs → less Tackling needed) and add
   a Fit bonus for a good frame. Under **Body profiles** you can view the built-in profiles, customise
   one (**Reset** returns to the original), duplicate one or start a new one, rename or delete your own,
   and pick which profile each role uses. Deleting a profile that roles use asks first and lists them.
 
-![The Body profiles section of the Role editor](Docs/images/role-editor-body-profiles.png)
+![The Body profiles section of the Roles window](Docs/images/role-editor-body-profiles.png)
 
-Built-in roles stay as shipped; your changes are saved in `PlannerData` and apply straight away. The
+Built-in roles stay as shipped; your changes are saved in `PlannerData` (rules in `target_rules.json`)
+and apply straight away. The
 **Live preview** shows the effect on a card before you save.
 
 ---
@@ -451,12 +589,13 @@ own folders (Exports, Settings, PlannerData).
 **Why does a card score differently in two roles?** Each role has its own targets and priorities, and
 the planner trains the card differently for each.
 
-**Can I disagree with a role's targets?** Yes: change them, or make your own role, in the Role editor.
+**Can I disagree with a role's targets?** Yes: change them, or make your own role, in the Roles window.
 
 **Does it need the internet?** No. The planner works entirely offline and never connects to anything.
 
 **Can I use it with a keyboard or a screen reader?** Yes: Tab moves between controls, the arrow keys
-select rows in the table, and every button and input has a name a screen reader can read out. Text
+select rows in the table and move through the position menu (see *Views*), and every button and input
+has a name a screen reader can read out. Text
 colours meet the WCAG AA contrast level. These are checked by automated tests rather than with every
 screen reader, so if something doesn't read well, please open an issue.
 
@@ -476,7 +615,7 @@ Every change should build cleanly and pass the test suite (`dotnet test`).
 
 ## Credits and licence
 
-Made by fans, for fans. eFootball is a trademark of Konami; this project is not affiliated with Konami
+Made by a fan, for fans. eFootball is a trademark of Konami; this project is not affiliated with Konami
 and contains no game data.
 
 **Licence:** [MIT](LICENSE). You may use, change and share it; keep the copyright notice.

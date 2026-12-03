@@ -120,12 +120,14 @@ public class Phase6StrictAllocateTests
     }
 
     [Fact]
-    public void LBS_yield_zero_during_strict_S_for_CF_Pace()
+    public void Dribbling_yield_zero_during_strict_S_for_CF_Pace()
     {
         var p = CfPaceBase();
-        // Speed is A-band for CF-Pace — LBS must not earn profile yield in stage S
-        double lbs = ProgressionEngine.CategoryProfileGapClosed(p, "CF-Pace", "LBS", p);
-        Assert.True(lbs <= 1e-12);
+        // Ball Control and Dribbling are A-band for CF-Pace: Dribbling must not earn profile yield in stage S.
+        // (Speed moved A → S on 2026-11-25, so LBS now does earn S yield.)
+        double drib = ProgressionEngine.CategoryProfileGapClosed(p, "CF-Pace", "Dribbling", p);
+        Assert.True(drib <= 1e-12);
+        Assert.True(ProgressionEngine.CategoryProfileGapClosed(p, "CF-Pace", "LBS", p) > 0);
         Assert.Equal("S", ProgressionEngine.GetProfileStage(p, p, "CF-Pace"));
     }
 }

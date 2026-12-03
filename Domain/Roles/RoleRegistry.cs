@@ -25,7 +25,9 @@ public enum RoleOrigin
 /// Source of truth for methodology (role) definitions.
 /// Built-ins come from the embedded Data/roles.builtin.json. User roles (overrides of built-ins,
 /// plus custom roles) are merged on top via <see cref="SetUserRoles"/>: an override replaces the
-/// built-in in place, custom roles are appended. Lookups are by name (ordinal).
+/// built-in in place, custom roles are appended. Target rules (<see cref="SetTargetRules"/>, bulk
+/// changes such as "acceleration 88 → 90 on Defence roles") are applied last, on the merged set, so
+/// they survive changes to the built-ins. Lookups are by name (ordinal).
 /// </summary>
 public static class RoleRegistry
 {
@@ -50,7 +52,7 @@ public static class RoleRegistry
             if (s != null) return s;
             lock (Gate)
             {
-                _current ??= new Store(BuiltIns, Array.Empty<RoleDefinition>());
+                _current ??= new Store(BuiltIns, Array.Empty<RoleDefinition>(), Array.Empty<TargetRule>());
                 return _current;
             }
         }
@@ -72,6 +74,23 @@ public static class RoleRegistry
 
     /// <summary>User overrides + custom roles currently applied.</summary>
     public static IReadOnlyList<RoleDefinition> UserRoles => Current.User;
+
+    /// <summary>Target rules currently applied (in order).</summary>
+    public static IReadOnlyList<TargetRule> Rules => Current.Rules;
+
+    /// <summary>
+    /// A role as defined before target rules (built-in or user override). The role editor edits this,
+    /// so saving a role never freezes a rule's values into the user's copy.
+    /// </summary>
+    public static RoleDefinition? GetWithoutRules(string? name) =>
+        name != null && Current.Unruled.TryGetValue(name, out var d) ? d : null;
+
+    /// <summary>The targets the current rules change on <paramref name="name"/> (empty when none).</summary>
+    public static IReadOnlyList<TargetChange> RuleChangesFor(string? name) =>
+        name != null && Current.Changes.TryGetValue(name, out var c) ? c : Array.Empty<TargetChange>();
+
+    /// <summary><paramref name="draft"/> with the current target rules applied (for editor previews).</summary>
+    public static RoleDefinition ApplyRules(RoleDefinition draft) => TargetRules.Apply(draft, Current.Rules);
 
     /// <summary>Effective roles in display order (built-ins with overrides applied, then custom roles).</summary>
     public static IReadOnlyList<RoleDefinition> All => Current.List;
@@ -142,7 +161,7 @@ public static class RoleRegistry
     public static void SetUserRoles(IEnumerable<RoleDefinition> userRoles)
     {
         var list = userRoles.ToList();
-        var store = new Store(BuiltIns, list);
+        var store = new Store(BuiltIns, list, Current.Rules);
         var errors = Validate(store.List);
         if (errors.Count > 0)
             throw new InvalidDataException("user roles: " + string.Join("; ", errors));
@@ -152,6 +171,27 @@ public static class RoleRegistry
 
     /// <summary>Drop all user roles (built-ins only).</summary>
     public static void ClearUserRoles() => SetUserRoles(Array.Empty<RoleDefinition>());
+
+    /// <summary>
+    /// Replace the target rules. Invalid rules throw <see cref="InvalidDataException"/> and leave the
+    /// current set unchanged; so does a rule set that would make a role invalid.
+    /// </summary>
+    public static void SetTargetRules(IEnumerable<TargetRule> rules)
+    {
+        var list = rules.ToList();
+        var errors = list.SelectMany((r, i) => r.Validate().Select(e => $"rule {i + 1}: {e}")).ToList();
+        if (errors.Count > 0)
+            throw new InvalidDataException("target rules: " + string.Join("; ", errors));
+        var store = new Store(BuiltIns, Current.User, list);
+        errors = Validate(store.List);
+        if (errors.Count > 0)
+            throw new InvalidDataException("target rules: " + string.Join("; ", errors));
+        lock (Gate) _current = store;
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    /// <summary>Drop all target rules.</summary>
+    public static void ClearTargetRules() => SetTargetRules(Array.Empty<TargetRule>());
 
     /// <summary>Tell listeners that something roles depend on changed (e.g. body profiles).</summary>
     public static void RaiseChanged() => Changed?.Invoke(null, EventArgs.Empty);
@@ -263,6 +303,13 @@ public static class RoleRegistry
             if (!known.Contains(sink))
                 errors.Add($"{r.Name}: unknown residual sink '{sink}'");
         }
+        foreach (var rated in r.RatedStats)
+        {
+            if (!known.Contains(rated))
+                errors.Add($"{r.Name}: unknown scored-not-trained attribute '{rated}'");
+            if (string.Equals(rated, "stamina", StringComparison.Ordinal))
+                errors.Add($"{r.Name}: stamina cannot be scored");
+        }
         foreach (var rule in r.SkillRules)
         {
             if (!SkillRuleCatalog.IsKnown(rule) && !SkillRuleCatalog.Retired.Contains(rule))
@@ -307,13 +354,17 @@ public static class RoleRegistry
     {
         public readonly IReadOnlyList<RoleDefinition> List;
         public readonly IReadOnlyList<RoleDefinition> User;
+        public readonly IReadOnlyList<TargetRule> Rules;
         public readonly Dictionary<string, RoleDefinition> ByName;
+        public readonly Dictionary<string, RoleDefinition> Unruled;
+        public readonly Dictionary<string, List<TargetChange>> Changes;
         public readonly string[] AllNames;
         public readonly string[] ShortlistNames;
 
-        public Store(IReadOnlyList<RoleDefinition> builtIns, IReadOnlyList<RoleDefinition> user)
+        public Store(IReadOnlyList<RoleDefinition> builtIns, IReadOnlyList<RoleDefinition> user, IReadOnlyList<TargetRule> rules)
         {
             User = user;
+            Rules = rules;
             var userByName = new Dictionary<string, RoleDefinition>(StringComparer.Ordinal);
             foreach (var u in user) userByName[u.Name] = u;
             var builtInNames = new HashSet<string>(builtIns.Select(b => b.Name), StringComparer.Ordinal);
@@ -323,6 +374,19 @@ public static class RoleRegistry
                 merged.Add(userByName.TryGetValue(b.Name, out var o) ? o : b);
             foreach (var u in user)
                 if (!builtInNames.Contains(u.Name)) merged.Add(u);
+
+            Unruled = new Dictionary<string, RoleDefinition>(StringComparer.Ordinal);
+            foreach (var r in merged) Unruled[r.Name] = r;
+            Changes = new Dictionary<string, List<TargetChange>>(StringComparer.Ordinal);
+            if (rules.Count > 0)
+            {
+                for (int i = 0; i < merged.Count; i++)
+                {
+                    var changes = new List<TargetChange>();
+                    merged[i] = TargetRules.Apply(merged[i], rules, changes);
+                    if (changes.Count > 0) Changes[merged[i].Name] = changes;
+                }
+            }
 
             List = merged;
             ByName = new Dictionary<string, RoleDefinition>(StringComparer.Ordinal);

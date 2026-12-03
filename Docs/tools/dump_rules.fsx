@@ -128,7 +128,7 @@ line ""
 line "| Role | Skill rules | Body cuts | Body fit | Core skills (diagnostics) | Slide Tackle notice |"
 line "|---|---|---|---|---|---|"
 for r in eFootballProgressionPlanner.Domain.Roles.RoleRegistry.All do
-    line (sprintf "| %s | %s | %A | %A | %s | %s |" r.Name
+    line (sprintf "| %s | %s | %s | %s | %s | %s |" r.Name
             (if r.SkillRules.Length = 0 then "—" else String.Join(", ", r.SkillRules))
             r.BodyCutProfile r.BodyFitProfile
             (if r.CoreSkills.Length = 0 then "—" else String.Join(", ", r.CoreSkills))

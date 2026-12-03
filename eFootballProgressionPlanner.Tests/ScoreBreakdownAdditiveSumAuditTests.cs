@@ -46,7 +46,9 @@ public class ScoreBreakdownAdditiveSumAuditTests
     public void Test1_BaseCategoriesEqualScoreBase()
     {
         var b = ProgressionEngine.ScoreDetailed(MakeCb(), "CB");
-        Assert.Equal(Math.Round(b.BaseWeightedScore, 2), Math.Round(b.BaseCategorySum, 2));
+        // Each of the six Base_* categories is rounded to 2 dp before summing, so the sum may drift
+        // from the (separately rounded) total by up to 6 × 0.005. Exact equality only held by luck.
+        Assert.InRange(Math.Abs(b.BaseWeightedScore - b.BaseCategorySum), 0, 0.03 + 1e-9);
     }
 
     [Fact]

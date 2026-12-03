@@ -28,11 +28,22 @@ public class AppSettings
     public bool FilterNewOnly { get; set; }
     public bool FilterNotNew { get; set; }
     public bool FilterHasPoints { get; set; }
+    /// <summary>Roles moved to the position menu's "Archived" group (hidden from their GK/DEF/MID/ATT group and Pools).</summary>
+    public List<string> ArchivedRoles { get; set; } = new();
     public bool FilterNoPoints { get; set; }
     public string? LastSortColumn { get; set; }
     public bool LastSortAscending { get; set; }
     public string ThemeVariant { get; set; } = "Default";
+    /// <summary>Roles window: show targets as "Plain words" (abilities and levels) or "Attributes" (names and numbers).</summary>
+    public string RolesShowAs { get; set; } = "Plain words";
+    /// <summary>The Display preset these numbers make ("Compact", "Comfortable", "Dense" or "Custom").</summary>
     public string Density { get; set; } = "Compact";
+    /// <summary>Grid text size in px (Settings → Display…); 0 in settings saved before it existed = from Density.</summary>
+    public double GridTextSize { get; set; }
+    /// <summary>Grid row height in px; 0 = from Density.</summary>
+    public double GridRowHeight { get; set; }
+    /// <summary>Grid font: "Inter" or "System".</summary>
+    public string GridFont { get; set; } = "Inter";
     /// <summary>First 23 editor: rules/help panel expanded. Default collapsed.</summary>
     public bool First23RulesExpanded { get; set; } = false;
     /// <summary>Manager attr boost when trained ≥ 83 (0 = off). Default 3.</summary>
@@ -51,8 +62,16 @@ public class AppSettings
     };
 
     /// <summary>
-    /// Per-column pixel widths (keys match grid: Name, Role, Rank, Gap, Aff, …).
-    /// Edit settings.json manually or resize columns in the UI; both persist here.
+    /// Every grid column that existed when <see cref="VisibleColumns"/> was last saved. A column missing
+    /// from this list was added in a later version, so it is shown once; every other column follows
+    /// <see cref="VisibleColumns"/> exactly. Null in settings saved before 2026-11-30: then all current columns
+    /// count as known.
+    /// </summary>
+    public List<string>? KnownColumns { get; set; }
+
+    /// <summary>
+    /// Widths of the columns the user dragged (keys match grid: Name, Role, Rank, Gap, Aff, …). Every other
+    /// column fits its content. Kept until Settings → Display… → Reset column widths.
     /// </summary>
     public Dictionary<string, double> ColumnWidths { get; set; } = new();
     /// <summary>

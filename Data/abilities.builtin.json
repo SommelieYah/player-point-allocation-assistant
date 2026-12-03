@@ -1,0 +1,46 @@
+{
+  // Plain-language abilities for the Positions setup (see Docs/DEVELOPERS.md → Positions).
+  // Each ability trains one attribute; Skills are the related skills the planner can look for.
+  // Lines: which squad lines offer it (GK / DEF / MID / ATT).
+  // Levels name a target value: the highest level whose Min the value reaches.
+  "Version": 1,
+  "Levels": [
+    { "Name": "Elite", "Min": 95 },
+    { "Name": "Very strong", "Min": 90 },
+    { "Name": "Strong", "Min": 88 },
+    { "Name": "Good", "Min": 85 },
+    { "Name": "Fair", "Min": 1 }
+  ],
+  "Abilities": [
+    { "Id": "positions_to_save", "Label": "Positions to save", "Attribute": "gk_awareness", "Lines": ["GK"], "Skills": [] },
+    { "Id": "reacts_close_shots", "Label": "Reacts to close shots", "Attribute": "gk_reflexes", "Lines": ["GK"], "Skills": [] },
+    { "Id": "reaches_corners", "Label": "Reaches the corners", "Attribute": "gk_reach", "Lines": ["GK"], "Skills": [] },
+    { "Id": "holds_on", "Label": "Holds on to the ball", "Attribute": "gk_catching", "Lines": ["GK"], "Skills": [] },
+    { "Id": "parries_safely", "Label": "Parries safely", "Attribute": "gk_parrying", "Lines": ["GK"], "Skills": [] },
+
+    { "Id": "reads_play", "Label": "Reads the play", "Attribute": "def_awareness", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Interception", "Man Marking", "Blocker"] },
+    { "Id": "wins_tackles", "Label": "Wins tackles", "Attribute": "tackling", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Sliding Tackle"] },
+    { "Id": "steps_in", "Label": "Steps in to challenge", "Attribute": "def_engagement", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+    { "Id": "presses_hard", "Label": "Presses hard", "Attribute": "aggression", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+    { "Id": "wins_headers", "Label": "Wins headers", "Attribute": "heading", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Heading", "Aerial Superiority", "Acrobatic Clearance"] },
+    { "Id": "jumps_high", "Label": "Jumps high", "Attribute": "jumping", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Aerial Superiority"] },
+    { "Id": "strong_in_duels", "Label": "Strong in duels", "Attribute": "physical_contact", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+
+    { "Id": "quick_off_mark", "Label": "Quick off the mark", "Attribute": "acceleration", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+    { "Id": "top_speed", "Label": "Top speed", "Attribute": "speed", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+    { "Id": "stays_on_feet", "Label": "Stays on feet", "Attribute": "balance", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+    { "Id": "gets_into_space", "Label": "Gets into space early", "Attribute": "att_awareness", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+
+    { "Id": "clean_first_touch", "Label": "Clean first touch", "Attribute": "ball_control", "Lines": ["DEF", "MID", "ATT"], "Skills": [] },
+    { "Id": "fast_on_ball", "Label": "Fast with the ball at feet", "Attribute": "dribbling", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Double Touch", "Marseille Turn"] },
+    { "Id": "turns_tight", "Label": "Turns in tight spaces", "Attribute": "tight_possession", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Sole Control"] },
+
+    { "Id": "short_passing", "Label": "Short passing", "Attribute": "low_pass", "Lines": ["DEF", "MID", "ATT"], "Skills": ["One-touch Pass", "Through Passing"] },
+    { "Id": "long_balls", "Label": "Long balls", "Attribute": "lofted_pass", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Visionary Pass", "Weighted Pass", "Pinpoint Crossing"] },
+
+    { "Id": "finishes_chances", "Label": "Finishes chances", "Attribute": "finishing", "Lines": ["DEF", "MID", "ATT"], "Skills": ["First-time Shot", "Phenomenal Finishing", "Long-range Shooting"] },
+    { "Id": "curls_ball", "Label": "Curls the ball", "Attribute": "curl", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Long Range Curler", "Outside Curler"] },
+    { "Id": "shoots_hard", "Label": "Shoots hard", "Attribute": "kicking_power", "Lines": ["DEF", "MID", "ATT"], "Skills": ["Long-range Shooting"] },
+    { "Id": "set_pieces", "Label": "Set pieces", "Attribute": "set_piece", "Lines": ["DEF", "MID", "ATT"], "Skills": [] }
+  ]
+}

@@ -10,7 +10,13 @@
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme>
+      <!-- Light: Fluent's controls (checkboxes, list selection, sliders) take the olive accent. Fluent reads
+           the Dark accent from Themes/AppTheme.axaml, but in Light it otherwise falls back to the system blue. -->
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#436200" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     <!-- Screen readers: the text box inside number and search boxes takes its control's accessible name -->
     <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">

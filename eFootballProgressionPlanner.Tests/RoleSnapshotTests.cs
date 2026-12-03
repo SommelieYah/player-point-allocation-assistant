@@ -106,7 +106,7 @@ public class RoleSnapshotTests
               .Append("|atk=").Append(ProgressionEngine.IsAttackingMethodology(m))
               .Append("|sub=").Append(ProgressionEngine.IsSubMethodology(m))
               .Append("|aff=").Append(ProgressionEngine.AffinityKey(m))
-              .Append("|dual=").Append(ProgressionEngine.RequiresDualCbDmfAffinity(m))
+              .Append("|dual=").Append(ProgressionEngine.RequiresSecondPosition(m))
               .Append("|sinks=").Append(string.Join(",", ProgressionEngine.GetResidualPreferAttrs(m)))
               .Append("|famT=").Append(D(fs)).Append(',').Append(D(fa)).Append(',').Append(D(fb))
               .Append("|compW=").Append(D(cs)).Append(',').Append(D(ca)).Append(',').Append(D(cb))
@@ -118,34 +118,59 @@ public class RoleSnapshotTests
         }
 
         // --- Per player × role allocation + scoring ---
-        var engine = new ProgressionEngine();
-        for (int pi = 0; pi < players.Count; pi++)
+        // Cards are planned independently, so each pass runs them in parallel and the text is joined back in
+        // card order: the output is exactly what the one-card-at-a-time loop wrote. ManagerBoost is global,
+        // so every pass uses one boost: [0] boost 3 for every card, [1] boost 0 for every 10th card,
+        // [2] the manual-lock path at boost 3 for every 25th card. Card 0 runs alone first, so the
+        // lazily loaded data (body profiles, card forced targets) is loaded before any parallel work.
+        var parts = new string?[players.Count, 3];
+        void Pass(int slot, int boost, Func<int, bool> include, Action<StringBuilder, ProgressionEngine, int, Player> plan)
         {
-            var p = players[pi];
-            var boosts = pi % 10 == 0 ? new[] { 3, 0 } : new[] { 3 };
-            foreach (var boost in boosts)
+            ProgressionEngine.ManagerBoost = boost;
+            void One(int pi, ProgressionEngine engine)
             {
-                ProgressionEngine.ManagerBoost = boost;
-                int pts = p.ProgressionPoints > 0 ? p.ProgressionPoints : 60;
-                foreach (var m in roles)
+                if (!include(pi)) return;
+                var prev = CultureInfo.CurrentCulture;
+                CultureInfo.CurrentCulture = Inv;              // same number formatting on every worker thread
+                try
                 {
-                    var r = engine.Allocate(p, m, pts);
-                    AppendResult(sb, pi, p, m, boost, pts, "", r);
+                    var part = new StringBuilder();
+                    plan(part, engine, pi, players[pi]);
+                    parts[pi, slot] = part.ToString();
                 }
+                finally { CultureInfo.CurrentCulture = prev; }
             }
+            One(0, new ProgressionEngine());
+            Parallel.For(1, players.Count, () => new ProgressionEngine(),
+                (pi, _, engine) => { One(pi, engine); return engine; }, _ => { });
+        }
 
-            // Manual lock path on a sample of players
-            if (pi % 25 == 0)
+        void Plan(StringBuilder part, ProgressionEngine engine, int pi, Player p, int boost)
+        {
+            int pts = p.ProgressionPoints > 0 ? p.ProgressionPoints : 60;
+            foreach (var m in roles)
             {
-                ProgressionEngine.ManagerBoost = 3;
-                var locks = new Dictionary<string, int> { ["Shooting"] = 2, ["Defending"] = 0 };
-                foreach (var m in roles)
-                {
-                    var r = engine.Allocate(p, m, 60, locks);
-                    AppendResult(sb, pi, p, m, 3, 60, "lock", r);
-                }
+                var r = engine.Allocate(p, m, pts);
+                AppendResult(part, pi, p, m, boost, pts, "", r);
             }
         }
+
+        Pass(0, 3, _ => true, (part, engine, pi, p) => Plan(part, engine, pi, p, 3));
+        Pass(1, 0, pi => pi % 10 == 0, (part, engine, pi, p) => Plan(part, engine, pi, p, 0));
+        // Manual lock path on a sample of players
+        Pass(2, 3, pi => pi % 25 == 0, (part, engine, pi, p) =>
+        {
+            var locks = new Dictionary<string, int> { ["Shooting"] = 2, ["Defending"] = 0 };
+            foreach (var m in roles)
+            {
+                var r = engine.Allocate(p, m, 60, locks);
+                AppendResult(part, pi, p, m, 3, 60, "lock", r);
+            }
+        });
+
+        for (int pi = 0; pi < players.Count; pi++)
+            for (int slot = 0; slot < 3; slot++)
+                sb.Append(parts[pi, slot]);
         return sb.ToString().Replace("\r\n", "\n");
     }
 

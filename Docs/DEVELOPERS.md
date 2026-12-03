@@ -219,17 +219,60 @@ Specs: `ForcedTargetTests`, `ForcedTargetUiTests`.
 
 All built-in role data (floors, required and core skills, skill/body rules, sub flag, residual
 sinks, stage targets) lives in `Data/roles.builtin.json`. Edit role data there; don't add role-name
-checks to the engine. There are 60 built-in roles, 30 starters and their `-Sub` variants:
+checks to the engine. There are 84 built-in roles, 42 starters and their `-Sub` variants:
 
 | Family | Roles (each also has a `-Sub` variant) |
 |---|---|
 | GK | GK |
 | Defence | CB, LB-Def, RB-Def, LMF-Def, RMF-Def, DMF, DMF-Def, DMF-Pivot, DMF-Launch |
-| Midfield | CMF |
-| Attack | LB-Off, RB-Off, LMF-Drib, RMF-Drib, AMF, AMF-Pass, AMF-Drib, AMF-Speed, SS, LWF-Cut, RWF-Cut, LWF-Inside, RWF-Inside, LWF-Cross, RWF-Cross, CF-Pace, CF-Trgt, CF-Drib, CF-Bal |
+| Midfield | CMF, CMF-Pass |
+| Attack | LB-Off, RB-Off, LMF-Drib, RMF-Drib, LMF-Pass, RMF-Pass, AMF, AMF-Pass, AMF-Drib, AMF-Speed, AMF-Touch, SS, SS-Touch, LWF-Cut, RWF-Cut, LWF-Touch, RWF-Touch, LWF-Drib, RWF-Drib, LWF-Pass, RWF-Pass, LWF-Inside, RWF-Inside, LWF-Cross, RWF-Cross, CF-Pace, CF-Touch, CF-Trgt, CF-Drib, CF-Bal |
 
 Defenders and LWF/RWF-Inside are tuned for a Long Ball Counter team style
-(`Docs/TEAM_PLAYSTYLES.md`). User role overrides and custom roles: `PlannerData/roles.user.json`.
+(`Docs/TEAM_PLAYSTYLES.md`). The five Touch roles (+Subs) and the six Drib roles (+Subs) set `ScoreWeakFootTouch`
+(`ProgressionEngine.WeakFootTouchPenalty`). The Pass roles (AMF/CMF/LMF/RMF/LWF/RWF-Pass + Subs) set
+`ScoreWeakFootPass` (`WeakFootPassPenalty`: `WeakFootPassShare` 0.5 × `WeakFootPassLoss` 15/11/7/3 off scored Low
+Pass only). Through Passing gives no Low Pass relief in any role (2026-11-29, SOURCES_LEDGER K12); the old
+`ThroughPassingPasser` opt-out is retired (`SkillRuleCatalog.Retired`), like `AerialFort`. Specs: `PassingRolesTests`. **Scored, not trained:** `RoleDefinition.RatedStats` lists attributes
+that count in the score but are never trained for (not floors, not sinks). Curve: weight `CurveTierWeight["A"]`
+in `GetCurveWeights`, value = `GameValue` point for point via the `RatedBand` pseudo-band in `ScoreDetailed`
+(`IsRatedOnly`; a floor attribute keeps its band). Legacy: they share the 7% residual mass. Allocation never reads
+them. The Drib roles rate `physical_contact` (2026-11-26). Editor: Advanced → "Scored, not trained". Specs:
+`ScoringCurveTests` (`Scored_Not_Trained_*`), `LongBallCounterRolesTests` (`Drib_Roles_*`). User role overrides and custom roles: `PlannerData/roles.user.json`.
+
+**Bulk target rules and the threshold check** (Role editor → Change targets across roles). A `TargetRule`
+(`Domain/Roles/TargetRule.cs`: attribute, match Equals/Below/Above/Any against `From`, new value `To`,
+optional band move, scope by families / explicit role names / starters only, `Enabled`) changes targets a
+role already has; it never adds one. `RoleRegistry.SetTargetRules` applies the rules, in order, **after**
+built-ins and user overrides are merged (`Store`), so they survive built-in updates. `GetWithoutRules`
+returns the pre-rule definition: the role editor edits and saves that, so saving a role never freezes a
+rule's value into `roles.user.json`; `RuleChangesFor` feeds the editor's "Bulk rules change this role's
+targets" note and `ApplyRules` scores editor previews as the role will play. Rules persist in
+`PlannerData/target_rules.json` (`Services/TargetRulesStore.cs`; loaded in `App` after user roles; a broken
+file is moved aside; `CopySettingsTo` carries it to a new data folder). The threshold check reads
+`Data/thresholds.builtin.json` (embedded; `Domain/Roles/GameThresholds.cs`): only thresholds
+`Docs/SOURCES_LEDGER.md` has adopted, as in-match values. `Breakpoint` flags targets up to `ShortWindow`
+below the value and, with `FlagAbove`, above it; `Step` flags only just-short targets; the nearest
+threshold wins. The editor shows findings for the open role (`ThresholdNotes`, advice, not warnings) and
+grouped for all roles in the panel (`ViewModels/BulkTargetsViewModel.cs`), where **Use** fills the form.
+**Check impact on my cards** (`Services/RuleImpact.cs`) ranks the loaded cards by First 23 Fit in each
+affected role before and after via registry previews, off the UI thread. Tests set
+`TargetRulesStore.PathOverride` and clear rules afterwards. Specs: `TargetRuleTests`.
+
+**First 23 editor role lists** (`MainViewModel.RefreshAutoBestRoleOptions`): every starter role except GK, built-in
+and custom, grouped by position into DEF (Centre-backs, Full-backs, DMF), MID (Central, Wide) and ATT
+(Central, Wing); archived roles go to an "Archived" section at the bottom of their box. Refreshed on role-registry
+changes and archive/restore; ticks are kept. The original 17 roles start ticked, every other role unticked
+(`AutoBestDefaultAllowed`). The box builder sorts roles by `RoleDefinition.Position` (`F23Position`; name prefix
+only for unknown names), so custom roles fill their family. Bench padding still names roles (Cut-winger sub pad,
+CF fill).
+
+**Bench rules** (`First23SlotsStore.BenchRuleDto`, saved in each profile's `AutoBest.BenchRules`; null = never
+saved → `DefaultBenchRules()`, the original fast-subs rule). `MainViewModel.ApplyBenchRules` runs after the XI and
+bench are picked: per rule (in order) and role, the cards within `FitWindow` of the best Fit are sorted by the total of
+`Stats` (in-match on the role's trained build, `InMatchStat`), and the highest fill the bench (`BestTo` "Sub") or
+the XI ("Starter") first. A role in an earlier rule is skipped; one card per player is kept. Editor:
+`BenchRuleViewModel`. Specs: `First23BenchRulesUiTests`.
 
 ### Body profiles
 
@@ -239,6 +282,69 @@ suitable frame. Built-in profiles live in `Data/body_profiles.builtin.json` (emb
 the original hard-coded rules exactly (guarded by `RoleSnapshotTests` and `BodyProfileTests`); user
 overrides and new profiles live in `PlannerData/body_profiles.user.json`. Roles reference profiles by
 name (old enum names/numbers still load); an unknown name is linted and treated as `None`.
+
+### Positions
+
+The planned replacement for picking roles: each position (GK, CB, LB, RB, DMF, LMF, RMF, CMF, AMF, SS,
+LWF, RWF, CF) says what its players should be good at, in plain words and in ranked order, and the
+planner turns that into targets. Design agreed with the owner on 30 Nov 2026; built in three steps.
+
+- **Step 1 (done): data only.**
+  - `Data/abilities.builtin.json`: plain-language abilities (e.g. "Reads the play"). Each trains one
+    attribute, lists its related skills and the lines (GK / DEF / MID / ATT) that offer it. Levels name
+    a target value (Elite 95, Very strong 90, Strong 88, Good 85, Fair below).
+  - `Data/positions.builtin.json`: each position's builds (up to 3). A build has up to 3 ranks of
+    picks (1st, 2nd, 3rd → S, A, B; several picks in a rank are joint), the skills it looks for, body
+    bonus / allowance profiles, playstyle and weak-foot preferences, and a Bench tab (same as the
+    starter with `Changes`, or its own `Ranks`; `PreferSuperSub` puts Super-Sub first and keeps four
+    skills). `Preset` names the role whose engine settings the build uses (band weights, spare-point
+    sinks, skill rules, core skills). RB, RMF and RWF use `SameAs` (the "same both sides" tick).
+  - `Domain/Roles/PositionSetups.cs`: loader, validation (plain-English errors) and
+    `PositionSetups.Generate`, which turns each build into a starter and sub `RoleDefinition`.
+    `AlsoWants` lists a build's skills that no picked ability brings.
+  - Every built-in build echoes today's role byte for byte (`PositionSetupTests`); the engine still
+    reads `Data/roles.builtin.json`.
+- **Step 2 (done, then merged into the Roles window on 30 Nov 2026).** There is no separate Positions
+  screen: the Role editor became the **Roles window** (`RoleEditorWindow`, `RoleEditorViewModel`).
+  - The list folds by position (heading rows `RoleListItem.IsHeader` with "n of m in squad"; only the open
+    role's position starts unfolded; `ToggleGroup`, `ToggleSubs`, `RevealRole`; the filter unfolds every
+    match), each starter followed by its subs behind a ▸ (subs are edited like any role;
+    **Copy from starter** fills a sub from its starter). Short role names are the only names: build names
+    ("Screen") were removed from `positions.builtin.json` and the layout (`LayoutBuild.Name` = role).
+  - **Squad** tick per starter (`RoleListItem.IsSquad`) = the role is one of its position's builds in
+    `positions.user.json`; `Squad.SetSquad` keeps 0–3 per position and refuses with a reason otherwise.
+  - **Priority and At most**: list order in the layout is the priority (`Squad.PriorityOf`, `Squad.Move`;
+    the list badge is `RoleListItem.SquadRank`); `LayoutBuild.MaxInXi` (null = no limit, `Squad.SetMax`)
+    caps a role in the XI. Both are refused on a copying right-hand side and mirrored from the left.
+  - **Same as LB / LMF / LWF** on right-hand roles (`Squad.SetCopy`): pairs squad roles by name
+    (LB-Def → RB-Def; `Squad.RightNameFor`, `Overlap` → `RB-Overlap`), makes a missing partner from the
+    left role and its sub (`EnsurePartner`), copies starter and sub via `FromRoles` / `BuildRoles`, and re-copies whenever a
+    left-hand role is saved (`Squad.CopyMirrorsOf`); a copied role shows an error instead of saving.
+  - **Show as: Plain words | Attributes** (`RoleEditorViewModel.ShowAs`, remembered as
+    `AppSettings.RolesShowAs`): both views render the same `FloorRow`s, which carry `Ability`, `Level`,
+    `AttributesText` and `SkillsText`, so the views can't drift apart.
+  - Specs: `RolesWindowUiTests`; the domain (`PositionsApply`, `FromRoles`) keeps `PositionsApplyTests`.
+- **Step 3 (done): First 23 uses positions.** First 23 editor → **Pick from my squad roles**
+  (`MainViewModel.AutoBestUsePositions`, saved per profile as `AutoBestConfigDto.UsePositions`; null = on).
+  - On: the box lists are the squad roles (`PositionBuildRoles`, shown by role name). In both modes the
+    keeper and centre-backs come from the allowed GK / CB-position roles (every-role mode: every GK role,
+    and the CB roles ticked Allow), never from role names.
+  - No role names in the First 23 builder: shapes, diagnostics, the bench (`BuildAutoBestSubRoles`), the
+    pitch grid (`BuildAutoBestFormationSnapshot`) and `DefaultSubFor` all go by `RoleDefinition.Position`
+    (`F23Position`). Spec: `First23NoRoleNamesTests`. Name lists that remain are starting defaults only
+    (`AutoBestDefaultAllowed`, the shipped Fast subs rule, the legacy fixed-slot `First23Slots`); a
+    missing role is skipped.
+  - Priority order: each position's roles must equal `Squad.Fill(order, seats)` (down the list, skipping
+    roles at `MaxInXi`, round again; null when the limits leave too few seats, which
+    `DiagnoseAutoBestShape` reports). DMF-Def, DMF-Launch: 1 seat = DMF-Def, 3 seats = Def, Launch, Def.
+    The bench pad pool is sorted by the same priority. A wing group of 1 can be either side.
+  - Subs come from the starters via `SubVariantOf`; the bench keeps one keeper (the starting keeper's
+    sub, else any GK sub) and at least one winger sub.
+  - Each mode keeps its own ticks (`_autoBestOptionCache`); positions-mode ticks are saved as
+    `AutoBestConfigDto.Positions` (`NotAllowedRoles`, so new builds start allowed; `ForcedXiRoles`;
+    `FillRoles`, null = CF builds). Every-role mode is unchanged.
+  - Bench rules still name roles; the default Fast subs rule names roles that may not be builds.
+  - Specs: `First23PositionsShapeTests`, `First23PositionsUiTests`; every-role tests turn the switch off.
 
 ## Scores
 
@@ -256,8 +362,9 @@ name (old enum names/numbers still load); an unknown name is linted and treated 
 ## Project layout
 
 ```
-Data/            roles.builtin.json, body_profiles.builtin.json (embedded)
-Domain/Roles/    RoleRegistry, RoleDefinition, SkillRuleCatalog, BodyProfiles, RoleLint
+Data/            roles.builtin.json, body_profiles.builtin.json, abilities.builtin.json,
+                 positions.builtin.json (embedded)
+Domain/Roles/    RoleRegistry, RoleDefinition, SkillRuleCatalog, BodyProfiles, RoleLint, PositionSetups
 Models/          Player, ProgressionResult, ScoreBreakdown, skill panel/recommendation models
 Services/        ProgressionEngine (allocation + scoring), CsvPlayerLoader, SpreadsheetReader,
                  BoosterService, AttributeRules, ThreatCheck, AppSettings,

@@ -28,7 +28,7 @@ public class CbLbcFloorRemapTests
         var a = ProgressionEngine.GetPriorityFloors(role, "A");
         Assert.Equal(89, a["heading"]);
         Assert.Equal(85, a["physical_contact"]);
-        Assert.Equal(88, a["acceleration"]);
+        Assert.Equal(90, a["acceleration"]);   // eF2027 breakpoint (ledger S2); was the old 88 until 2026-11-29
         var b = ProgressionEngine.GetPriorityFloors(role, "B");
         Assert.Equal(90, b["speed"]);
         Assert.Equal(85, b["aggression"]);

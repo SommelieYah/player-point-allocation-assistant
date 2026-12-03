@@ -13,6 +13,7 @@ namespace eFootballProgressionPlanner.Services;
 /// PlannerData/settings.json     preferences, shortlist, First 23 picks (tracked in git)
 /// PlannerData/roles.user.json   custom roles / role overrides (tracked in git)
 /// PlannerData/body_profiles.user.json  custom / edited body profiles (tracked in git)
+/// PlannerData/target_rules.json bulk target rules from the Role editor (tracked in git)
 /// PlannerData/logs/             crash_* and ui_* logs (git-ignored)
 /// </code>
 /// The efp root is the data folder chosen in Settings, else the automatic search
@@ -76,6 +77,8 @@ public static class DataPaths
     public static string SettingsFile => Path.Combine(PlannerDataDir ?? LegacyRoamingDir, "settings.json");
     public static string RolesFile => Path.Combine(PlannerDataDir ?? LegacyRoamingDir, "roles.user.json");
     public static string BodyProfilesFile => Path.Combine(PlannerDataDir ?? LegacyRoamingDir, "body_profiles.user.json");
+    public static string TargetRulesFile => Path.Combine(PlannerDataDir ?? LegacyRoamingDir, "target_rules.json");
+    public static string PositionsFile => Path.Combine(PlannerDataDir ?? LegacyRoamingDir, "positions.user.json");
     public static string LogsDir => Path.Combine(PlannerDataDir ?? LegacyLocalDir, "logs");
 
     /// <summary>Folder shown in Settings as "Stored in".</summary>
@@ -204,7 +207,8 @@ public static class DataPaths
             bool a = CopyIfMissing(Path.Combine(from, "settings.json"), Path.Combine(to, "settings.json"));
             bool b = CopyIfMissing(Path.Combine(from, "roles.user.json"), Path.Combine(to, "roles.user.json"));
             bool c = CopyIfMissing(Path.Combine(from, "body_profiles.user.json"), Path.Combine(to, "body_profiles.user.json"));
-            return a || b || c;
+            bool d = CopyIfMissing(Path.Combine(from, "target_rules.json"), Path.Combine(to, "target_rules.json"));
+            return a || b || c || d;
         }
         catch
         {

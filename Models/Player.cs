@@ -130,14 +130,8 @@ public class Player
 
     public bool IsNaturalOrTrainable(string methodology, bool includeTrainable)
     {
-        // Pivot: must be usable at both CB and DMF in-match
-        if (ProgressionEngine.RequiresDualCbDmfAffinity(methodology))
-        {
-            return IsNaturalOrTrainableAt("CB", includeTrainable)
-                && IsNaturalOrTrainableAt("DMF", includeTrainable);
-        }
-
-        return IsNaturalOrTrainableAt(ProgressionEngine.AffinityKey(methodology), includeTrainable);
+        // Every position the role needs (its own, plus its "also usable at" position, e.g. CB for DMF-Pivot)
+        return ProgressionEngine.RolePositions(methodology).All(p => IsNaturalOrTrainableAt(p, includeTrainable));
     }
 
     bool IsNaturalOrTrainableAt(string key, bool includeTrainable)

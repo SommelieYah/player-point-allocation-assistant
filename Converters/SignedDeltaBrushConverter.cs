@@ -14,9 +14,10 @@ public sealed class SignedDeltaBrushConverter : IValueConverter
 {
     public static readonly SignedDeltaBrushConverter Instance = new();
 
-    private static readonly IBrush Positive = SolidColorBrush.Parse("#4ADE80"); // good (palette)
-    private static readonly IBrush Negative = SolidColorBrush.Parse("#F87171"); // bad (palette)
-    private static readonly IBrush Neutral = SolidColorBrush.Parse("#A1A1AA");  // muted text (palette)
+    // Theme colours (Dark values as fallbacks), read per conversion so a theme switch takes effect on refresh
+    private static IBrush Positive => Services.ThemeBrushes.Get("Brush.DiagGreen", "#4ADE80"); // good
+    private static IBrush Negative => Services.ThemeBrushes.Get("Brush.DiagRed", "#F87171");   // bad
+    private static IBrush Neutral => Services.ThemeBrushes.Get("Brush.TextMuted", "#A1A1AA");  // muted text
 
     private const double Epsilon = 0.05;
 

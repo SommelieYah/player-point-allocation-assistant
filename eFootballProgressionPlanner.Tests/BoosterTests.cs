@@ -338,7 +338,9 @@ public class BoosterTests : IDisposable
             Assert.True(vm.HasBoosterRankings);
             Assert.All(vm.BoosterRankings, x => Assert.True(x.Replanned));
             Assert.True(vm.HasBoosterPairRankings);
-            Assert.Equal("Defending", vm.BoosterRankings[0].Name);
+            // Top replanned booster for this CB. Was "Defending" until CB acceleration moved 88 → 90
+            // (2026-11-29): the replan now ranks Aerial Block +1.10 Fit vs Defending +0.83.
+            Assert.Equal("Aerial Block", vm.BoosterRankings[0].Name);
             vm.DetachFromRoleRegistry();
         }
         finally

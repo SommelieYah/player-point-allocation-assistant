@@ -156,14 +156,15 @@ public class BodyMetricFloorTests
     {
         var p = new Player
         {
-            Name = "Passer",
+            Name = "Shooter",
             PlayerId = "p1",
-            Skills = new List<string> { "Through Passing" }
+            Skills = new List<string> { "Willpower" }
         };
-        var map = new Dictionary<string, int> { ["low_pass"] = 85 };
-        var skill = ProgressionEngine.ComputeSkillCuts(p, "CMF", map);
-        Assert.Equal(3, skill["low_pass"].Cut);
-        int eff = Math.Max(skill["low_pass"].MinFloor, 85 - skill["low_pass"].Cut);
+        // Willpower: ungated finishing −3, min 80 (Through Passing gave no relief from 2026-11-29, K12).
+        var map = new Dictionary<string, int> { ["finishing"] = 85 };
+        var skill = ProgressionEngine.ComputeSkillCuts(p, "CF-Pace", map);
+        Assert.Equal(3, skill["finishing"].Cut);
+        int eff = Math.Max(skill["finishing"].MinFloor, 85 - skill["finishing"].Cut);
         Assert.Equal(82, eff);
     }
 
@@ -194,14 +195,13 @@ public class BodyMetricFloorTests
     }
 
     [Fact]
-    public void PhaseB_ThroughPass_CapsLowPassAt82()
+    public void PhaseB_ThroughPass_NoLowPassRelief()
     {
+        // SOURCES_LEDGER K12 (2026-11-29): +5 aim on through balls only; no Low Pass cut in any role.
         var p = new Player { Name = "Passer", PlayerId = "p2", Skills = new List<string> { "Through Passing" } };
         var map = new Dictionary<string, int> { ["low_pass"] = 90 };
         var skill = ProgressionEngine.ComputeSkillCuts(p, "CMF", map);
-        Assert.True(skill["low_pass"].Cut >= 8);
-        int eff = Math.Max(skill["low_pass"].MinFloor, 90 - skill["low_pass"].Cut);
-        Assert.True(eff <= 82);
+        Assert.False(skill.ContainsKey("low_pass"));
     }
 
     [Fact]

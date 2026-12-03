@@ -25,7 +25,7 @@ Do **not** invent alternate game meta. Prefer existing numbers and role names in
 
 ## Stack
 
-- **UI:** Avalonia, `MainWindow.axaml` + `MainWindow.axaml.cs`. Colours: `Themes/AppTheme.axaml` (slate palette, lime `Brush.Accent` for interactive state only, blue `Brush.Info*` for semantic blue); use those resources rather than hex literals
+- **UI:** Avalonia, `MainWindow.axaml` + `MainWindow.axaml.cs`. Colours: `Themes/AppTheme.axaml` has a **Dark** and a **Light** section with the same keys (slate palette; Dark: lime `Brush.Accent` for interactive state only; Light: blue-grey shades, no white surfaces, deep olive accent with light text on its fills; blue `Brush.Info*` for semantic blue). Views use `{DynamicResource …}` so a theme switch reaches them; never hard-code a colour in a view (add a key to **both** sections). Code that builds brushes reads them through `Services/ThemeBrushes.cs`. Guarded by `AccessibilityTests` (contrast on both themes, key parity)
 - **VM:** CommunityToolkit.Mvvm — primarily `ViewModels/MainViewModel.cs`
 - **Engine:** `Services/ProgressionEngine.cs` + `Domain/Roles` (the unused `Domain/PhaseA`, `Domain/Synergy` and `Domain/Scoring` modules were removed on 2026-11-09)
 - **Role data:** `Data/roles.builtin.json` (embedded) → `Domain/Roles/RoleRegistry` → `RoleDefinition`
@@ -41,10 +41,10 @@ Do **not** invent alternate game meta. Prefer existing numbers and role names in
 
 | File | ~Lines | Role |
 |------|--------|------|
-| `ViewModels/MainViewModel.cs` | ~7.1k | Filters, grid, shortlist, First 23, export, density settings wiring |
+| `ViewModels/MainViewModel.cs` | ~7.1k | Filters, grid, shortlist, First 23, export, display settings |
 | `Services/ProgressionEngine.cs` | ~4.4k | Categories, P0, weights, allocation, scoring, methodologies |
 | `MainWindow.axaml` | ~3.5k | Layout, styles, DataGrid, inspector |
-| `MainWindow.axaml.cs` | ~0.9k | Density, column widths, header labels, grid debug dump |
+| `MainWindow.axaml.cs` | ~0.9k | Display (text, rows, font), column fitting, header labels, grid debug dump |
 
 Avoid “rewrite entire MainViewModel/ProgressionEngine” unless explicitly requested. Prefer targeted methods.
 
@@ -63,17 +63,20 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 
 ### Roles (methodologies)
 
-- All role data lives in **`Data/roles.builtin.json`**: a plain-English `Summary` (role-list tooltip via `MainViewModel.RoleTip`; keep it jargon-free, ≤ 220 chars), floors, required skills, family, affinity position, sub flag, residual sinks, stage/completion weights, design notes, plus the gates: `SkillRules` (IDs in `Domain/Roles/SkillRuleCatalog.cs`), `BodyCutProfile`, `BodyFitProfile`, `CoreSkills`, `WarnWithoutSlideTackle`, and the Fit preferences `PreferredPlaystyles` / `PreferInvertedFoot`. Defenders and LWF/RWF-Inside are tuned for the owner's Long Ball Counter team style (`Docs/TEAM_PLAYSTYLES.md`). Edit role data there, never add `methodology is "X"` checks to the engine.
+- All role data lives in **`Data/roles.builtin.json`**: a plain-English `Summary` (role-list tooltip via `MainViewModel.RoleTip`; keep it jargon-free, ≤ 220 chars), floors, required skills, family, affinity position, sub flag, residual sinks, stage/completion weights, design notes, `AlsoPlaysAt` (a second position the card must also play, e.g. CB for DMF-Pivot; old files' `RequiresDualCbDmfAffinity: true` still loads as CB/DMF; `ProgressionEngine.RolePositions` / `RequiresSecondPosition`), plus the gates: `SkillRules` (IDs in `Domain/Roles/SkillRuleCatalog.cs`), `BodyCutProfile`, `BodyFitProfile`, `CoreSkills`, `WarnWithoutSlideTackle`, the Fit preferences `PreferredPlaystyles` / `PreferInvertedFoot`, the scoring-only flags `ScoreWeakFootTouch`, `ScoreWeakFootPass` and `RatedStats` ("scored, not trained": A weight, point for point, never bought; the Drib roles rate Physical Contact). Defenders and LWF/RWF-Inside are tuned for the owner's Long Ball Counter team style (`Docs/TEAM_PLAYSTYLES.md`). Edit role data there, never add `methodology is "X"` checks to the engine.
 - **User files:** settings.json, roles.user.json and logs/ live in `<efp>/PlannerData/` (`Services/DataPaths.cs`; pointer `%APPDATA%\eFootballProgressionPlanner\location.json` holds the data folder; tests redirect every path via overrides + `TestDataFolder`).
 - **Body profiles:** `Data/body_profiles.builtin.json` (embedded; must reproduce the old rules exactly, guarded by `RoleSnapshotTests` and `BodyProfileTests`) + `PlannerData/body_profiles.user.json` (overrides + new profiles, `Services/BodyProfilesStore.cs`, loaded before user roles) → `Domain/Roles/BodyProfiles.cs` `BodyProfileRegistry`. Roles reference profiles by name (`RoleDefinition.BodyCutProfile` / `BodyFitProfile` are strings; old enum names/numbers still load); an unknown name is linted and treated as `None`. Metric log labels in `BodyMetrics` keep allocation log text byte-identical. Editor: `ViewModels/BodyProfileEditorViewModel.cs` (Role editor → Body profiles). Tests must set `BodyProfilesStore.PathOverride` before saving and call `BodyProfileRegistry.ClearUserProfiles()` afterwards.
-- **User roles:** `PlannerData/roles.user.json` (overrides + custom roles), loaded at startup by `UserRolesStore.LoadIntoRegistry()` in `App`. Editor: `RoleEditorWindow` + `ViewModels/RoleEditorViewModel.cs` (gear menu → Role editor…). `RoleRegistry.Changed` makes `MainViewModel.ApplyRoleRegistryChange` clear caches, rebuild lists/nav, and rebuild shortlists.
+- **User roles:** `PlannerData/roles.user.json` (overrides + custom roles), loaded at startup by `UserRolesStore.LoadIntoRegistry()` in `App`. Editor: the Roles window, `RoleEditorWindow` + `ViewModels/RoleEditorViewModel.cs` (toolbar → Roles). `RoleRegistry.Changed` makes `MainViewModel.ApplyRoleRegistryChange` clear caches, rebuild lists/nav, and rebuild shortlists.
+- **Positions:** `Data/abilities.builtin.json` (plain-language abilities → attribute + related skills) and `Data/positions.builtin.json` (per-position ranked picks, builds, side copy, bench, body) → `Domain/Roles/PositionSetups.cs` (`Generate` / `BuildRoles` make starter + sub roles, `FromRoles` reads them back). The built-in builds must echo today's roles byte for byte (`PositionSetupTests`); when a built-in role these builds echo changes, update `positions.builtin.json` too. **Roles window** (toolbar → Roles, `RoleEditorWindow` + `ViewModels/RoleEditorViewModel.cs`; no separate Positions screen): list grouped by position with subs under their starter, **Squad** ticks (= the position's builds in `PlannerData/positions.user.json`, via `Squad` in `Domain/Roles/PositionLayout.cs`), **Same as LB/LMF/LWF** on right-hand roles, **Show as: Plain words | Attributes** over the same `FloorRow`s, and **Copy from starter** on subs. Short role names only (no build names). Tests set `PositionLayoutStore.PathOverride` and `UserRolesStore.PathOverride`. First 23 uses the squad via **Pick from my squad roles** (see First 23 below). Details: Docs/DEVELOPERS.md → Positions.
+- **Bulk target rules:** `PlannerData/target_rules.json` (`Services/TargetRulesStore.cs`, loaded after user roles) → `RoleRegistry.SetTargetRules`, applied on top of built-ins + overrides (`Domain/Roles/TargetRule.cs`). The editor edits `RoleRegistry.GetWithoutRules` so saves never bake a rule in. **Threshold check:** `Data/thresholds.builtin.json` (embedded, adopted ledger thresholds only, in-match values) → `Domain/Roles/GameThresholds.cs`; when a ledger review adopts or retires a threshold, update that file. Panel: `ViewModels/BulkTargetsViewModel.cs` (Role editor → Change targets across roles), impact preview `Services/RuleImpact.cs`. Tests set `TargetRulesStore.PathOverride` and clear rules. Specs: `TargetRuleTests`.
 - **Forced targets:** opt-in "train this attribute to N first" lists: `RoleDefinition.ForcedTargets` (role) or a card + role override in `Settings/forced_targets.json` (`Services/ForcedTargetStore.cs`, Overview → Forced targets). `ProgressionEngine.ApplyForcedTargets` runs before manual locks/profile; manual locks win (forced skipped). Built-in roles have none, so the golden snapshot is unchanged. Tests set `ForcedTargetStore.PathOverride` + `ClearCache()`. See Docs/DEVELOPERS.md → Forced targets.
 - Never call `RoleRegistry.SetUserRoles` / `UserRolesStore.Save` from tests without `UserRolesStore.PathOverride`; UI tests also set `AppSettings.PathOverride` and `CsvPlayerLoader.RootOverride`, and run in the `EngineGlobals` collection (the registry and `ManagerBoost` are global).
-- First 23 **auto-best** still uses built-in role names (DMF/wing/CF-sub logic). When extending it to custom roles, use `RoleDefinition.Line` / `Side` / `SubOf` and `RoleRegistry.SubVariantOf` / `StarterOf` instead of name prefixes and `+ "-Sub"`.
+- **Position menu (left rail):** `MainViewModel.BuildRoleNavGroups` → `RoleNavGroups` (`RoleNavNode`; group ids `nav:*`, pools `pool:*`, First 23 profiles `f23:*`). Roles in `AppSettings.ArchivedRoles` leave their group and Pools for a `nav:Archived` group at the bottom (`ArchiveRoleCommand` / `RestoreRoleCommand`, right-click). Keyboard lives in `MainWindow.OnRoleNavKeyDown` (↑/↓ move and open, ←/→ collapse/expand, Tab → `PlayerGrid`) and `OnGridNavKeyDown` (Shift+Tab → menu; arrow-key row moves set `_gridKeyboardSelection` so the card isn't pinned). Specs: `RoleNavKeyboardUiTests`.
+- First 23 role lists cover every role (`RefreshAutoBestRoleOptions`; families by `RoleDefinition.Position` via `F23Position`). Bench padding (Cut-winger sub, CF fill) still names roles. The pace rule is now the default First 23 **bench rule** (`ApplyBenchRules`, `First23SlotsStore.BenchRuleDto`, editable per profile). When extending those, use `RoleDefinition.Line` / `Side` / `SubOf` and `RoleRegistry.SubVariantOf` / `StarterOf` instead of name prefixes and `+ "-Sub"`.
 - Game-knowledge decisions (tested skill effects and thresholds; the Amadeusz/Skye database wins where sources conflict): `Docs/GAME_KNOWLEDGE_VALIDATION.md` §7. Specs: `GameKnowledgeRulesTests`.
 - Verified rules and known issues: `Docs/PROGRESSION_RULES_REFERENCE.md`; generated tables: `Docs/PROGRESSION_RULES_GENERATED.md` (`dotnet fsi Docs/tools/dump_rules.fsx`).
 - **Accessibility:** `AccessibilityTests` require a spoken name for every interactive control (give icon-only buttons and unlabelled inputs `AutomationProperties.Name`), keyboard reach of search/table/Overview, theme text ≥ 4.5:1 and no `TextBlock` below `Opacity="0.55"`. See Docs/DEVELOPERS.md → Accessibility.
-- **Behaviour guard:** `RoleSnapshotTests` (≈3 min) must stay green for refactors. For a deliberate behaviour change, run it with `UPDATE_ROLE_SNAPSHOT=1` and review the golden diff.
+- **Behaviour guard:** `RoleSnapshotTests` (≈1 min: cards are planned in parallel, one manager boost per pass, then joined back in card order) must stay green for refactors. For a deliberate behaviour change, run it with `UPDATE_ROLE_SNAPSHOT=1` and review the golden diff.
 
 ### Filters
 
@@ -83,13 +86,20 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 - META Clear resets field/value/playstyle (and related setup filters) to `(All)`
 - Attribute rules (`Services/AttributeRules.cs`, Filters ▾ → ATTRIBUTE RULES, saved as `AppSettings.AttributeRules`): card-value rules (height, body, weak foot/form, has-skill) run in `MatchesSearchFilters`; trained-attribute rules need the role, so they run in `MatchesShortlistBuildFilters` and per grid row via `MatchesRoleAttributeRules(p, role, result)` against `ProgressionResult.FinalAttributes`. All rules must pass.
 
-### Density
+### Builds while the user keeps clicking
 
-- Modes: `Compact` | `Comfortable` | `Dense` (`MainViewModel.Density`)
-- UI: three toolbar labels → `SetDensityCommand` (not cycle-only)
-- Window applies via `MainWindow.ApplyDensity` on property change
-- Dense column widths + header captions: `MainWindow.axaml.cs` (`ApplyDenseColumnWidths`, `HeaderCaption`, `ApplyWrappedHeaderLabels`)
-- Dense text cells actually render at the base `TextBlock.text-cell` size (12 px). The base style is declared after the Dense style, and in Avalonia the later style wins. The Role width is measured from the longest registered role name at that size (`DenseRoleWidth`).
+- `IsBusy` covers every long build (Build all, First 23, threat check). `BuildBanner` (above the grid) shows `BusyMessage` with progress ("Building shortlists — n of N roles…", "Building First 23 — profile i of n: …") and what's safe to do.
+- Never drop a rebuild request made while busy: `RequestRebuildWhenIdle` sets `RebuildQueued` (Build all again, filter debounce, file load, role registry change, manager boost, scoring model); `OnIsBusyChanged(false)` clears the cache and runs `BuildAllShortlists` once.
+- Commands that write First 23 profiles or read them mid-build (`SaveFirst23Editor`, `BuildAutoBestFirst23`, `BuildFirst23`, `ExportThreatCheck`) use `CanExecute = CanStartBuild`; their tooltips explain why (`BuildBlockedTip`, `ToolTip.ShowOnDisabled`).
+- `BuildAllShortlists` restores the view the user is on when the First 23 loop ends, not the one at the start.
+- Specs: `BuildWhileBusyUiTests`.
+
+### Display (density)
+
+- Gear → **Display…** (`DisplayWindow`, DataContext = `MainViewModel`): `GridTextSize` (9–18), `GridRowHeight` (at least `DisplayOptions.MinRowHeight`, at most 60), `GridFont` (Inter / System), saved in `AppSettings`. Rules in `Services/DisplayOptions.cs`; specs `DisplayOptionsTests`, `DisplayUiTests`, `DensityUiTests`.
+- `Density` is the preset those numbers make: Compact 12 px / 30, Comfortable 13 / 36, Dense 12 / 20, else Custom (`SetDensityCommand` sets both numbers).
+- `MainWindow.ApplyDensity` puts the size and font in the `Grid.TextSize` / `Grid.Font` window resources (the `text-cell` / `num-cell` styles use them), sets row height, and uses the packed "dense" classes for Tight rows (`DisplayOptions.IsTight`).
+- Columns fit their content (`MainWindow.FitColumnWidth` / `ApplyColumnWidths`): number columns from `NumberSample`, text columns from the shown rows (capped by `MaxChars`, "…" + tooltip). Re-fitted when rows, display or visible columns change. `AppSettings.ColumnWidths` holds only widths the user dragged (a width different from the one last applied); **Reset column widths** clears them. `ColumnLayoutVersion` 3 re-fitted older saved widths once.
 - `MainViewModel` subscribes to the static `RoleRegistry.Changed`. `MainWindow` detaches it on close (`DetachFromRoleRegistry`) so closed windows in UI tests don't keep rebuilding.
 
 ### Threat check
@@ -105,7 +115,7 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 
 - Native DataGrid column headers (pinned custom strip is disabled)
 - Header captions are single-line in every density (`HeaderCaption`: only `#` and `Δ#1` differ from the key); the forced breaks "All/Sk", "Nati/on" read as typos. Don't reintroduce wrapping without product approval
-- Non-Dense column widths: `MainViewModel.DefaultColumnWidths` (written into settings). When changing a default, bump `ColumnLayoutVersion` and list the old values so untouched saved widths migrate; `MinNumColumnWidth` keeps Fit/FitSk/After/AllSk from clipping
+- Column widths: see Display above (columns fit their content; only dragged widths are saved)
 
 ### First 23
 
@@ -113,9 +123,10 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 - **The editor boxes are the only input.** `RunBoxBuildAsync` serves all three buttons: Preview (`save: false`), Save and Auto Best (`save: true`).
   - Counts are exact: DEF = CB + full-backs (wing) + DMF, MID = central + wide (wing), ATT = central + wingers (wing).
   - Allow sets each family's pool, XI ticks must start, and Fill pads the bench.
-  - `EnumerateAutoBestShapes` enumerates the possible XIs; `DescribeAutoBestShapeIssue` explains conflicts, shown in red in the editor.
+  - `EnumerateAutoBestShapes` enumerates the possible XIs; `DiagnoseAutoBestShape` explains conflicts as `ShapeIssue`s (box, message, culprit roles, fix roles; `DescribeAutoBestShapeIssue` joins the messages). Wing groups take at most half per side, so wing 2 = one left + one right. The editor outlines the box red (`AutoBestDefHasIssue`…), tints culprit rows red and fix rows amber (`AutoBestRoleOption.IsIssueCulprit` / `IsIssueFix`), and the red note says what to tick.
   - A conflict clears the sheet. Never fall back to stale saved slot counts.
-  - Specs: `First23BoxShapeTests`, `First23BoxBuildUiTests`.
+  - **Pick from my squad roles** (`AutoBestUsePositions`, default on, saved per profile): the boxes list the squad roles, GK/CB come from their builds, and each position fills its seats in squad priority order with the At most limits (`Squad.Fill`, `EnumerateAutoBestShapes(..., positions: true)`). Off = every role, unchanged. Tests of every-role behaviour set it to false. See Docs/DEVELOPERS.md → Positions.
+  - Specs: `First23BoxShapeTests`, `First23BoxBuildUiTests`, `First23PositionsShapeTests`, `First23PositionsUiTests`.
 - Build logic lives largely in `MainViewModel` (auto-best, force XI, fill CF subs, etc.)
 - Debug dumps: `Exports/debug/` (e.g. `f23_debug_*.txt`, `grid_columns_*.txt`)
 
@@ -136,6 +147,10 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 - Trainable category display order is fixed in the app (Shooting → … → GK3)
 - Attacking roles should not invest Defending (engine rules exist — preserve them)
 - Prefer discrete integer point costs for allocation; be careful with float score residuals in exports
+- **Versioning (owner decision 2026-11-30):** don't change `<Version>` in the .csproj for everyday work (fixes,
+  role tweaks, new features accumulate under the current number). Bump only when the owner decides to cut a
+  GitHub release: minor (`1.x.0`) for new features, patch (`x.x.1`) for fixes only, major for big changes.
+  Refer to changes by date or PR in comments and docs, not by a version that hasn't been released.
 
 ## How to work changes
 
@@ -144,6 +159,13 @@ Exports (ranks, current view, allocation logs, why_compare, debug/)
 3. Match existing patterns (RelayCommand, ObservableProperty, `Log(...)`)
 4. Run `dotnet build` and relevant tests after engine/filter/First23 changes
 5. UI: change `MainWindow.axaml` and code-behind together when density/headers/grid are involved
+6. Window tests wait with `UiWait.Idle(vm)` (until `MainViewModel.HasPendingWork` stays false: no build running
+   or queued, no filter-change rebuild waiting out its delay), not with fixed pauses. If you add a new delayed
+   or queued job, make `HasPendingWork` cover it.
+7. Window tests share allocations (`MainViewModel.SharedAllocations`, switched on for the test project by
+   `SharedAllocationsSetup`; null in the app). The key covers the card's data, the role definition (rules
+   applied) and body profile, manager boost and scoring model; manual levels / forced targets are never shared.
+   If the engine starts reading another input, add it to `AllocateShared`'s key (spec: `SharedAllocationsTests`).
 
 ## Out of scope unless asked
 

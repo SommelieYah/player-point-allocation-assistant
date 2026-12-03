@@ -9,14 +9,14 @@ using Xunit;
 namespace eFootballProgressionPlanner.Tests;
 
 /// <summary>
-/// Default widths are written into settings, so changing a default needs a migration: saved widths
-/// still equal to an old default (never resized) take the new default; user-resized widths stay.
+/// Columns fit their content and settings keep only the widths the user drags. Older settings held every
+/// column's width (defaults were written in), so they are re-fitted once; widths dragged after that stay.
 /// </summary>
 [Collection("EngineGlobals")]
 public class ColumnLayoutMigrationTests
 {
     [AvaloniaFact]
-    public void Untouched_Old_Defaults_Migrate_User_Widths_Stay()
+    public void Old_Saved_Widths_Are_Refitted_Once_Then_Dragged_Widths_Stay()
     {
         var dir = Path.Combine(Path.GetTempPath(), "efp_cols_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
@@ -25,26 +25,24 @@ public class ColumnLayoutMigrationTests
         {
             new AppSettings
             {
+                ColumnLayoutVersion = 2,
                 ColumnWidths = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
                 {
-                    ["Fit"] = 52,     // old default → new default (64; "100.92" clipped at 52)
-                    ["FitSk"] = 70,   // resized by the user → kept
-                    ["Pos"] = 96,     // old default → new default (52)
-                    ["Name"] = 200,   // resized by the user → kept
+                    ["Fit"] = 64, ["Name"] = 200, ["Pos"] = 52,
                 },
             }.Save();
 
             var vm = new MainViewModel(new NullFilePickerService());
-            Assert.Equal(MainViewModel.DefaultColumnWidths["Fit"], vm.GetColumnWidth("Fit"));
-            Assert.Equal(70, vm.GetColumnWidth("FitSk"));
-            Assert.Equal(MainViewModel.DefaultColumnWidths["Pos"], vm.GetColumnWidth("Pos"));
-            Assert.Equal(200, vm.GetColumnWidth("Name"));
+            Assert.Null(vm.SavedColumnWidth("Fit"));
+            Assert.Null(vm.SavedColumnWidth("Name"));
             Assert.Equal(MainViewModel.ColumnLayoutVersion, AppSettings.Load().ColumnLayoutVersion);
 
-            // Runs once: a width that later equals an old default is the user's choice now
-            vm.SetColumnWidth("Pos", 96);
+            // Runs once: a width dragged now is kept
+            vm.SetColumnWidth("Name", 210);
             var again = new MainViewModel(new NullFilePickerService());
-            Assert.Equal(96, again.GetColumnWidth("Pos"));
+            Assert.Equal(210, again.SavedColumnWidth("Name"));
+            again.ResetColumnWidthsCommand.Execute(null);
+            Assert.Null(new MainViewModel(new NullFilePickerService()).SavedColumnWidth("Name"));
         }
         finally
         {

@@ -13,6 +13,9 @@ namespace eFootballProgressionPlanner.Controls;
 /// </summary>
 public class RadarChart : Control
 {
+    /// <summary>Colours depend on the theme (see Render): redraw when it changes.</summary>
+    public RadarChart() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
+
     public static readonly StyledProperty<IReadOnlyList<string>?> LabelsProperty =
         AvaloniaProperty.Register<RadarChart, IReadOnlyList<string>?>(nameof(Labels));
 
@@ -86,22 +89,25 @@ public class RadarChart : Control
         var center = new Point(w / 2, h / 2);
         double radius = Math.Min(w, h) * 0.36;
 
-        var axisPen = new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)), 1);
-        var ringPen = new Pen(new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF)), 1);
-        var penA = new Pen(new SolidColorBrush(Color.Parse("#4ADE80")), 2.0); // A = green
-        var penB = new Pen(new SolidColorBrush(Color.Parse("#60A5FA")), 2.0); // B = blue (Info)
+        // Dark: light lines and labels on the dark panel. Light theme: the same roles in darker shades.
+        bool light = Services.ThemeBrushes.IsLight;
+        Color Pick(string dark, string lightHex) => Color.Parse(light ? lightHex : dark);
+        var axisPen = new Pen(new SolidColorBrush(light ? Color.FromArgb(0x50, 0x20, 0x26, 0x3A) : Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF)), 1);
+        var ringPen = new Pen(new SolidColorBrush(light ? Color.FromArgb(0x34, 0x20, 0x26, 0x3A) : Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF)), 1);
+        var penA = new Pen(new SolidColorBrush(Pick("#4ADE80", "#15803D")), 2.0); // A = green
+        var penB = new Pen(new SolidColorBrush(Pick("#60A5FA", "#1D4ED8")), 2.0); // B = blue (Info)
         var penP0 = new Pen(new SolidColorBrush(Color.FromArgb(0xAA, 0xF8, 0xB4, 0x4C)), 1.4)
         {
             DashStyle = new DashStyle(new double[] { 4, 3 }, 0)
         };
         var fillA = new SolidColorBrush(Color.FromArgb(0x48, 0x10, 0xB9, 0x81));
         var fillB = new SolidColorBrush(Color.FromArgb(0x38, 0x3B, 0x82, 0xF6));
-        var labelBrush = new SolidColorBrush(Color.FromArgb(0xBB, 0xCB, 0xD5, 0xE1));
-        var labelDeficit = new SolidColorBrush(Color.Parse("#F87171"));
-        var labelGap = new SolidColorBrush(Color.Parse("#FDE68A"));
-        var brushBelow = new SolidColorBrush(Color.Parse("#F87171"));
-        var brushGap = new SolidColorBrush(Color.Parse("#FACC15"));
-        var brushOk = new SolidColorBrush(Color.Parse("#4ADE80"));
+        var labelBrush = new SolidColorBrush(light ? Color.Parse("#3E4453") : Color.FromArgb(0xBB, 0xCB, 0xD5, 0xE1));
+        var labelDeficit = new SolidColorBrush(Pick("#F87171", "#B91C1C"));
+        var labelGap = new SolidColorBrush(Pick("#FDE68A", "#854D0E"));
+        var brushBelow = new SolidColorBrush(Pick("#F87171", "#DC2626"));
+        var brushGap = new SolidColorBrush(Pick("#FACC15", "#CA8A04"));
+        var brushOk = new SolidColorBrush(Pick("#4ADE80", "#16A34A"));
 
         // Rings
         foreach (double f in new[] { 0.25, 0.5, 0.75, 1.0 })

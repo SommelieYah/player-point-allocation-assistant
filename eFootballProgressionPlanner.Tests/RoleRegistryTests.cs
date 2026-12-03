@@ -10,7 +10,7 @@ public class RoleRegistryTests
     [Fact]
     public void BuiltIns_Load_And_Validate()
     {
-        Assert.Equal(60, RoleRegistry.All.Count);   // 56 + LWF/RWF-Inside (+Subs), 2026-11-07
+        Assert.Equal(84, RoleRegistry.All.Count);   // 56 + LWF/RWF-Inside (+Subs) 2026-11-07 + five Touch roles (+Subs) 2026-11-25 + LWF/RWF-Drib (+Subs) 2026-11-26 + CMF/LMF/RMF/LWF/RWF-Pass (+Subs) 2026-11-29
         Assert.Empty(RoleRegistry.Validate(RoleRegistry.All));
         Assert.Equal(RoleRegistry.AllNames, ProgressionEngine.AllMethodologies);
     }

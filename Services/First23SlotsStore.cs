@@ -72,6 +72,102 @@ public static class First23SlotsStore
         public List<string> ForcedXiRoles { get; set; } = new();
         /// <summary>Roles marked for sub-bench fill/pad (default CF*).</summary>
         public List<string> FillRoles { get; set; } = new();
+        /// <summary>
+        /// Bench rules, applied in order after the squad is picked. Null = never saved: the profile uses
+        /// <see cref="DefaultBenchRules"/> (the original fast-subs rule).
+        /// </summary>
+        public List<BenchRuleDto>? BenchRules { get; set; }
+        /// <summary>
+        /// Pick the XI from the Positions screen's builds (one of each build per position; extra seats take
+        /// whichever build fits best) instead of from every role. Null = never saved: on.
+        /// </summary>
+        public bool? UsePositions { get; set; }
+        /// <summary>Allow / XI / Fill ticks for the position builds (positions mode). Null = never saved.</summary>
+        public PositionPicksDto? Positions { get; set; }
+    }
+
+    /// <summary>
+    /// First 23 editor ticks on the position builds. Allow is stored as the builds left out, so a build added
+    /// later on the Positions screen starts allowed. A null Fill list = never saved (CF builds pad the bench).
+    /// </summary>
+    public sealed class PositionPicksDto
+    {
+        /// <summary>Builds with Allow unticked.</summary>
+        public List<string> NotAllowedRoles { get; set; } = new();
+        public List<string> ForcedXiRoles { get; set; } = new();
+        public List<string>? FillRoles { get; set; }
+
+        public PositionPicksDto Copy() => new()
+        {
+            NotAllowedRoles = NotAllowedRoles.ToList(),
+            ForcedXiRoles = ForcedXiRoles.ToList(),
+            FillRoles = FillRoles?.ToList(),
+        };
+    }
+
+    /// <summary>
+    /// A bench rule: for each of <see cref="Roles"/>, among the cards within <see cref="FitWindow"/> of the
+    /// best Fit, the ones with the highest total of <see cref="Stats"/> (in-match, from the role's trained
+    /// build) take the bench seats (<see cref="BestTo"/> "Sub") or the starting seats ("Starter") first.
+    /// Squad selection only: builds and scores are untouched.
+    /// </summary>
+    public sealed class BenchRuleDto
+    {
+        public string Name { get; set; } = "";
+        public bool Enabled { get; set; } = true;
+        public List<string> Roles { get; set; } = new();
+        public List<string> Stats { get; set; } = new();
+        /// <summary>"Sub" (bench gets the highest totals) or "Starter" (First XI gets them).</summary>
+        public string BestTo { get; set; } = "Sub";
+        public double FitWindow { get; set; } = 3.0;
+
+        public BenchRuleDto Copy() => new()
+        {
+            Name = Name, Enabled = Enabled, Roles = Roles.ToList(), Stats = Stats.ToList(),
+            BestTo = BestTo, FitWindow = FitWindow,
+        };
+    }
+
+    /// <summary>
+    /// The original rule (2026-11-08): for CF-Pace and the Cut / Inside wingers, the fastest near-top cards
+    /// (Speed + Acceleration, within 3 Fit) take the bench seat and the next fastest start.
+    /// </summary>
+    public static List<BenchRuleDto> DefaultBenchRules() => new()
+    {
+        new BenchRuleDto
+        {
+            Name = FastSubsName,
+            Roles = OriginalFastSubsRoles.Concat(FastSubsBuildRoles()).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            Stats = new() { "speed", "acceleration" },
+            BestTo = "Sub",
+            FitWindow = 3.0,
+        },
+    };
+
+    const string FastSubsName = "Fast subs";
+
+    /// <summary>The roles the Fast subs rule shipped with, before Positions.</summary>
+    static readonly string[] OriginalFastSubsRoles = { "CF-Pace", "LWF-Cut", "RWF-Cut", "LWF-Inside", "RWF-Inside" };
+
+    /// <summary>The Positions builds at CF, LWF and RWF: the quick attackers the Fast subs rule is for.</summary>
+    static IEnumerable<string> FastSubsBuildRoles() =>
+        Domain.Roles.PositionLayoutStore.Load().Positions
+            .Where(p => p.Position is "CF" or "LWF" or "RWF")
+            .SelectMany(p => p.Builds)
+            .Select(b => b.Role);
+
+    /// <summary>
+    /// A Fast subs rule saved as shipped (the five original roles, not edited since) also covers the
+    /// Positions builds at CF, LWF and RWF. Returns true when roles were added; an edited rule is left alone.
+    /// </summary>
+    public static bool AddBuildsToOriginalFastSubs(BenchRuleDto rule)
+    {
+        if (!string.Equals(rule.Name, FastSubsName, StringComparison.Ordinal)
+            || !rule.Roles.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(OriginalFastSubsRoles))
+            return false;
+        var add = FastSubsBuildRoles().Where(r => !rule.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)).Distinct().ToList();
+        rule.Roles.AddRange(add);
+        return add.Count > 0;
     }
 
     public sealed class ProfileDto
@@ -334,6 +430,9 @@ public static class First23SlotsStore
                 AllowedRoles = active.AutoBest.AllowedRoles?.ToList() ?? new List<string>(),
                 ForcedXiRoles = active.AutoBest.ForcedXiRoles?.ToList() ?? new List<string>(),
                 FillRoles = active.AutoBest.FillRoles?.ToList() ?? new List<string>(),
+                BenchRules = active.AutoBest.BenchRules?.Select(r => r.Copy()).ToList(),
+                UsePositions = active.AutoBest.UsePositions,
+                Positions = active.AutoBest.Positions?.Copy(),
             },
         };
         pf.Profiles.Add(copy);

@@ -181,10 +181,7 @@ public class WelcomeUiTests
 
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        Pump(300);
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3)) Pump(25);
-        Pump(300);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static void Pump(int ms)

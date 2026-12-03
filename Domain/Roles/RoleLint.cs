@@ -94,8 +94,8 @@ public static class RoleLint
 
         if (r.IsSub && string.IsNullOrEmpty(r.SubOf))
             w.Add("Sub role has no 'Sub of' starter — First 23 can't pair it with a starter role.");
-        if (r.RequiresDualCbDmfAffinity && r.Position is not ("DMF" or "CB"))
-            w.Add("Requires CB+DMF affinity is meant for DMF/CB pivot roles.");
+        if (!string.IsNullOrEmpty(r.AlsoPlaysAt) && r.AlsoPlaysAt == r.Position)
+            w.Add($"'Card must also be usable at' is {r.AlsoPlaysAt}, the role's own position, so it changes nothing.");
 
         var cw = r.CompletionWeights;
         if (Math.Abs(cw.S + cw.A + cw.B) < 1e-9)

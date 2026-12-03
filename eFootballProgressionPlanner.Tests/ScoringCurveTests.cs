@@ -42,6 +42,26 @@ public class ScoringCurveTests : IDisposable
     }
 
     [Fact]
+    public void S_Band_Curve_Stats_Keep_75_Percent_Past_The_Floor()
+    {
+        // Dribbling 96 vs a 90 S floor: 6 points at 40% game value, kept at 75% (not halved again)
+        double over = ProgressionEngine.CurveAttrValue("dribbling", 96, 90, "S") - ProgressionEngine.GameValue("dribbling", 90);
+        double gained = ProgressionEngine.GameValue("dribbling", 96) - ProgressionEngine.GameValue("dribbling", 90);
+        Assert.Equal(0.75, over / gained, 6);
+    }
+
+    [Theory]
+    [InlineData("dribbling", "A")]   // curve stat, not S
+    [InlineData("balance", "S")]     // S, but linear
+    [InlineData("ball_control", null)]
+    public void Other_Stats_Keep_Half_Past_The_Floor(string attr, string? band)
+    {
+        double over = ProgressionEngine.CurveAttrValue(attr, 95, 88, band) - ProgressionEngine.GameValue(attr, 88);
+        double gained = ProgressionEngine.GameValue(attr, 95) - ProgressionEngine.GameValue(attr, 88);
+        Assert.Equal(0.5, over / gained, 6);
+    }
+
+    [Fact]
     public void Weights_Do_Not_Depend_On_Tier_Size()
     {
         // LWF-Cut has acceleration alone in S; under legacy it took ~53% of the score
@@ -66,5 +86,59 @@ public class ScoringCurveTests : IDisposable
         var r = new ProgressionEngine().Allocate(p, "CF-Drib", 20);
         var fit = ProgressionEngine.First23RoleFitBreakdown(p, "CF-Drib", r);
         Assert.Equal(r.ScoreAfter + 0.5 * ProgressionEngine.BodyFitBonus(p, "CF-Drib"), fit.Total, 6);
+    }
+
+    static Models.Player Winger(int physicalContact) => new()
+    {
+        Name = "Drib", StrongFoot = "Right", WfAccuracy = "High", ProgressionPoints = 60, Height = 175,
+        Attributes = new()
+        {
+            ["att_awareness"] = 78, ["ball_control"] = 82, ["dribbling"] = 80, ["tight_possession"] = 78,
+            ["low_pass"] = 70, ["lofted_pass"] = 65, ["finishing"] = 74, ["heading"] = 55, ["set_piece"] = 60,
+            ["curl"] = 72, ["def_awareness"] = 40, ["def_engagement"] = 40, ["tackling"] = 40, ["aggression"] = 45,
+            ["speed"] = 80, ["acceleration"] = 82, ["kicking_power"] = 72, ["jumping"] = 60,
+            ["physical_contact"] = physicalContact, ["balance"] = 80, ["stamina"] = 75,
+        },
+    };
+
+    [Fact]
+    public void Scored_Not_Trained_Stats_Rank_Strong_Cards_Higher()
+    {
+        // LWF-Drib rates Physical Contact at the A weight, point for point: a stronger card ranks higher
+        var eng = new ProgressionEngine();
+        double weak = eng.Allocate(Winger(60), "LWF-Drib").ScoreAfter;
+        double strong = eng.Allocate(Winger(80), "LWF-Drib").ScoreAfter;
+        Assert.True(strong > weak + 1.0, $"strong {strong} vs weak {weak}");
+        Assert.Equal(ProgressionEngine.CurveTierWeight["A"] / ProgressionEngine.CurveTierWeight["S"],
+            ProgressionEngine.GetWeights("LWF-Drib")["physical_contact"] / ProgressionEngine.GetWeights("LWF-Drib")["dribbling"], 6);
+    }
+
+    [Fact]
+    public void Scored_Not_Trained_Stats_Are_Never_Bought()
+    {
+        // No Aerial levels: Physical Contact isn't a floor or a leftover sink
+        var r = new ProgressionEngine().Allocate(Winger(60), "LWF-Drib");
+        Assert.Equal(0, r.LevelsGained.GetValueOrDefault("Aerial"));
+        Assert.Equal(60, r.FinalAttributes["physical_contact"]);
+    }
+
+    [Theory]
+    [InlineData(70)]
+    [InlineData(95)]
+    public void Scored_Not_Trained_Value_Is_Point_For_Point(int v)
+    {
+        // No target: no shortfall penalty and nothing halved
+        Assert.Equal(v, ProgressionEngine.CurveAttrValue("physical_contact", v, 80, ProgressionEngine.RatedBand), 6);
+        Assert.True(ProgressionEngine.IsRatedOnly("LWF-Drib", "physical_contact"));
+        Assert.False(ProgressionEngine.IsRatedOnly("LWF-Drib", "balance"));   // a floor counts at its band
+    }
+
+    [Fact]
+    public void Scored_Not_Trained_Attributes_Are_Validated()
+    {
+        var bad = new Domain.Roles.RoleDefinition { Name = "X", Position = "LWF", RatedStats = new[] { "strength", "stamina" } };
+        var errors = Domain.Roles.RoleRegistry.Validate(new[] { bad });
+        Assert.Contains(errors, e => e.Contains("'strength'"));
+        Assert.Contains(errors, e => e.Contains("stamina cannot be scored"));
     }
 }

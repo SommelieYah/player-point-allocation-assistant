@@ -122,6 +122,7 @@ public class RoleEditorUiTests
             Assert.False(RoleRegistry.Exists("CF-Poacher"));
 
             // Reset the override
+            vm.RevealRole("CF-Bal");   // unfold its position
             vm.SelectedRole = vm.Roles.First(r => r.Name == "CF-Bal");
             Pump();
             Assert.Equal("Reset to built-in", vm.DeleteResetLabel);
@@ -148,7 +149,7 @@ public class RoleEditorUiTests
         var vm = new RoleEditorViewModel(Array.Empty<Player>(), "CB");
         vm.FloorsS[0].Value = 80;
         Assert.True(vm.IsDirty);
-
+        vm.RevealRole("GK");   // unfold its position
         vm.SelectedRole = vm.Roles.First(r => r.Name == "GK");
         Pump();
         Assert.True(vm.ShowUnsavedBanner);

@@ -1,0 +1,414 @@
+{
+  // Built-in squad (see Docs/DEVELOPERS.md → Positions): the roles the First 23 picks from at each
+  // position, written as ranked plain-language picks (abilities.builtin.json).
+  //   Ranks: 1st, 2nd, 3rd (they become the S, A and B targets); several picks in one rank are joint.
+  //   Preset: the role whose engine settings (weights, spare-point sinks, skill rules) the build uses.
+  //   SameAs: a right-hand position that copies the left-hand builds (the "same both sides" tick).
+  //   Bench: the sub build. Changes raise picks; Ranks replaces them; PreferSuperSub puts Super-Sub
+  //   first and keeps four skills.
+  // Every build here echoes today's built-in role exactly (PositionSetupTests).
+  "Version": 1,
+  "Positions": [
+    {
+      "Position": "GK",
+      "Builds": [
+        {
+          "Preset": "GK",
+          "Ranks": [
+            [
+              { "Ability": "positions_to_save", "Value": 95 },
+              { "Ability": "reacts_close_shots", "Value": 90 },
+              { "Ability": "reaches_corners", "Value": 90 }
+            ],
+            [
+              { "Ability": "holds_on", "Value": 85 },
+              { "Ability": "parries_safely", "Value": 85 }
+            ],
+            []
+          ],
+          "Skills": [],
+          "Body": {
+            "Bonus": "Goalkeeper",
+            "Allowance": "Goalkeeper"
+          },
+          "Bench": {
+            "Preset": "GK-Sub"
+          }
+        }
+      ]
+    },
+    {
+      "Position": "CB",
+      "Builds": [
+        {
+          "Preset": "CB",
+          "Ranks": [
+            [
+              { "Ability": "reads_play", "Value": 95 },
+              { "Ability": "wins_tackles", "Value": 90 }
+            ],
+            [
+              { "Ability": "wins_headers", "Value": 89 },
+              { "Ability": "strong_in_duels", "Value": 85 },
+              { "Ability": "quick_off_mark", "Value": 90 }
+            ],
+            [
+              { "Ability": "top_speed", "Value": 90 },
+              { "Ability": "presses_hard", "Value": 85 }
+            ]
+          ],
+          "Skills": ["Interception", "Blocker", "Aerial Superiority", "Man Marking"],
+          "Body": {
+            "Bonus": "CentreBackFrame",
+            "Allowance": "CentreBack"
+          },
+          "Bench": {
+            "Preset": "CB-Sub"
+          }
+        }
+      ]
+    },
+    {
+      "Position": "LB",
+      "Builds": [
+        {
+          "Preset": "LB-Def",
+          "Ranks": [
+            [
+              { "Ability": "reads_play", "Value": 90 },
+              { "Ability": "wins_tackles", "Value": 90 }
+            ],
+            [
+              { "Ability": "quick_off_mark", "Value": 90 },
+              { "Ability": "steps_in", "Value": 85 }
+            ],
+            [
+              { "Ability": "strong_in_duels", "Value": 85 },
+              { "Ability": "wins_headers", "Value": 89 },
+              { "Ability": "top_speed", "Value": 90 }
+            ]
+          ],
+          "Skills": ["Interception", "Man Marking", "Sliding Tackle", "One-touch Pass"],
+          "Body": {
+            "Bonus": "DefensiveLine",
+            "Allowance": "DefensiveLine"
+          },
+          "PreferredPlaystyles": ["Defensive Full-back"],
+          "Bench": {
+            "Preset": "LB-Def-Sub",
+            "Changes": {
+              "reads_play": 95
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Position": "RB",
+      "SameAs": "LB",
+      "Builds": [
+        {
+          "Preset": "RB-Def",
+          "Bench": {
+            "Preset": "RB-Def-Sub"
+          }
+        }
+      ]
+    },
+    {
+      "Position": "DMF",
+      "Builds": [
+        {
+          "Preset": "DMF-Def",
+          "Ranks": [
+            [
+              { "Ability": "reads_play", "Value": 90 },
+              { "Ability": "wins_tackles", "Value": 88 }
+            ],
+            [
+              { "Ability": "quick_off_mark", "Value": 90 },
+              { "Ability": "steps_in", "Value": 85 },
+              { "Ability": "presses_hard", "Value": 85 }
+            ],
+            [
+              { "Ability": "strong_in_duels", "Value": 85 }
+            ]
+          ],
+          "Skills": ["Interception", "Man Marking", "Blocker", "One-touch Pass"],
+          "Body": {
+            "Bonus": "DefensiveLine",
+            "Allowance": "DefensiveLine"
+          },
+          "PreferredPlaystyles": ["The Destroyer"],
+          "Bench": {
+            "Preset": "DMF-Def-Sub",
+            "Changes": {
+              "reads_play": 95,
+              "wins_tackles": 90
+            }
+          }
+        },
+        {
+          "Preset": "DMF-Launch",
+          "Ranks": [
+            [
+              { "Ability": "reads_play", "Value": 90 },
+              { "Ability": "long_balls", "Value": 88 }
+            ],
+            [
+              { "Ability": "short_passing", "Value": 85 }
+            ],
+            [
+              { "Ability": "quick_off_mark", "Value": 90 },
+              { "Ability": "strong_in_duels", "Value": 85 },
+              { "Ability": "clean_first_touch", "Value": 82 }
+            ]
+          ],
+          "Skills": ["Through Passing", "One-touch Pass", "Weighted Pass", "Interception"],
+          "Body": {
+            "Bonus": "DefensiveLine",
+            "Allowance": "DefensiveLine"
+          },
+          "Bench": {
+            "Preset": "DMF-Launch-Sub",
+            "Changes": {
+              "reads_play": 95,
+              "long_balls": 90
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Position": "LMF",
+      "Builds": [
+        {
+          "Preset": "LMF-Def",
+          "Ranks": [
+            [
+              { "Ability": "reads_play", "Value": 95 },
+              { "Ability": "wins_tackles", "Value": 90 }
+            ],
+            [
+              { "Ability": "top_speed", "Value": 90 },
+              { "Ability": "quick_off_mark", "Value": 90 }
+            ],
+            [
+              { "Ability": "wins_headers", "Value": 89 },
+              { "Ability": "strong_in_duels", "Value": 85 }
+            ]
+          ],
+          "Skills": ["Interception", "Blocker", "Man Marking", "Aerial Superiority"],
+          "Body": {
+            "Bonus": "CentreBackFrame",
+            "Allowance": "DefensiveLine"
+          },
+          "Bench": {
+            "Preset": "LMF-Def-Sub"
+          }
+        }
+      ]
+    },
+    {
+      "Position": "RMF",
+      "SameAs": "LMF",
+      "Builds": [
+        {
+          "Preset": "RMF-Def",
+          "Bench": {
+            "Preset": "RMF-Def-Sub"
+          }
+        }
+      ]
+    },
+    {
+      "Position": "CMF",
+      "Builds": [
+        {
+          "Preset": "CMF",
+          "Ranks": [
+            [
+              { "Ability": "reads_play", "Value": 88 },
+              { "Ability": "wins_tackles", "Value": 85 }
+            ],
+            [
+              { "Ability": "short_passing", "Value": 85 },
+              { "Ability": "long_balls", "Value": 85 }
+            ],
+            [
+              { "Ability": "quick_off_mark", "Value": 90 },
+              { "Ability": "clean_first_touch", "Value": 92 }
+            ]
+          ],
+          "Skills": ["One-touch Pass", "Through Passing", "Outside Curler", "Interception"],
+          "Body": {
+            "Bonus": "PaceAttacker",
+            "Allowance": "None"
+          },
+          "Bench": {
+            "Preset": "CMF-Sub",
+            "Ranks": [
+              [
+                { "Ability": "quick_off_mark", "Value": 90 },
+                { "Ability": "presses_hard", "Value": 92 }
+              ],
+              [
+                { "Ability": "short_passing", "Value": 85 },
+                { "Ability": "long_balls", "Value": 85 }
+              ],
+              [
+                { "Ability": "top_speed", "Value": 90 },
+                { "Ability": "clean_first_touch", "Value": 92 }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Position": "AMF",
+      "Builds": [
+        {
+          "Preset": "AMF-Pass",
+          "Ranks": [
+            [
+              { "Ability": "short_passing", "Value": 90 },
+              { "Ability": "gets_into_space", "Value": 90 }
+            ],
+            [
+              { "Ability": "long_balls", "Value": 88 },
+              { "Ability": "quick_off_mark", "Value": 90 },
+              { "Ability": "clean_first_touch", "Value": 85 }
+            ],
+            [
+              { "Ability": "turns_tight", "Value": 85 }
+            ]
+          ],
+          "Skills": ["Visionary Pass", "Through Passing", "One-touch Pass"],
+          "Body": {
+            "Bonus": "None",
+            "Allowance": "None"
+          },
+          "RateWeakFootPass": true,
+          "Bench": {
+            "Preset": "AMF-Pass-Sub",
+            "PreferSuperSub": true
+          }
+        }
+      ]
+    },
+    {
+      "Position": "SS",
+      "Builds": [
+        {
+          "Preset": "SS",
+          "Ranks": [
+            [
+              { "Ability": "quick_off_mark", "Value": 90 }
+            ],
+            [
+              { "Ability": "top_speed", "Value": 90 },
+              { "Ability": "clean_first_touch", "Value": 92 }
+            ],
+            [
+              { "Ability": "stays_on_feet", "Value": 90 },
+              { "Ability": "finishes_chances", "Value": 85 }
+            ]
+          ],
+          "Skills": ["Double Touch", "First-time Shot", "One-touch Pass", "Long-range Shooting"],
+          "Body": {
+            "Bonus": "PaceAttacker",
+            "Allowance": "None"
+          },
+          "Bench": {
+            "Preset": "SS-Sub",
+            "PreferSuperSub": true,
+            "Changes": {
+              "finishes_chances": 90
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Position": "LWF",
+      "Builds": [
+        {
+          "Preset": "LWF-Pass",
+          "Ranks": [
+            [
+              { "Ability": "gets_into_space", "Value": 90 },
+              { "Ability": "quick_off_mark", "Value": 90 }
+            ],
+            [
+              { "Ability": "short_passing", "Value": 88 },
+              { "Ability": "clean_first_touch", "Value": 85 }
+            ],
+            [
+              { "Ability": "long_balls", "Value": 85 },
+              { "Ability": "top_speed", "Value": 88 }
+            ]
+          ],
+          "Skills": ["One-touch Pass", "Through Passing"],
+          "Body": {
+            "Bonus": "None",
+            "Allowance": "None"
+          },
+          "RateWeakFootPass": true,
+          "Bench": {
+            "Preset": "LWF-Pass-Sub",
+            "PreferSuperSub": true
+          }
+        }
+      ]
+    },
+    {
+      "Position": "RWF",
+      "SameAs": "LWF",
+      "Builds": [
+        {
+          "Preset": "RWF-Pass",
+          "Bench": {
+            "Preset": "RWF-Pass-Sub"
+          }
+        }
+      ]
+    },
+    {
+      "Position": "CF",
+      "Builds": [
+        {
+          "Preset": "CF-Drib",
+          "Ranks": [
+            [
+              { "Ability": "fast_on_ball", "Value": 90 },
+              { "Ability": "turns_tight", "Value": 90 }
+            ],
+            [
+              { "Ability": "stays_on_feet", "Value": 89 },
+              { "Ability": "quick_off_mark", "Value": 90 },
+              { "Ability": "finishes_chances", "Value": 90 },
+              { "Ability": "clean_first_touch", "Value": 88 }
+            ],
+            [
+              { "Ability": "top_speed", "Value": 88 },
+              { "Ability": "gets_into_space", "Value": 90 },
+              { "Ability": "curls_ball", "Value": 80 }
+            ]
+          ],
+          "Skills": ["Double Touch", "Sole Control", "First-time Shot", "Long Range Curler"],
+          "Body": {
+            "Bonus": "Dribbler",
+            "Allowance": "None"
+          },
+          "AlsoRated": ["strong_in_duels"],
+          "RateWeakFootTouch": true,
+          "Bench": {
+            "Preset": "CF-Drib-Sub",
+            "PreferSuperSub": true
+          }
+        }
+      ]
+    }
+  ]
+}

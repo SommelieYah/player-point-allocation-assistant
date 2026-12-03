@@ -45,7 +45,9 @@ public class BodyProfileTests : IDisposable
     }
 
     static string RoleWithCut(string profile) => RoleRegistry.All.First(r => r.BodyCutProfile == profile).Name;
-    static string RoleWithFit(string profile) => RoleRegistry.All.First(r => r.BodyFitProfile == profile).Name;
+    // Skips first-touch roles: their Fit reasons also carry the weak-foot first-touch note
+    static string RoleWithFit(string profile) =>
+        RoleRegistry.All.First(r => r.BodyFitProfile == profile && !r.ScoreWeakFootTouch).Name;
 
     static readonly Dictionary<string, int> AllFloors = new(StringComparer.OrdinalIgnoreCase)
     {

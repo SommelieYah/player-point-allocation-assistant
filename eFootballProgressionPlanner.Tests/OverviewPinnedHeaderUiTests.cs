@@ -86,15 +86,7 @@ public class OverviewPinnedHeaderUiTests
 
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3))
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(25);
-        }
-        Pump();
-        Assert.False(vm.IsBusy);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static string FixturesDir([CallerFilePath] string thisFile = "") =>

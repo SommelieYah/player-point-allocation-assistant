@@ -90,16 +90,24 @@ public class GameKnowledgeRulesTests : IDisposable
             Assert.Equal(90, ProgressionEngine.GetPriorityFloors(r, "S")["acceleration"]);   // eF2027 breakpoint (ledger S2)
             Assert.Equal("S", ProgressionEngine.GetAttrBand(r, "acceleration"));
         }
+        // Every acceleration target sits on the eF2027 breakpoint: above 90 each point is worth ~40% (S1),
+        // and the old 88 stride step is gone (S2), so 88 and 91+ have no basis. Raised 88 → 90 on 2026-11-29.
         Assert.All(RoleRegistry.All, r =>
             Assert.All(new[] { "S", "A", "B" }, b =>
-                Assert.True(ProgressionEngine.GetPriorityFloors(r.Name, b).GetValueOrDefault("acceleration") <= 90, $"{r.Name} {b}")));
+            {
+                var f = ProgressionEngine.GetPriorityFloors(r.Name, b);
+                if (f.TryGetValue("acceleration", out var v)) Assert.True(v == 90, $"{r.Name} {b}: acceleration {v}");
+            }));
         foreach (var r in new[] { "LWF-Cut", "SS", "AMF" })        // BC moved S → A (CF-Pace's BC was already B)
             Assert.Equal("A", ProgressionEngine.GetAttrBand(r, "ball_control"));
         // CF-Pace BC 86 in A since the Long Ball Counter tuning (first touch on long balls, 2026-11-07)
         Assert.Equal("A", ProgressionEngine.GetAttrBand("CF-Pace", "ball_control"));
         Assert.Equal(86, ProgressionEngine.GetPriorityFloors("CF-Pace", "A")["ball_control"]);
-        foreach (var r in new[] { "LWF-Cut", "SS", "CF-Pace" })
+        foreach (var r in new[] { "LWF-Cut", "SS" })
             Assert.Equal(90, ProgressionEngine.GetPriorityFloors(r, "A")["speed"]);
+        // CF-Pace: a runner in behind lives on top speed, so Speed 90 is core (A → S, 2026-11-25)
+        foreach (var r in new[] { "CF-Pace", "CF-Pace-Sub" })
+            Assert.Equal(90, ProgressionEngine.GetPriorityFloors(r, "S")["speed"]);
         foreach (var r in new[] { "CF-Pace-Sub", "CF-Trgt-Sub", "CF-Drib-Sub", "CF-Bal-Sub" })
             Assert.Equal(90, ProgressionEngine.GetP0Floors(r)["att_awareness"]);
         Assert.False(ProgressionEngine.GetP0Floors("GK").ContainsKey("jumping"));
@@ -122,7 +130,8 @@ public class GameKnowledgeRulesTests : IDisposable
     {
         Assert.DoesNotContain(RoleRegistry.All.SelectMany(r => r.RequiredSkills),
             s => s is "Flip Flap" or "Cut Behind & Turn" or "Fighting Spirit" or "Gamesmanship");
-        // Sole Control only on the slalom-dribbler CF (owner decision 2026-11-08: faster basic cut, eF2027 code read)
+        // Sole Control only on the slalom-dribbler CF (owner decision 2026-11-08: faster basic cut, eF2027 code read).
+        // Taken back off the dribbling wingers 2026-11-26: Amadeusz measured no effect (SOURCES_LEDGER K23)
         Assert.All(RoleRegistry.All.Where(r => r.RequiredSkills.Contains("Sole Control")),
             r => Assert.StartsWith("CF-Drib", r.Name));
         Assert.All(RoleRegistry.All, r => Assert.InRange(r.RequiredSkills.Length, 0, 4));

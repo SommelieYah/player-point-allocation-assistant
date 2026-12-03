@@ -44,8 +44,27 @@ public sealed class RoleDefinition
     /// <summary>Included in "Build all shortlists".</summary>
     public bool InShortlist { get; init; } = true;
 
-    /// <summary>Card must be usable at both CB and DMF (DMF-Pivot).</summary>
+    /// <summary>
+    /// A second position the card must also be able to play (Natural or Trainable there as well as at
+    /// <see cref="Position"/>), e.g. CB for a DMF who drops into the back line, or CMF for an AMF who
+    /// drops deeper. Null = only <see cref="Position"/>.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AlsoPlaysAt { get; init; }
+
+    /// <summary>
+    /// Old form of <see cref="AlsoPlaysAt"/> (before 30 Nov 2026): true meant "usable at both CB and DMF".
+    /// Still read from older role files; never written.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RequiresDualCbDmfAffinity { get; init; }
+
+    /// <summary>The second position the card must also play, from <see cref="AlsoPlaysAt"/> or the old CB+DMF flag.</summary>
+    [JsonIgnore]
+    public string? SecondPosition =>
+        !string.IsNullOrEmpty(AlsoPlaysAt) && AlsoPlaysAt != Position ? AlsoPlaysAt
+        : RequiresDualCbDmfAffinity ? (Position == "CB" ? "DMF" : "CB")
+        : null;
 
     /// <summary>S / A / B priority floors (in-match targets). Order is preserved and matters for weights.</summary>
     public RoleBands Floors { get; init; } = new();
@@ -77,9 +96,33 @@ public sealed class RoleDefinition
 
     /// <summary>
     /// Wide role that wants an inverted card (right-footed on the left, left-footed on the right),
-    /// e.g. cut-inside shooters curling across goal. A match adds a First 23 Fit bonus.
+    /// e.g. cut-inside shooters curling across goal. A card on its natural side has weak-foot points
+    /// taken off its scored Finishing and Curl (<c>ProgressionEngine.WeakFootPenalty</c>).
     /// </summary>
     public bool PreferInvertedFoot { get; init; }
+
+    /// <summary>
+    /// First-touch role: the card's weak-foot first touch counts in the score. Ball Control loses weak-foot
+    /// points on every weak-foot touch (<c>ProgressionEngine.WeakFootTouchPenalty</c>), so a card that traps
+    /// badly on one side ranks lower. Scoring only.
+    /// </summary>
+    public bool ScoreWeakFootTouch { get; init; }
+
+    /// <summary>
+    /// Passing role: the card's weak-foot passing counts in the score. Low Pass loses weak-foot points on
+    /// every weak-foot pass (<c>ProgressionEngine.WeakFootPassPenalty</c>), so a two-footed passer ranks
+    /// higher. Scoring only.
+    /// </summary>
+    public bool ScoreWeakFootPass { get; init; }
+
+    /// <summary>
+    /// Scored, not trained: attributes that count in the score at the A-band weight, point for point
+    /// (no target, no shortfall penalty), but that the planner never buys a category for. For stats a
+    /// card mostly brings with it, e.g. Physical Contact on a dribbler: training it through Aerial costs
+    /// many points for little, but a card that already has it should rank higher. An attribute that is
+    /// also an S/A/B floor counts at that band instead. Scoring only.
+    /// </summary>
+    public string[] RatedStats { get; init; } = System.Array.Empty<string>();
 
     /// <summary>Skills flagged "Missing Core Skill" in the allocation diagnostics.</summary>
     public string[] CoreSkills { get; init; } = System.Array.Empty<string>();

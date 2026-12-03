@@ -43,7 +43,8 @@ public class StrictBandStageTests
         p.SetAttr("acceleration", 91);
         p.SetAttr("att_awareness", 90);
         p.SetAttr("finishing", 90);
-        p.SetAttr("speed", 70);
+        p.SetAttr("speed", 90);            // S since 2026-11-25
+        p.SetAttr("ball_control", 70);     // A open
         string stage = ProgressionEngine.GetProfileStage(p, p, "CF-Pace");
         Assert.Equal("A", stage);
         var credit = ProgressionEngine.GetCreditBands(p, p, "CF-Pace");
@@ -60,7 +61,8 @@ public class StrictBandStageTests
         p.SetAttr("att_awareness", 90);
         p.SetAttr("finishing", 90);
         p.SetAttr("speed", 90);
-        // CF-Pace A since 2026-11-07: Speed 90, Ball Control 86, Dribbling 85 — closed; B (PC 80) open
+        // CF-Pace S: awareness, finishing, acceleration, speed 90 (speed A → S 2026-11-25);
+        // A: Ball Control 86, Dribbling 85 — closed; B (PC 80) open
         p.SetAttr("ball_control", 88);
         p.SetAttr("dribbling", 88);
         p.SetAttr("physical_contact", 70);
@@ -90,6 +92,8 @@ public class StrictBandStageTests
         p.SetAttr("acceleration", 91);
         p.SetAttr("att_awareness", 90);
         p.SetAttr("finishing", 90);
+        Assert.Equal(1, ProgressionEngine.OpenFloorCount(p, "CF-Pace", "S"));   // speed still open
+        p.SetAttr("speed", 90);
         Assert.Equal(0, ProgressionEngine.OpenFloorCount(p, "CF-Pace", "S"));
     }
 
@@ -100,8 +104,8 @@ public class StrictBandStageTests
         // Only S open — Dexterity should get positive closed for accel/awareness
         double closed = ProgressionEngine.CategoryProfileGapClosed(p, "CF-Pace", "Dexterity", p);
         Assert.True(closed > 0, "Dexterity should close S floors");
-        // LBS only helps speed (A) — should be 0 while stage is S
-        double lbs = ProgressionEngine.CategoryProfileGapClosed(p, "CF-Pace", "LBS", p);
-        Assert.True(lbs <= 1e-12, "LBS must not earn yield for A-band speed during strict S");
+        // Dribbling only helps Ball Control / Dribbling (A) — should be 0 while stage is S
+        double drib = ProgressionEngine.CategoryProfileGapClosed(p, "CF-Pace", "Dribbling", p);
+        Assert.True(drib <= 1e-12, "Dribbling must not earn yield for A-band floors during strict S");
     }
 }

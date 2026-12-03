@@ -1,118 +1,305 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!--
-    Slate palette (2026-11-09 visual pass): soft blue-grey surfaces, one lime accent for
-    interactive state (selection, checked toggles, active tab/nav, sorted header, focus).
-    Semantic blue (Trainable, "met" stats, tactical skills, player B) uses the Info family, not the accent.
-    Diag red/green/amber reserved for scanner/status. Change colours here, not in the views.
+    Slate palette, Dark and Light (2026-11-30). Dark: soft blue-grey surfaces, one lime accent for
+    interactive state (selection, checked toggles, active tab/nav, sorted header, focus). Light: blue-grey
+    shades (no white surfaces), the accent is a deep olive so it reads as text on light grey, with light text
+    on its fills. Semantic blue (Trainable, "met" stats, tactical skills, player B) uses the Info family;
+    diag red/green/amber are for scanner/status. Every colour a view uses lives here, in both sections,
+    with the same keys: views reference them with DynamicResource so a theme switch reaches them.
+    The Tint* / Text* / Border* / Red400… keys replace colours that used to be hard-coded in
+    MainWindow.axaml (their Dark values are the old literals). Change colours here, not in the views.
   -->
-
-  <!-- Core palette -->
-  <Color x:Key="BackgroundPrimary">#13151D</Color>
-  <Color x:Key="BackgroundSecondary">#171922</Color>
-  <Color x:Key="BackgroundTertiary">#1B1E29</Color>
-  <Color x:Key="AccentColor">#C6F135</Color>
-  <Color x:Key="TextPrimary">#E4E4E7</Color>
-  <Color x:Key="TextMuted">#A1A1AA</Color>
-  <Color x:Key="TextFaint">#8F8F98</Color>
-  <Color x:Key="BorderColor">#262A36</Color>
-
-  <SolidColorBrush x:Key="Brush.BackgroundPrimary" Color="{StaticResource BackgroundPrimary}" />
-  <SolidColorBrush x:Key="Brush.BackgroundSecondary" Color="{StaticResource BackgroundSecondary}" />
-  <SolidColorBrush x:Key="Brush.BackgroundTertiary" Color="{StaticResource BackgroundTertiary}" />
-  <SolidColorBrush x:Key="Brush.AccentColor" Color="{StaticResource AccentColor}" />
-  <SolidColorBrush x:Key="Brush.TextPrimary" Color="{StaticResource TextPrimary}" />
-  <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource TextMuted}" />
-  <!-- Small captions / labels: never dimmer than this -->
-  <SolidColorBrush x:Key="Brush.TextFaint" Color="{StaticResource TextFaint}" />
-  <SolidColorBrush x:Key="Brush.BorderColor" Color="{StaticResource BorderColor}" />
-
-  <!-- Accent family (lime): interactive state only; dark text on lime fills -->
-  <Color x:Key="Color.Accent">#C6F135</Color>
-  <Color x:Key="Color.AccentHover">#D4F75E</Color>
-  <Color x:Key="Color.AccentMuted">#DCF98A</Color>
-
-  <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
-  <SolidColorBrush x:Key="Brush.AccentHover" Color="{StaticResource Color.AccentHover}" />
-  <SolidColorBrush x:Key="Brush.AccentSoft" Color="#1FC6F135" />
-  <SolidColorBrush x:Key="Brush.AccentBorder" Color="#99C6F135" />
-  <SolidColorBrush x:Key="Brush.AccentMuted" Color="{StaticResource Color.AccentMuted}" />
-  <!-- Selected grid row: ~12% lime over the row -->
-  <SolidColorBrush x:Key="Brush.Selection" Color="#1FC6F135" />
-  <SolidColorBrush x:Key="Brush.SelectionHover" Color="#2BC6F135" />
-  <SolidColorBrush x:Key="Brush.TextOnAccent" Color="#13151D" />
-
-  <!-- Info family (blue): semantic, not interactive — Trainable, stat met, tactical skills, player B -->
-  <Color x:Key="Color.Info">#60A5FA</Color>
-  <SolidColorBrush x:Key="Brush.Info" Color="{StaticResource Color.Info}" />
-  <SolidColorBrush x:Key="Brush.InfoStrong" Color="#3B82F6" />
-  <SolidColorBrush x:Key="Brush.InfoSoft" Color="#263B82F6" />
-  <SolidColorBrush x:Key="Brush.InfoBorder" Color="#9960A5FA" />
-  <SolidColorBrush x:Key="Brush.InfoText" Color="#BFDBFE" />
-
-  <!-- Fluent accent (checkboxes, accent buttons, sliders, focus) follows the lime accent -->
-  <Color x:Key="SystemAccentColor">#C6F135</Color>
-  <Color x:Key="SystemAccentColorLight1">#D2F45E</Color>
-  <Color x:Key="SystemAccentColorLight2">#DCF78A</Color>
-  <Color x:Key="SystemAccentColorLight3">#E8FAB4</Color>
-  <Color x:Key="SystemAccentColorDark1">#A8D020</Color>
-  <Color x:Key="SystemAccentColorDark2">#8AAE12</Color>
-  <Color x:Key="SystemAccentColorDark3">#6C8A08</Color>
-  <!-- Dark tick on the lime checkbox fill -->
-  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#13151D" />
-  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#13151D" />
-  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#13151D" />
-
-  <!-- Surfaces -->
-  <SolidColorBrush x:Key="Brush.Panel" Color="{StaticResource BackgroundSecondary}" />
-  <SolidColorBrush x:Key="Brush.PanelElevated" Color="{StaticResource BackgroundTertiary}" />
-  <SolidColorBrush x:Key="Brush.PanelBorder" Color="{StaticResource BorderColor}" />
-  <SolidColorBrush x:Key="Brush.HeaderStrip" Color="{StaticResource BackgroundSecondary}" />
-  <SolidColorBrush x:Key="Brush.Muted" Color="{StaticResource TextMuted}" />
-  <SolidColorBrush x:Key="Brush.MutedFill" Color="#12FFFFFF" />
-  <!-- Grid rows: subtle zebra over BackgroundPrimary; hover a step lighter -->
-  <SolidColorBrush x:Key="Brush.RowAlt" Color="{StaticResource BackgroundTertiary}" />
-  <SolidColorBrush x:Key="Brush.RowHover" Color="#232736" />
-
-  <!-- Tooltips -->
-  <SolidColorBrush x:Key="Brush.ToolTipBackground" Color="#1F2230" />
-  <SolidColorBrush x:Key="Brush.ToolTipBorder" Color="#343A4A" />
-
-  <!-- Non-diagnostic status -->
-  <SolidColorBrush x:Key="Brush.Warning" Color="#FACC15" />
-  <SolidColorBrush x:Key="Brush.WarningSoft" Color="#33FACC15" />
-  <SolidColorBrush x:Key="Brush.RowNew" Color="#18F59E0B" />
-  <SolidColorBrush x:Key="Brush.RowTrainable" Color="#183B82F6" />
-
-  <!-- Starter / sub row tints (soft, not loud) -->
-  <SolidColorBrush x:Key="Brush.RowStarter" Color="#145B7C9A" />
-  <SolidColorBrush x:Key="Brush.RowSub" Color="#147A6E8A" />
-
-  <!-- Diagnostic only -->
-  <!-- Good #4ADE80 / bad #F87171 / warning #FACC15 -->
-  <Color x:Key="Color.DiagRed">#F87171</Color>
-  <Color x:Key="Color.DiagGreen">#4ADE80</Color>
-  <SolidColorBrush x:Key="Brush.DiagRed" Color="{StaticResource Color.DiagRed}" />
-  <SolidColorBrush x:Key="Brush.DiagRedSoft" Color="#2EF87171" />
-  <SolidColorBrush x:Key="Brush.DiagRedBorder" Color="#FCA5A5" />
-  <SolidColorBrush x:Key="Brush.DiagGreen" Color="{StaticResource Color.DiagGreen}" />
-  <SolidColorBrush x:Key="Brush.DiagGreenSoft" Color="#264ADE80" />
-  <SolidColorBrush x:Key="Brush.DiagGreenBorder" Color="#86EFAC" />
-  <SolidColorBrush x:Key="Brush.DiagAmber" Color="#FACC15" />
-  <SolidColorBrush x:Key="Brush.DiagAmberSoft" Color="#2EFACC15" />
-  <SolidColorBrush x:Key="Brush.DiagAmberBorder" Color="#FDE047" />
-
-  <!-- Legacy aliases -->
-  <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.DiagRed}" />
-  <SolidColorBrush x:Key="Brush.DangerSoft" Color="#2EF87171" />
-  <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.DiagGreen}" />
-  <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#264ADE80" />
-  <SolidColorBrush x:Key="Brush.StatBelow" Color="{StaticResource Color.DiagRed}" />
-  <SolidColorBrush x:Key="Brush.StatBelowFill" Color="#2EF87171" />
-  <SolidColorBrush x:Key="Brush.StatMet" Color="{StaticResource Color.DiagGreen}" />
-  <SolidColorBrush x:Key="Brush.StatMetFill" Color="#264ADE80" />
-  <SolidColorBrush x:Key="Brush.StatOver" Color="{StaticResource Color.Info}" />
-  <SolidColorBrush x:Key="Brush.StatOverFill" Color="#263B82F6" />
-  <SolidColorBrush x:Key="Brush.StatNone" Color="{StaticResource TextMuted}" />
-  <SolidColorBrush x:Key="Brush.StatNoneFill" Color="#12FFFFFF" />
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="BackgroundPrimary">#13151D</Color>
+      <Color x:Key="BackgroundSecondary">#171922</Color>
+      <Color x:Key="BackgroundTertiary">#1B1E29</Color>
+      <Color x:Key="AccentColor">#C6F135</Color>
+      <Color x:Key="TextPrimary">#E4E4E7</Color>
+      <Color x:Key="TextMuted">#A1A1AA</Color>
+      <Color x:Key="TextFaint">#8F8F98</Color>
+      <Color x:Key="BorderColor">#262A36</Color>
+      <Color x:Key="Color.Accent">#C6F135</Color>
+      <Color x:Key="Color.AccentHover">#D4F75E</Color>
+      <Color x:Key="Color.AccentMuted">#DCF98A</Color>
+      <Color x:Key="Color.Info">#60A5FA</Color>
+      <Color x:Key="SystemAccentColor">#C6F135</Color>
+      <Color x:Key="SystemAccentColorLight1">#D2F45E</Color>
+      <Color x:Key="SystemAccentColorLight2">#DCF78A</Color>
+      <Color x:Key="SystemAccentColorLight3">#E8FAB4</Color>
+      <Color x:Key="SystemAccentColorDark1">#A8D020</Color>
+      <Color x:Key="SystemAccentColorDark2">#8AAE12</Color>
+      <Color x:Key="SystemAccentColorDark3">#6C8A08</Color>
+      <Color x:Key="Color.RowHover">#232736</Color>
+      <Color x:Key="Color.ToolTipBackground">#1F2230</Color>
+      <Color x:Key="Color.DiagRed">#F87171</Color>
+      <Color x:Key="Color.DiagGreen">#4ADE80</Color>
+      <SolidColorBrush x:Key="Brush.BackgroundPrimary" Color="#13151D" />
+      <SolidColorBrush x:Key="Brush.BackgroundSecondary" Color="#171922" />
+      <SolidColorBrush x:Key="Brush.BackgroundTertiary" Color="#1B1E29" />
+      <SolidColorBrush x:Key="Brush.AccentColor" Color="#C6F135" />
+      <SolidColorBrush x:Key="Brush.TextPrimary" Color="#E4E4E7" />
+      <SolidColorBrush x:Key="Brush.TextMuted" Color="#A1A1AA" />
+      <SolidColorBrush x:Key="Brush.TextFaint" Color="#8F8F98" />
+      <SolidColorBrush x:Key="Brush.BorderColor" Color="#262A36" />
+      <SolidColorBrush x:Key="Brush.Accent" Color="#C6F135" />
+      <SolidColorBrush x:Key="Brush.AccentHover" Color="#D4F75E" />
+      <SolidColorBrush x:Key="Brush.AccentMuted" Color="#DCF98A" />
+      <SolidColorBrush x:Key="Brush.Info" Color="#60A5FA" />
+      <SolidColorBrush x:Key="Brush.Panel" Color="#171922" />
+      <SolidColorBrush x:Key="Brush.PanelElevated" Color="#1B1E29" />
+      <SolidColorBrush x:Key="Brush.PanelBorder" Color="#262A36" />
+      <SolidColorBrush x:Key="Brush.HeaderStrip" Color="#171922" />
+      <SolidColorBrush x:Key="Brush.Muted" Color="#A1A1AA" />
+      <SolidColorBrush x:Key="Brush.RowAlt" Color="#1B1E29" />
+      <SolidColorBrush x:Key="Brush.RowHover" Color="#232736" />
+      <SolidColorBrush x:Key="Brush.ToolTipBackground" Color="#1F2230" />
+      <SolidColorBrush x:Key="Brush.DiagRed" Color="#F87171" />
+      <SolidColorBrush x:Key="Brush.DiagGreen" Color="#4ADE80" />
+      <SolidColorBrush x:Key="Brush.Danger" Color="#F87171" />
+      <SolidColorBrush x:Key="Brush.Success" Color="#4ADE80" />
+      <SolidColorBrush x:Key="Brush.StatBelow" Color="#F87171" />
+      <SolidColorBrush x:Key="Brush.StatMet" Color="#4ADE80" />
+      <SolidColorBrush x:Key="Brush.StatOver" Color="#60A5FA" />
+      <SolidColorBrush x:Key="Brush.StatNone" Color="#A1A1AA" />
+      <SolidColorBrush x:Key="Brush.AccentSoft" Color="#1FC6F135" />
+      <SolidColorBrush x:Key="Brush.AccentBorder" Color="#99C6F135" />
+      <SolidColorBrush x:Key="Brush.Selection" Color="#1FC6F135" />
+      <SolidColorBrush x:Key="Brush.SelectionHover" Color="#2BC6F135" />
+      <SolidColorBrush x:Key="Brush.TextOnAccent" Color="#13151D" />
+      <SolidColorBrush x:Key="Brush.InfoStrong" Color="#3B82F6" />
+      <SolidColorBrush x:Key="Brush.InfoSoft" Color="#263B82F6" />
+      <SolidColorBrush x:Key="Brush.InfoBorder" Color="#9960A5FA" />
+      <SolidColorBrush x:Key="Brush.InfoText" Color="#BFDBFE" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#13151D" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#13151D" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#13151D" />
+      <SolidColorBrush x:Key="Brush.MutedFill" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="Brush.ToolTipBorder" Color="#343A4A" />
+      <SolidColorBrush x:Key="Brush.Warning" Color="#FACC15" />
+      <SolidColorBrush x:Key="Brush.WarningSoft" Color="#33FACC15" />
+      <SolidColorBrush x:Key="Brush.RowNew" Color="#18F59E0B" />
+      <SolidColorBrush x:Key="Brush.RowTrainable" Color="#183B82F6" />
+      <!-- First 23: blue XI, cool grey bench; New / Trainable show as a solid left-edge stripe there -->
+      <SolidColorBrush x:Key="Brush.RowStarter" Color="#2E3D8BC4" />
+      <SolidColorBrush x:Key="Brush.RowSub" Color="#2E94A3B8" />
+      <SolidColorBrush x:Key="Brush.RowBenchDivider" Color="#94A3B8" />
+      <SolidColorBrush x:Key="Brush.RowNewEdge" Color="#F59E0B" />
+      <SolidColorBrush x:Key="Brush.RowTrainableEdge" Color="#60A5FA" />
+      <SolidColorBrush x:Key="Brush.DiagRedSoft" Color="#2EF87171" />
+      <SolidColorBrush x:Key="Brush.DiagRedBorder" Color="#FCA5A5" />
+      <SolidColorBrush x:Key="Brush.DiagGreenSoft" Color="#264ADE80" />
+      <SolidColorBrush x:Key="Brush.DiagGreenBorder" Color="#86EFAC" />
+      <SolidColorBrush x:Key="Brush.DiagAmber" Color="#FACC15" />
+      <SolidColorBrush x:Key="Brush.DiagAmberSoft" Color="#2EFACC15" />
+      <SolidColorBrush x:Key="Brush.DiagAmberBorder" Color="#FDE047" />
+      <SolidColorBrush x:Key="Brush.DangerSoft" Color="#2EF87171" />
+      <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#264ADE80" />
+      <SolidColorBrush x:Key="Brush.StatBelowFill" Color="#2EF87171" />
+      <SolidColorBrush x:Key="Brush.StatMetFill" Color="#264ADE80" />
+      <SolidColorBrush x:Key="Brush.StatOverFill" Color="#263B82F6" />
+      <SolidColorBrush x:Key="Brush.StatNoneFill" Color="#12FFFFFF" />
+      <SolidColorBrush x:Key="Brush.TextStrong" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Brush.TextOnWarm" Color="#13151D" />
+      <SolidColorBrush x:Key="Brush.Toast" Color="#E0222222" />
+      <SolidColorBrush x:Key="Brush.EmptyOverlay" Color="#CC111111" />
+      <SolidColorBrush x:Key="Brush.Tint08" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint09" Color="#18FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint12" Color="#20FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint13" Color="#22FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint16" Color="#28FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint19" Color="#30FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint25" Color="#40FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint27" Color="#45FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint44" Color="#70FFFFFF" />
+      <SolidColorBrush x:Key="Brush.Tint50" Color="#80FFFFFF" />
+      <SolidColorBrush x:Key="Brush.HoverFill" Color="#232736" />
+      <SolidColorBrush x:Key="Brush.ControlFill" Color="#2A2F3D" />
+      <SolidColorBrush x:Key="Brush.BorderStrong" Color="#343A4A" />
+      <SolidColorBrush x:Key="Brush.BorderStronger" Color="#3A4050" />
+      <SolidColorBrush x:Key="Brush.BorderSoft2" Color="#2F3442" />
+      <SolidColorBrush x:Key="Brush.BorderSoft3" Color="#2A3340" />
+      <SolidColorBrush x:Key="Brush.BorderSlate" Color="#3F4B5A" />
+      <SolidColorBrush x:Key="Brush.DangerPanel" Color="#3A1F24" />
+      <SolidColorBrush x:Key="Brush.TextBlue300" Color="#93C5FD" />
+      <SolidColorBrush x:Key="Brush.TextBlue200" Color="#BFDBFE" />
+      <SolidColorBrush x:Key="Brush.TextRed200" Color="#FECACA" />
+      <SolidColorBrush x:Key="Brush.TextRed300" Color="#FCA5A5" />
+      <SolidColorBrush x:Key="Brush.TextGreen200" Color="#BBF7D0" />
+      <SolidColorBrush x:Key="Brush.TextGreen300" Color="#86EFAC" />
+      <SolidColorBrush x:Key="Brush.TextEmerald200" Color="#A7F3D0" />
+      <SolidColorBrush x:Key="Brush.TextIndigo300" Color="#A5B4FC" />
+      <SolidColorBrush x:Key="Brush.TextGray200" Color="#E5E7EB" />
+      <SolidColorBrush x:Key="Brush.TextGray300" Color="#D1D5DB" />
+      <SolidColorBrush x:Key="Brush.TextSand" Color="#E8D5A8" />
+      <SolidColorBrush x:Key="Brush.TextGold" Color="#F0C060" />
+      <SolidColorBrush x:Key="Brush.TextAmber300" Color="#FCD34D" />
+      <SolidColorBrush x:Key="Brush.TextMauve" Color="#A89BB0" />
+      <SolidColorBrush x:Key="Brush.TextSteel1" Color="#9AABB8" />
+      <SolidColorBrush x:Key="Brush.TextSteel2" Color="#8BA3B8" />
+      <SolidColorBrush x:Key="Brush.Red400" Color="#F87171" />
+      <SolidColorBrush x:Key="Brush.Green400" Color="#4ADE80" />
+      <SolidColorBrush x:Key="Brush.Emerald400" Color="#34D399" />
+      <SolidColorBrush x:Key="Brush.Blue400" Color="#60A5FA" />
+      <SolidColorBrush x:Key="Brush.Blue500" Color="#3B82F6" />
+      <SolidColorBrush x:Key="Brush.Green500" Color="#22C55E" />
+      <SolidColorBrush x:Key="Brush.Red500" Color="#EF4444" />
+      <SolidColorBrush x:Key="Brush.Amber500" Color="#F59E0B" />
+      <SolidColorBrush x:Key="Brush.FillGreenDark" Color="#14532D" />
+      <SolidColorBrush x:Key="Brush.FillBlueDark" Color="#1E3A5F" />
+      <SolidColorBrush x:Key="Brush.Tint05" Color="#0CFFFFFF" />
+      <SolidColorBrush x:Key="Brush.FillNeutralDark" Color="#161B22" />
+      <SolidColorBrush x:Key="Brush.FillBlueDeep" Color="#132033" />
+      <SolidColorBrush x:Key="Brush.FillBlue2" Color="#1A2A40" />
+      <SolidColorBrush x:Key="Brush.FillGreen2" Color="#143226" />
+      <SolidColorBrush x:Key="Brush.FillSlate" Color="#1C2430" />
+      <SolidColorBrush x:Key="Brush.Tint04" Color="#0AFFFFFF" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="BackgroundPrimary">#DADEE5</Color>
+      <Color x:Key="BackgroundSecondary">#E3E6EB</Color>
+      <Color x:Key="BackgroundTertiary">#ECEEF2</Color>
+      <Color x:Key="AccentColor">#436200</Color>
+      <Color x:Key="TextPrimary">#1B1F2A</Color>
+      <Color x:Key="TextMuted">#3E4453</Color>
+      <Color x:Key="TextFaint">#4D5366</Color>
+      <Color x:Key="BorderColor">#C3C8D2</Color>
+      <Color x:Key="Color.Accent">#436200</Color>
+      <Color x:Key="Color.AccentHover">#507400</Color>
+      <Color x:Key="Color.AccentMuted">#5E8700</Color>
+      <Color x:Key="Color.Info">#1C48CC</Color>
+      <Color x:Key="SystemAccentColor">#436200</Color>
+      <Color x:Key="SystemAccentColorLight1">#557A00</Color>
+      <Color x:Key="SystemAccentColorLight2">#6A9200</Color>
+      <Color x:Key="SystemAccentColorLight3">#82AB10</Color>
+      <Color x:Key="SystemAccentColorDark1">#3A5400</Color>
+      <Color x:Key="SystemAccentColorDark2">#304600</Color>
+      <Color x:Key="SystemAccentColorDark3">#263800</Color>
+      <Color x:Key="Color.RowHover">#CDD2DB</Color>
+      <Color x:Key="Color.ToolTipBackground">#F1F2F5</Color>
+      <Color x:Key="Color.DiagRed">#9F1A1A</Color>
+      <Color x:Key="Color.DiagGreen">#166534</Color>
+      <SolidColorBrush x:Key="Brush.BackgroundPrimary" Color="#DADEE5" />
+      <SolidColorBrush x:Key="Brush.BackgroundSecondary" Color="#E3E6EB" />
+      <SolidColorBrush x:Key="Brush.BackgroundTertiary" Color="#ECEEF2" />
+      <SolidColorBrush x:Key="Brush.AccentColor" Color="#436200" />
+      <SolidColorBrush x:Key="Brush.TextPrimary" Color="#1B1F2A" />
+      <SolidColorBrush x:Key="Brush.TextMuted" Color="#3E4453" />
+      <SolidColorBrush x:Key="Brush.TextFaint" Color="#4D5366" />
+      <SolidColorBrush x:Key="Brush.BorderColor" Color="#C3C8D2" />
+      <SolidColorBrush x:Key="Brush.Accent" Color="#436200" />
+      <SolidColorBrush x:Key="Brush.AccentHover" Color="#507400" />
+      <SolidColorBrush x:Key="Brush.AccentMuted" Color="#5E8700" />
+      <SolidColorBrush x:Key="Brush.Info" Color="#1C48CC" />
+      <SolidColorBrush x:Key="Brush.Panel" Color="#E3E6EB" />
+      <SolidColorBrush x:Key="Brush.PanelElevated" Color="#ECEEF2" />
+      <SolidColorBrush x:Key="Brush.PanelBorder" Color="#C3C8D2" />
+      <SolidColorBrush x:Key="Brush.HeaderStrip" Color="#E3E6EB" />
+      <SolidColorBrush x:Key="Brush.Muted" Color="#3E4453" />
+      <SolidColorBrush x:Key="Brush.RowAlt" Color="#ECEEF2" />
+      <SolidColorBrush x:Key="Brush.RowHover" Color="#CDD2DB" />
+      <SolidColorBrush x:Key="Brush.ToolTipBackground" Color="#F1F2F5" />
+      <SolidColorBrush x:Key="Brush.DiagRed" Color="#9F1A1A" />
+      <SolidColorBrush x:Key="Brush.DiagGreen" Color="#166534" />
+      <SolidColorBrush x:Key="Brush.Danger" Color="#9F1A1A" />
+      <SolidColorBrush x:Key="Brush.Success" Color="#166534" />
+      <SolidColorBrush x:Key="Brush.StatBelow" Color="#9F1A1A" />
+      <SolidColorBrush x:Key="Brush.StatMet" Color="#166534" />
+      <SolidColorBrush x:Key="Brush.StatOver" Color="#1C48CC" />
+      <SolidColorBrush x:Key="Brush.StatNone" Color="#3E4453" />
+      <SolidColorBrush x:Key="Brush.AccentSoft" Color="#24436200" />
+      <SolidColorBrush x:Key="Brush.AccentBorder" Color="#99436200" />
+      <SolidColorBrush x:Key="Brush.Selection" Color="#24436200" />
+      <SolidColorBrush x:Key="Brush.SelectionHover" Color="#33436200" />
+      <SolidColorBrush x:Key="Brush.TextOnAccent" Color="#F3F5F8" />
+      <SolidColorBrush x:Key="Brush.InfoStrong" Color="#1E40AF" />
+      <SolidColorBrush x:Key="Brush.InfoSoft" Color="#261D4ED8" />
+      <SolidColorBrush x:Key="Brush.InfoBorder" Color="#991D4ED8" />
+      <SolidColorBrush x:Key="Brush.InfoText" Color="#1E3A8A" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#F3F5F8" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#F3F5F8" />
+      <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#F3F5F8" />
+      <SolidColorBrush x:Key="Brush.MutedFill" Color="#1220263A" />
+      <SolidColorBrush x:Key="Brush.ToolTipBorder" Color="#B5BBC7" />
+      <SolidColorBrush x:Key="Brush.Warning" Color="#854D0E" />
+      <SolidColorBrush x:Key="Brush.WarningSoft" Color="#33CA8A04" />
+      <SolidColorBrush x:Key="Brush.RowNew" Color="#22F59E0B" />
+      <SolidColorBrush x:Key="Brush.RowTrainable" Color="#203B82F6" />
+      <!-- First 23: blue XI, cool grey bench; New / Trainable show as a solid left-edge stripe there -->
+      <SolidColorBrush x:Key="Brush.RowStarter" Color="#283B7BC4" />
+      <SolidColorBrush x:Key="Brush.RowSub" Color="#3364748B" />
+      <SolidColorBrush x:Key="Brush.RowBenchDivider" Color="#475569" />
+      <SolidColorBrush x:Key="Brush.RowNewEdge" Color="#B45309" />
+      <SolidColorBrush x:Key="Brush.RowTrainableEdge" Color="#1C48CC" />
+      <SolidColorBrush x:Key="Brush.DiagRedSoft" Color="#26DC2626" />
+      <SolidColorBrush x:Key="Brush.DiagRedBorder" Color="#DC2626" />
+      <SolidColorBrush x:Key="Brush.DiagGreenSoft" Color="#2616A34A" />
+      <SolidColorBrush x:Key="Brush.DiagGreenBorder" Color="#16A34A" />
+      <SolidColorBrush x:Key="Brush.DiagAmber" Color="#854D0E" />
+      <SolidColorBrush x:Key="Brush.DiagAmberSoft" Color="#2ECA8A04" />
+      <SolidColorBrush x:Key="Brush.DiagAmberBorder" Color="#CA8A04" />
+      <SolidColorBrush x:Key="Brush.DangerSoft" Color="#26DC2626" />
+      <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#2616A34A" />
+      <SolidColorBrush x:Key="Brush.StatBelowFill" Color="#26DC2626" />
+      <SolidColorBrush x:Key="Brush.StatMetFill" Color="#2616A34A" />
+      <SolidColorBrush x:Key="Brush.StatOverFill" Color="#261D4ED8" />
+      <SolidColorBrush x:Key="Brush.StatNoneFill" Color="#1220263A" />
+      <SolidColorBrush x:Key="Brush.TextStrong" Color="#11141C" />
+      <SolidColorBrush x:Key="Brush.TextOnWarm" Color="#13151D" />
+      <SolidColorBrush x:Key="Brush.Toast" Color="#F2E7E9EE" />
+      <SolidColorBrush x:Key="Brush.EmptyOverlay" Color="#D9DADEE5" />
+      <SolidColorBrush x:Key="Brush.Tint08" Color="#0F20263A" />
+      <SolidColorBrush x:Key="Brush.Tint09" Color="#1220263A" />
+      <SolidColorBrush x:Key="Brush.Tint12" Color="#1820263A" />
+      <SolidColorBrush x:Key="Brush.Tint13" Color="#1A20263A" />
+      <SolidColorBrush x:Key="Brush.Tint16" Color="#1F20263A" />
+      <SolidColorBrush x:Key="Brush.Tint19" Color="#2520263A" />
+      <SolidColorBrush x:Key="Brush.Tint25" Color="#3020263A" />
+      <SolidColorBrush x:Key="Brush.Tint27" Color="#3420263A" />
+      <SolidColorBrush x:Key="Brush.Tint44" Color="#5520263A" />
+      <SolidColorBrush x:Key="Brush.Tint50" Color="#6020263A" />
+      <SolidColorBrush x:Key="Brush.HoverFill" Color="#CDD2DB" />
+      <SolidColorBrush x:Key="Brush.ControlFill" Color="#D0D4DC" />
+      <SolidColorBrush x:Key="Brush.BorderStrong" Color="#B6BCC8" />
+      <SolidColorBrush x:Key="Brush.BorderStronger" Color="#AEB4C1" />
+      <SolidColorBrush x:Key="Brush.BorderSoft2" Color="#BEC4CF" />
+      <SolidColorBrush x:Key="Brush.BorderSoft3" Color="#C2C8D2" />
+      <SolidColorBrush x:Key="Brush.BorderSlate" Color="#A6AEBB" />
+      <SolidColorBrush x:Key="Brush.DangerPanel" Color="#F2D7DA" />
+      <SolidColorBrush x:Key="Brush.TextBlue300" Color="#1D4ED8" />
+      <SolidColorBrush x:Key="Brush.TextBlue200" Color="#1E40AF" />
+      <SolidColorBrush x:Key="Brush.TextRed200" Color="#991B1B" />
+      <SolidColorBrush x:Key="Brush.TextRed300" Color="#B91C1C" />
+      <SolidColorBrush x:Key="Brush.TextGreen200" Color="#166534" />
+      <SolidColorBrush x:Key="Brush.TextGreen300" Color="#166534" />
+      <SolidColorBrush x:Key="Brush.TextEmerald200" Color="#065F46" />
+      <SolidColorBrush x:Key="Brush.TextIndigo300" Color="#3730A3" />
+      <SolidColorBrush x:Key="Brush.TextGray200" Color="#1F2937" />
+      <SolidColorBrush x:Key="Brush.TextGray300" Color="#374151" />
+      <SolidColorBrush x:Key="Brush.TextSand" Color="#6B4E0F" />
+      <SolidColorBrush x:Key="Brush.TextGold" Color="#7A5600" />
+      <SolidColorBrush x:Key="Brush.TextAmber300" Color="#854D0E" />
+      <SolidColorBrush x:Key="Brush.TextMauve" Color="#56495F" />
+      <SolidColorBrush x:Key="Brush.TextSteel1" Color="#45566A" />
+      <SolidColorBrush x:Key="Brush.TextSteel2" Color="#3D5268" />
+      <SolidColorBrush x:Key="Brush.Red400" Color="#C42B2B" />
+      <SolidColorBrush x:Key="Brush.Green400" Color="#166534" />
+      <SolidColorBrush x:Key="Brush.Emerald400" Color="#047857" />
+      <SolidColorBrush x:Key="Brush.Blue400" Color="#2563EB" />
+      <SolidColorBrush x:Key="Brush.Blue500" Color="#2563EB" />
+      <SolidColorBrush x:Key="Brush.Green500" Color="#16A34A" />
+      <SolidColorBrush x:Key="Brush.Red500" Color="#DC2626" />
+      <SolidColorBrush x:Key="Brush.Amber500" Color="#B45309" />
+      <SolidColorBrush x:Key="Brush.FillGreenDark" Color="#CDEBD6" />
+      <SolidColorBrush x:Key="Brush.FillBlueDark" Color="#D3E0F2" />
+      <SolidColorBrush x:Key="Brush.Tint05" Color="#0A20263A" />
+      <SolidColorBrush x:Key="Brush.FillNeutralDark" Color="#DDE0E6" />
+      <SolidColorBrush x:Key="Brush.FillBlueDeep" Color="#D6E1EF" />
+      <SolidColorBrush x:Key="Brush.FillBlue2" Color="#D2DDEC" />
+      <SolidColorBrush x:Key="Brush.FillGreen2" Color="#D2E8DB" />
+      <SolidColorBrush x:Key="Brush.FillSlate" Color="#D8DCE3" />
+      <SolidColorBrush x:Key="Brush.Tint04" Color="#0820263A" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

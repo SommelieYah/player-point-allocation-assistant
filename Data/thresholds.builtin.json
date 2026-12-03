@@ -1,0 +1,76 @@
+{
+  "_help": "Game thresholds the Role editor checks role targets against (Change targets across roles -> Threshold check). Only claims SOURCES_LEDGER has ADOPTED belong here. Values are in-match values, like role targets. Kind: Breakpoint = the stat pays in full up to Value-1 and much less per point above (flags targets just short of it and, with FlagAbove, above it); Step = something unlocks at Value (flags targets just short). ShortWindow = how many points below Value count as 'just short'. Update this file when a ledger review adopts or retires a threshold.",
+  "Version": 1,
+  "Thresholds": [
+    {
+      "Attribute": "acceleration",
+      "Value": 90,
+      "Kind": "Breakpoint",
+      "ShortWindow": 2,
+      "FlagAbove": true,
+      "Source": "S1, S2",
+      "Grade": "C",
+      "Note": "Pays in full up to 89; each point from 90 is worth about 40%. The old 88 stride step is gone in eFootball 2027."
+    },
+    {
+      "Attribute": "speed",
+      "Value": 90,
+      "Kind": "Breakpoint",
+      "ShortWindow": 2,
+      "FlagAbove": true,
+      "Source": "S1",
+      "Grade": "C",
+      "Note": "Same curve as Acceleration: full value up to 89, about 40% per point from 90."
+    },
+    {
+      "Attribute": "finishing",
+      "Value": 90,
+      "Kind": "Breakpoint",
+      "ShortWindow": 2,
+      "FlagAbove": true,
+      "Source": "S1",
+      "Grade": "C",
+      "Note": "Same curve as Speed: full value up to 89, about 40% per point from 90."
+    },
+    {
+      "Attribute": "heading",
+      "Value": 89,
+      "Kind": "Step",
+      "ShortWindow": 2,
+      "FlagAbove": false,
+      "Source": "S9",
+      "Grade": "T",
+      "Note": "A fast arched-back header animation can trigger from 89, never below."
+    },
+    {
+      "Attribute": "balance",
+      "Value": 89,
+      "Kind": "Step",
+      "ShortWindow": 1,
+      "FlagAbove": false,
+      "Source": "S17",
+      "Grade": "C",
+      "Note": "Recovery from a stagger improves in steps at 75, 83, 89 and 95 (0.037 s each)."
+    },
+    {
+      "Attribute": "balance",
+      "Value": 95,
+      "Kind": "Step",
+      "ShortWindow": 1,
+      "FlagAbove": false,
+      "Source": "S17",
+      "Grade": "C",
+      "Note": "Recovery from a stagger improves in steps at 75, 83, 89 and 95 (0.037 s each)."
+    },
+    {
+      "Attribute": "att_awareness",
+      "Value": 90,
+      "Kind": "Step",
+      "ShortWindow": 2,
+      "FlagAbove": false,
+      "Source": "S19",
+      "Grade": "C",
+      "Note": "Computer-controlled runs and one-twos wait less at 90 (0.15 s); below 90 they are penalised."
+    }
+  ]
+}

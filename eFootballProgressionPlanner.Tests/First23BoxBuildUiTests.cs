@@ -44,7 +44,9 @@ public class First23BoxBuildUiTests
             vm.EditFirst23ProfileCommand.Execute(First23SlotsStore.GetActiveProfileId());
             WaitIdle(vm);
 
-            // The owner's set-up: 4 at the back + 2 DMF, one AMF-Speed, CF-Pace with two cut-in wingers
+            // Every-role mode (the Positions mode has its own test): 4 at the back + 2 DMF, one AMF-Speed,
+            // CF-Pace with two cut-in wingers
+            vm.AutoBestUsePositions = false;
             var allow = new HashSet<string>(new[]
             {
                 "CB", "LB-Def", "RB-Def", "DMF-Def", "DMF-Pivot", "DMF-Launch",
@@ -103,7 +105,7 @@ public class First23BoxBuildUiTests
         }
     }
 
-    static void RunAsync(Task t)
+    internal static void RunAsync(Task t)
     {
         var sw = Stopwatch.StartNew();
         while (!t.IsCompleted && sw.Elapsed < TimeSpan.FromMinutes(3))
@@ -116,17 +118,13 @@ public class First23BoxBuildUiTests
         for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
     }
 
-    static void WaitIdle(MainViewModel vm)
+    /// <summary>
+    /// Idle = not busy for longer than the filter-change debounce (MainViewModel.AutoRebuildShortlistsAsync:
+    /// 450 ms, +600 ms if a build is running); a single "not busy" check could pass before that rebuild started.
+    /// </summary>
+    internal static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3))
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(25);
-        }
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
-        Assert.False(vm.IsBusy);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static void Snap(Avalonia.Controls.Window w, string name)
@@ -143,6 +141,6 @@ public class First23BoxBuildUiTests
         frame.Save(Path.Combine(dir, $"{name}.png"));
     }
 
-    static string FixturesDir([CallerFilePath] string thisFile = "") =>
+    internal static string FixturesDir([CallerFilePath] string thisFile = "") =>
         Path.Combine(Path.GetDirectoryName(thisFile)!, "Fixtures");
 }

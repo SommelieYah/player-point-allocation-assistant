@@ -1,0 +1,136 @@
+<!-- Settings → Display…: text size, row height and font for the player grid. Changes apply live to the
+     grid behind and to the preview here; Compact / Comfortable / Dense are presets of the same numbers. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:eFootballProgressionPlanner.ViewModels"
+        x:Class="eFootballProgressionPlanner.DisplayWindow"
+        x:DataType="vm:MainViewModel"
+        x:CompileBindings="True"
+        Title="Display"
+        Icon="avares://eFootballProgressionPlanner/Assets/app.ico"
+        Width="520" Height="700" MinWidth="440" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Brush.BackgroundPrimary}"
+        Foreground="{DynamicResource Brush.TextPrimary}">
+
+  <Window.Styles>
+    <Style Selector="Border.section">
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.PanelBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <Style Selector="TextBlock.h">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBlock.lbl">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.sub">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+      <Button Content="Reset column widths" Command="{Binding ResetColumnWidthsCommand}"
+              AutomationProperties.Name="Reset column widths"
+              ToolTip.Tip="Forget the widths you dragged: every column fits its content again" />
+      <Button Content="Close" Click="OnClose" AutomationProperties.Name="Close" IsCancel="True" />
+    </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel>
+        <Border Classes="section">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h" Text="Presets" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <RadioButton GroupName="preset" Content="Compact" IsChecked="{Binding DensityIsCompact, Mode=OneWay}"
+                           Command="{Binding SetDensityCommand}" CommandParameter="Compact"
+                           AutomationProperties.Name="Compact preset" />
+              <RadioButton GroupName="preset" Content="Comfortable" IsChecked="{Binding DensityIsComfortable, Mode=OneWay}"
+                           Command="{Binding SetDensityCommand}" CommandParameter="Comfortable"
+                           AutomationProperties.Name="Comfortable preset" />
+              <RadioButton GroupName="preset" Content="Dense" IsChecked="{Binding DensityIsDense, Mode=OneWay}"
+                           Command="{Binding SetDensityCommand}" CommandParameter="Dense"
+                           AutomationProperties.Name="Dense preset" />
+              <RadioButton GroupName="preset" Content="Custom" IsChecked="{Binding DensityIsCustom, Mode=OneWay}"
+                           IsEnabled="False" AutomationProperties.Name="Custom" />
+            </StackPanel>
+            <TextBlock Classes="sub" Text="Compact: Medium text, Normal rows. Comfortable: Large text, Roomy rows. Dense: Medium text, Tight rows. Change anything below and it becomes Custom." />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="section">
+          <Grid ColumnDefinitions="100,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+            <Grid.Styles>
+              <Style Selector="Grid > ComboBox, Grid > NumericUpDown"><Setter Property="Margin" Value="0,0,10,10" /></Style>
+              <Style Selector="Grid > TextBlock.lbl"><Setter Property="Margin" Value="0,0,10,10" /></Style>
+            </Grid.Styles>
+            <TextBlock Classes="lbl" Text="Text size" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding TextSizeOptions}" SelectedItem="{Binding GridTextSizeName}"
+                      PlaceholderText="Exact size" HorizontalAlignment="Stretch" AutomationProperties.Name="Text size" />
+            <NumericUpDown Grid.Column="2" Value="{Binding GridTextSize}" Minimum="9" Maximum="18" Increment="1"
+                           FormatString="0" Width="110" AutomationProperties.Name="Exact text size" />
+
+            <TextBlock Grid.Row="1" Classes="lbl" Text="Row height" />
+            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding RowHeightOptions}" SelectedItem="{Binding GridRowHeightName}"
+                      PlaceholderText="Exact height" HorizontalAlignment="Stretch" AutomationProperties.Name="Row height" />
+            <NumericUpDown Grid.Row="1" Grid.Column="2" Value="{Binding GridRowHeight}" Minimum="{Binding GridMinRowHeight}"
+                           Maximum="60" Increment="1" FormatString="0" Width="110" AutomationProperties.Name="Exact row height" />
+
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Classes="sub" Margin="0,-4,0,10"
+                       Text="{Binding GridMinRowHeight, StringFormat='At this text size rows need at least {0} px.'}" />
+
+            <TextBlock Grid.Row="3" Classes="lbl" Text="Font" />
+            <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding GridFontOptions}" SelectedItem="{Binding GridFont}"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="Font" />
+          </Grid>
+        </Border>
+
+        <Border Classes="section">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h" Text="Preview" />
+            <ItemsControl x:Name="Preview" ItemsSource="{Binding DisplayPreviewRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DisplayPreviewRow">
+                  <Border Height="{Binding $parent[Window].((vm:MainViewModel)DataContext).GridRowHeight}"
+                          Classes.stripe="{Binding Stripe}">
+                    <Border.Styles>
+                      <Style Selector="Border.stripe">
+                        <Setter Property="Background" Value="{DynamicResource Brush.RowAlt}" />
+                      </Style>
+                    </Border.Styles>
+                    <Grid ColumnDefinitions="2*,1.5*,*,2*" VerticalAlignment="Center"
+                          TextElement.FontSize="{Binding $parent[Window].((vm:MainViewModel)DataContext).GridTextSize}"
+                          TextElement.FontFamily="{Binding $parent[Window].((vm:MainViewModel)DataContext).GridFontFamily}">
+                      <TextBlock Text="{Binding Name}" Margin="8,0,6,0" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding Role}" Margin="8,0,6,0" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding Fit}" Margin="8,0,10,0" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="3" Text="{Binding Team}" Margin="8,0,6,0" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="sub" Text="Invented rows. The player grid behind this window changes as you go." />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="section">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="h" Text="Columns" />
+            <TextBlock Classes="sub" Text="Columns fit their content. Number columns always fit their widest value; long text (names, teams, leagues) stops at a set width and ends in … (hover for the full text). Drag a column edge to set your own width: it's kept until you click Reset column widths." />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

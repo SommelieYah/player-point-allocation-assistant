@@ -99,13 +99,14 @@ public class ThreatCheckUiTests
         for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
     }
 
+    /// <summary>
+    /// Idle = not busy for longer than the filter-change debounce. Changing a filter schedules the shortlist
+    /// rebuild after a delay (MainViewModel.AutoRebuildShortlistsAsync: 450 ms, plus 600 ms if a build is
+    /// running), so a single "not busy" check can pass before that rebuild has even started.
+    /// </summary>
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(5)) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(25); }
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
-        Assert.False(vm.IsBusy);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(5));
     }
 
     static string FixturesDir([CallerFilePath] string thisFile = "") =>

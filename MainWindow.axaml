@@ -22,6 +22,9 @@
     <conv:NonZeroToVisibilityConverter x:Key="NonZeroVisibility" />
     <conv:StringToBrushConverter x:Key="BrushConv" />
     <conv:SignedDeltaBrushConverter x:Key="SignedDeltaBrush" />
+    <!-- Settings → Display…: set in code (MainWindow.ApplyDensity); these are the Compact defaults -->
+    <x:Double x:Key="Grid.TextSize">12</x:Double>
+    <FontFamily x:Key="Grid.Font">Inter, Segoe UI, sans-serif</FontFamily>
   </Window.Resources>
 
   <Window.Styles>
@@ -33,42 +36,28 @@
     </Style>
     <!-- Density -->
     <Style Selector="DataGrid.compact">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif" />
+      <Setter Property="FontFamily" Value="{DynamicResource Grid.Font}" />
       <Setter Property="FontWeight" Value="Normal" />
-      <Setter Property="RowHeight" Value="30" />
       <Setter Property="GridLinesVisibility" Value="None" />
       <Setter Property="HorizontalGridLinesBrush" Value="Transparent" />
       <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="DataGrid.comfortable">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif" />
+      <Setter Property="FontFamily" Value="{DynamicResource Grid.Font}" />
       <Setter Property="FontWeight" Value="Normal" />
-      <Setter Property="RowHeight" Value="36" />
       <Setter Property="GridLinesVisibility" Value="None" />
       <Setter Property="HorizontalGridLinesBrush" Value="Transparent" />
       <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="DataGrid.dense">
-      <Setter Property="FontSize" Value="9" />
-      <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif" />
+      <Setter Property="FontFamily" Value="{DynamicResource Grid.Font}" />
       <Setter Property="FontWeight" Value="Normal" />
-      <Setter Property="RowHeight" Value="18" />
       <Setter Property="GridLinesVisibility" Value="None" />
       <Setter Property="HorizontalGridLinesBrush" Value="Transparent" />
       <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-    </Style>
-    <Style Selector="DataGrid.dense TextBlock.num-cell">
-      <Setter Property="FontSize" Value="9" />
-      <Setter Property="Margin" Value="1,0,2,0" />
-    </Style>
-    <Style Selector="DataGrid.dense TextBlock.text-cell">
-      <Setter Property="FontSize" Value="9" />
-      <Setter Property="Margin" Value="2,0,1,0" />
     </Style>
     <Style Selector="DataGrid.dense DataGridColumnHeader">
       <Setter Property="Padding" Value="2,2" />
@@ -234,7 +223,7 @@
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="DataGrid.compact /template/ Rectangle#PART_FrozenColumnScrollBarSpacer">
-      <Setter Property="Fill" Value="#18FFFFFF" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.Tint09}" />
     </Style>
     <Style Selector="DataGridColumnHeader /template/ Path#SortIcon">
       <Setter Property="IsVisible" Value="False" />
@@ -257,11 +246,11 @@
 
     <!-- Invested training categories (levels > 0) -->
     <Style Selector="Border.cat-pill">
-      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="8,3" />
       <Setter Property="Margin" Value="0,0,6,6" />
-      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint19}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.cat-pill-invested">
@@ -274,7 +263,7 @@
     </Style>
     <Style Selector="TextBlock.cat-invested">
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#BFDBFE" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue200}" />
     </Style>
 
     <!-- Skill pills: top-3 / relevant / other -->
@@ -296,8 +285,8 @@
       <Setter Property="Margin" Value="0,0,6,6" />
     </Style>
     <Style Selector="Border.skill-pill-other">
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#28FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint16}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="8,3" />
@@ -342,11 +331,11 @@
       <Setter Property="Margin" Value="0,0,6,6" />
     </Style>
     <Style Selector="TextBlock.skill-top3-text">
-      <Setter Property="Foreground" Value="#E8D5A8" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSand}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.skill-relevant-text">
-      <Setter Property="Foreground" Value="#9AABB8" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextSteel1}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.skill-rec-core-text">
@@ -379,20 +368,42 @@
     <Style Selector="DataGridRow.alt-row">
       <Setter Property="Background" Value="{DynamicResource Brush.RowAlt}" />
     </Style>
-    <!-- First 23: cool blue starters / warm slate-violet subs (harmonious, not red-green) -->
+    <!-- First 23: blue XI / cool grey bench (theme keys), a line above the first bench row,
+         and New / Trainable as a left-edge stripe so they show on top of the XI/bench tint -->
     <Style Selector="DataGridRow.row-starter /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="#1A5B7C9A" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.RowStarter}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="DataGridRow.row-starter">
-      <Setter Property="Background" Value="#1A5B7C9A" />
+      <Setter Property="Background" Value="{DynamicResource Brush.RowStarter}" />
     </Style>
     <Style Selector="DataGridRow.row-sub /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="#1A7A6E8A" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.RowSub}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="DataGridRow.row-sub">
-      <Setter Property="Background" Value="#1A7A6E8A" />
+      <Setter Property="Background" Value="{DynamicResource Brush.RowSub}" />
+    </Style>
+    <!-- The stripe is the row border; the content moves back under it so cells stay in line with the header -->
+    <Style Selector="DataGridRow.edge-new">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.RowNewEdge}" />
+      <Setter Property="BorderThickness" Value="4,0,0,0" />
+    </Style>
+    <Style Selector="DataGridRow.edge-trainable">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.RowTrainableEdge}" />
+      <Setter Property="BorderThickness" Value="4,0,0,0" />
+    </Style>
+    <Style Selector="DataGridRow.edge-new /template/ DataGridFrozenGrid#PART_Root">
+      <Setter Property="Margin" Value="-4,0,0,0" />
+    </Style>
+    <Style Selector="DataGridRow.edge-trainable /template/ DataGridFrozenGrid#PART_Root">
+      <Setter Property="Margin" Value="-4,0,0,0" />
+    </Style>
+    <!-- Divider between XI and bench: a top border on the first bench row's cells
+         (the cells, not the row, so it can sit with a New / Trainable stripe on the same row) -->
+    <Style Selector="DataGridRow.bench-start DataGridCell">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.RowBenchDivider}" />
+      <Setter Property="BorderThickness" Value="0,3,0,0" />
     </Style>
     <!-- Distinct hover (above zebra; below selection) -->
     <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
@@ -403,26 +414,19 @@
     <Style Selector="TextBlock.num-cell">
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="TextAlignment" Value="Right" />
-      <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif" />
+      <Setter Property="FontFamily" Value="{DynamicResource Grid.Font}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Margin" Value="8,0,10,0" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource Grid.TextSize}" />
     </Style>
     <Style Selector="TextBlock.text-cell">
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="TextAlignment" Value="Left" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Margin" Value="8,0,6,0" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource Grid.TextSize}" />
+      <Setter Property="FontFamily" Value="{DynamicResource Grid.Font}" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-    </Style>
-    <!-- Must come AFTER TextBlock.text-cell: in Avalonia the later style wins, not the more specific one. -->
-    <!-- Dense: Style / Nation / League / Team are sized to 10 of the widest letter (MainWindow.DenseTenCharWidth);
-         no ellipsis — longer text is clipped at the cell edge (full value in the tooltip). -->
-    <Style Selector="DataGrid.dense TextBlock.text-cell.ten-char">
-      <Setter Property="TextTrimming" Value="None" />
-      <Setter Property="TextWrapping" Value="NoWrap" />
-      <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="DataGridCell">
       <Setter Property="Padding" Value="0" />
@@ -453,8 +457,8 @@
 
     <!-- Phase C2: clearer pointerover / selected -->
     <Style Selector="ToggleButton.filter-chip:pointerover">
-      <Setter Property="Background" Value="#30FFFFFF" />
-      <Setter Property="BorderBrush" Value="#80FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint19}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint50}" />
     </Style>
     <Style Selector="ToggleButton.filter-chip:checked">
       <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
@@ -462,8 +466,8 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
     </Style>
     <Style Selector="ToggleButton.role-chip:pointerover">
-      <Setter Property="Background" Value="#28FFFFFF" />
-      <Setter Property="BorderBrush" Value="#70FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint16}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint44}" />
     </Style>
     <Style Selector="ToggleButton.role-chip:checked">
       <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
@@ -602,14 +606,14 @@
       <Setter Property="Margin" Value="0,0,6,0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
-      <Setter Property="BorderBrush" Value="#343A4A" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="ToggleButton.filter-chip:pointerover">
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
-      <Setter Property="BorderBrush" Value="#80FFFFFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint50}" />
     </Style>
     <Style Selector="ToggleButton.filter-chip:checked">
       <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
@@ -630,14 +634,14 @@
       <Setter Property="Margin" Value="0,0,5,0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
-      <Setter Property="BorderBrush" Value="#45FFFFFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint27}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="ToggleButton.role-chip:pointerover">
-      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
-      <Setter Property="BorderBrush" Value="#70FFFFFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint44}" />
     </Style>
     <Style Selector="ToggleButton.role-chip:checked">
       <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
@@ -652,7 +656,7 @@
 
     <!-- Skill / stat pills -->
     <Style Selector="Border.pill">
-      <Setter Property="Background" Value="#22FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint13}" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="8,3" />
       <Setter Property="Margin" Value="0,0,6,6" />
@@ -663,8 +667,27 @@
       <Setter Property="Padding" Value="8,3" />
       <Setter Property="Margin" Value="0,0,6,6" />
     </Style>
+    <!-- First 23 editor: a box whose counts or ticks can't make an XI, and the rows involved -->
+    <Style Selector="Border.f23box">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint13}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.f23box.issue">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.f23row">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="3,0" />
+    </Style>
+    <Style Selector="Border.f23row.culprit">
+      <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+    </Style>
+    <Style Selector="Border.f23row.fix">
+      <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+    </Style>
     <Style Selector="Border.status-pill">
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="10,4" />
       <Setter Property="Margin" Value="0,0,8,0" />
@@ -738,13 +761,13 @@
       <Setter Property="Margin" Value="0,0,4,4"/>
     </Style>
     <Style Selector="TextBlock.stat-nppd-agc-text">
-      <Setter Property="Foreground" Value="#F0C060"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextGold}"/>
       <Setter Property="FontSize" Value="10.5"/>
     </Style>
 
     <Style Selector="Border.stat-pill-none">
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint19}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="8,3" />
@@ -753,49 +776,49 @@
     <Style Selector="TextBlock.stat-text-below">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#FECACA" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextRed200}" />
     </Style>
     <Style Selector="TextBlock.stat-text-met">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#BFDBFE" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue200}" />
     </Style>
     <Style Selector="TextBlock.stat-text-over">
       <Setter Property="FontSize" Value="10" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#BBF7D0" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextGreen200}" />
     </Style>
 
     <Style Selector="Border.duel-track">
       <Setter Property="Height" Value="16" />
       <Setter Property="CornerRadius" Value="5" />
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.duel-seg-a">
-      <Setter Property="Background" Value="#34D399" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Emerald400}" />
     </Style>
     <Style Selector="Border.duel-seg-b">
-      <Setter Property="Background" Value="#60A5FA" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Blue400}" />
     </Style>
     <Style Selector="Border.duel-track-lg">
       <Setter Property="Height" Value="20" />
       <Setter Property="CornerRadius" Value="6" />
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
       <Setter Property="ClipToBounds" Value="True" />
       <Setter Property="Margin" Value="0,0,0,0" />
     </Style>
     <Style Selector="TextBlock.duel-edge-a">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#86EFAC" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextGreen300}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="MinWidth" Value="28" />
     </Style>
     <Style Selector="TextBlock.duel-edge-b">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#93C5FD" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue300}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="MinWidth" Value="28" />
@@ -823,7 +846,7 @@
       <Setter Property="BorderThickness" Value="0,0,0,2" />
     </Style>
     <Style Selector="Border.toast">
-      <Setter Property="Background" Value="#E0222222" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Toast}" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="14,8" />
       <Setter Property="BoxShadow" Value="0 4 12 0 #40000000" />
@@ -854,8 +877,8 @@
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="CornerRadius" Value="6" />
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#343A4A" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="ToggleButton.segment-chip:checked">
@@ -918,13 +941,13 @@
     <Style Selector="Border.duel-track">
       <Setter Property="Height" Value="16" />
       <Setter Property="CornerRadius" Value="5" />
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.duel-track-lg">
       <Setter Property="Height" Value="20" />
       <Setter Property="CornerRadius" Value="6" />
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
       <Setter Property="ClipToBounds" Value="True" />
       <Setter Property="Margin" Value="0,4,0,8" />
     </Style>
@@ -1064,24 +1087,24 @@
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.aff-badge.aff-natural">
-      <Setter Property="Background" Value="#14532D" />
-      <Setter Property="BorderBrush" Value="#22C55E" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillGreenDark}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Green500}" />
     </Style>
     <Style Selector="Border.aff-badge.aff-trainable">
-      <Setter Property="Background" Value="#1E3A5F" />
-      <Setter Property="BorderBrush" Value="#3B82F6" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillBlueDark}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Blue500}" />
     </Style>
     <Style Selector="Border.aff-badge.aff-none">
       <Setter Property="Background" Value="{DynamicResource Brush.BackgroundTertiary}" />
-      <Setter Property="BorderBrush" Value="#3A4050" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStronger}" />
     </Style>
     <Style Selector="Border.aff-badge.aff-natural TextBlock">
-      <Setter Property="Foreground" Value="#BBF7D0" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextGreen200}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="FontSize" Value="11" />
     </Style>
     <Style Selector="Border.aff-badge.aff-trainable TextBlock">
-      <Setter Property="Foreground" Value="#BFDBFE" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue200}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="FontSize" Value="11" />
     </Style>
@@ -1148,11 +1171,11 @@
     <Style Selector="Border.forced-chip TextBlock">
       <Setter Property="FontSize" Value="9" />
       <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="#13151D" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
     </Style>
     <Style Selector="Border.level-cell">
       <Setter Property="Background" Value="{DynamicResource Brush.BackgroundTertiary}" />
-      <Setter Property="BorderBrush" Value="#2F3442" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSoft2}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Padding" Value="6,3" />
@@ -1189,20 +1212,20 @@
     </Style>
     <Style Selector="Border.level-num-badge.level-invested">
       <Setter Property="Background" Value="#FBBF24" />
-      <Setter Property="BorderBrush" Value="#F59E0B" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Amber500}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.level-num-badge.level-zero">
-      <Setter Property="Background" Value="#2A2F3D" />
-      <Setter Property="BorderBrush" Value="#3A4050" />
+      <Setter Property="Background" Value="{DynamicResource Brush.ControlFill}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStronger}" />
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Border.level-num-badge.level-invested TextBlock.level-num">
-      <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnWarm}" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="Border.level-num-badge.level-zero TextBlock.level-num">
-      <Setter Property="Foreground" Value="#D1D5DB" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextGray300}" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="Border.attr-badge">
@@ -1226,7 +1249,7 @@
       <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style Selector="Border.alloc-row-card:nth-child(even)">
-      <Setter Property="Background" Value="#0CFFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint05}" />
     </Style>
 
 
@@ -1236,8 +1259,8 @@
       <Setter Property="Padding" Value="16" />
     </Style>
     <Style Selector="Border.metric-tile">
-      <Setter Property="Background" Value="#161B22" />
-      <Setter Property="BorderBrush" Value="#2A3340" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillNeutralDark}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSoft3}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Padding" Value="8,5" />
@@ -1247,7 +1270,7 @@
     </Style>
     <Style Selector="Border.metric-tile-accent">
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
-      <Setter Property="Background" Value="#132033" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillBlueDeep}" />
     </Style>
     <Style Selector="TextBlock.metric-tile-label">
       <Setter Property="FontSize" Value="9" />
@@ -1289,7 +1312,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.DiagRedBorder}" />
     </Style>
     <Style Selector="Border.threshold-empty">
-      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderColor}" />
     </Style>
     <Style Selector="TextBlock.threshold-pill-text">
@@ -1297,29 +1320,29 @@
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Border.attr-below">
-      <Setter Property="Background" Value="#3A1F24" />
-      <Setter Property="BorderBrush" Value="#F87171" />
+      <Setter Property="Background" Value="{DynamicResource Brush.DangerPanel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Red400}" />
     </Style>
     <Style Selector="Border.attr-met">
-      <Setter Property="Background" Value="#1A2A40" />
-      <Setter Property="BorderBrush" Value="#60A5FA" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillBlue2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Blue400}" />
     </Style>
     <Style Selector="Border.attr-over">
-      <Setter Property="Background" Value="#143226" />
-      <Setter Property="BorderBrush" Value="#34D399" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillGreen2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Emerald400}" />
     </Style>
     <Style Selector="Border.attr-none">
-      <Setter Property="Background" Value="#1C2430" />
-      <Setter Property="BorderBrush" Value="#3F4B5A" />
+      <Setter Property="Background" Value="{DynamicResource Brush.FillSlate}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderSlate}" />
     </Style>
     <Style Selector="Border.attr-below TextBlock">
-      <Setter Property="Foreground" Value="#FECACA" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextRed200}" />
     </Style>
     <Style Selector="Border.attr-met TextBlock">
-      <Setter Property="Foreground" Value="#BFDBFE" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue200}" />
     </Style>
     <Style Selector="Border.attr-over TextBlock">
-      <Setter Property="Foreground" Value="#A7F3D0" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextEmerald200}" />
     </Style>
     <Style Selector="Border.attr-none TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
@@ -1344,7 +1367,7 @@
       <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style Selector="Button.skill-seg-btn:pointerover">
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
     </Style>
     <Style Selector="Border.skill-req-missing">
       <Setter Property="Background" Value="{DynamicResource Brush.DiagRedSoft}" />
@@ -1384,12 +1407,12 @@
     <Style Selector="TextBlock.skill-owned-other-text">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#93C5FD" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue300}" />
     </Style>
     <!-- Gray: neutral / unknown category fallback -->
     <Style Selector="Border.skill-neutral">
-      <Setter Property="Background" Value="#14FFFFFF" />
-      <Setter Property="BorderBrush" Value="#28FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Tint16}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="8,4" />
@@ -1421,7 +1444,7 @@
       <Setter Property="Padding" Value="10,4" />
     </Style>
     <Style Selector="Border.compare-win-a TextBlock">
-      <Setter Property="Foreground" Value="#BBF7D0" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextGreen200}" />
     </Style>
     <Style Selector="Border.compare-win-b">
       <Setter Property="Background" Value="#333B82F6" />
@@ -1429,7 +1452,7 @@
       <Setter Property="Padding" Value="10,4" />
     </Style>
     <Style Selector="Border.compare-win-b TextBlock">
-      <Setter Property="Foreground" Value="#BFDBFE" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextBlue200}" />
     </Style>
     <Style Selector="TextBlock.duel-edge-lg">
       <Setter Property="FontSize" Value="12" />
@@ -1440,7 +1463,7 @@
       <Setter Property="Height" Value="12" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="ClipToBounds" Value="True" />
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
     </Style>
     <Style Selector="Border.overview-header-card">
       <Setter Property="Background" Value="{DynamicResource Brush.BackgroundPrimary}" />
@@ -1455,7 +1478,7 @@
 
     <!-- First 23 5×5 formation editor -->
     <Style Selector="Border.f23-cell">
-      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint08}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderColor}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
@@ -1471,7 +1494,7 @@
     </Style>
     <Style Selector="Border.f23-cell-on">
       <Setter Property="Background" Value="#223B82F6" />
-      <Setter Property="BorderBrush" Value="#3B82F6" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Blue500}" />
     </Style>
 
     <!-- Collapsible position nav (left rail) -->
@@ -1541,7 +1564,7 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
     </Style>
     <Style Selector="Button.nav-leaf:pointerover">
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
     </Style>
     <Style Selector="Button.nav-leaf.nav-selected">
       <Setter Property="Background" Value="{DynamicResource Brush.Selection}" />
@@ -1554,13 +1577,13 @@
       <Setter Property="Margin" Value="0,2,0,0" />
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Background" Value="#12FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.MutedFill}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
     </Style>
     <Style Selector="Button.nav-group:pointerover">
-      <Setter Property="Background" Value="#22FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint13}" />
     </Style>
     <Style Selector="Button.nav-group.nav-selected">
       <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
@@ -1579,7 +1602,7 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
     </Style>
     <Style Selector="Button.nav-child:pointerover">
-      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Tint09}" />
     </Style>
     <Style Selector="Button.nav-child.nav-selected">
       <Setter Property="Background" Value="{DynamicResource Brush.Selection}" />
@@ -1707,17 +1730,8 @@
                   <MenuItem Header="{Binding ThemeVariant, StringFormat='Theme: {0} — click to switch'}"
                             Command="{Binding ToggleThemeCommand}"
                             ToolTip.Tip="Cycles Default → Dark → Light" />
-                  <MenuItem Header="Density">
-                    <MenuItem Header="Compact" ToggleType="Radio" GroupName="density"
-                              IsChecked="{Binding DensityIsCompact, Mode=OneWay}"
-                              Command="{Binding SetDensityCommand}" CommandParameter="Compact" />
-                    <MenuItem Header="Comfortable" ToggleType="Radio" GroupName="density"
-                              IsChecked="{Binding DensityIsComfortable, Mode=OneWay}"
-                              Command="{Binding SetDensityCommand}" CommandParameter="Comfortable" />
-                    <MenuItem Header="Dense" ToggleType="Radio" GroupName="density"
-                              IsChecked="{Binding DensityIsDense, Mode=OneWay}"
-                              Command="{Binding SetDensityCommand}" CommandParameter="Dense" />
-                  </MenuItem>
+                  <MenuItem Header="{Binding Density, StringFormat='Display ({0})…'}" Click="OnOpenDisplay"
+                            ToolTip.Tip="Text size, row height and font for the player grid, with a live preview" />
                   <MenuItem Header="Columns…" Command="{Binding ToggleColumnChooserCommand}" />
                   <Separator />
                   <MenuItem Header="Refresh grid" Command="{Binding RefreshCommand}" />
@@ -1765,7 +1779,7 @@
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,6" VerticalAlignment="Center">
               <Button Classes="toolbar" Content="Build all" Height="32"
                       Command="{Binding BuildAllShortlistsCommand}"
-                      ToolTip.Tip="Build the top-N shortlist for every role, then rebuild First 23" />
+                      ToolTip.Tip="Build the top-N shortlist for every role, then rebuild First 23. Clicking while a build runs queues one more pass." />
               <Button Classes="toolbar" Content="Shortlist ▾" Height="32"
                       ToolTip.Tip="Shortlist actions">
                 <Button.Flyout>
@@ -1800,7 +1814,7 @@
               </Button>
               <Button Classes="toolbar" Content="Roles" Height="32"
                       Click="OnOpenRoleEditor"
-                      ToolTip.Tip="Role editor: targets, skill relief and body rules; create your own roles" />
+                      ToolTip.Tip="Roles: what each position's roles should be good at (in plain words or by attribute), which roles are in the squad, and your own roles" />
             </StackPanel>
           </WrapPanel>
         </DockPanel>
@@ -1974,11 +1988,11 @@
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding ShowFirst23FitPills}"
                     ToolTip.Tip="Sum of Fit_AfterScore for starting XI only">
-              <TextBlock Text="{Binding StatusPillFirst23Xi}" FontSize="11" Foreground="#8BA3B8" />
+              <TextBlock Text="{Binding StatusPillFirst23Xi}" FontSize="11" Foreground="{DynamicResource Brush.TextSteel2}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding ShowFirst23FitPills}"
                     ToolTip.Tip="Sum of Fit_AfterScore for substitute seats">
-              <TextBlock Text="{Binding StatusPillFirst23Subs}" FontSize="11" Foreground="#A89BB0" />
+              <TextBlock Text="{Binding StatusPillFirst23Subs}" FontSize="11" Foreground="{DynamicResource Brush.TextMauve}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding ShowFirst23FitPills}"
                     ToolTip.Tip="XI + Subs combined Fit_AfterScore">
@@ -1989,22 +2003,22 @@
           <StackPanel Grid.Column="1" Orientation="Horizontal"
                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0">
             <Border Classes="status-pill" IsVisible="{Binding FilterNaturalOnly}">
-              <TextBlock Text="Natural" FontSize="10" Foreground="#A5B4FC" />
+              <TextBlock Text="Natural" FontSize="10" Foreground="{DynamicResource Brush.TextIndigo300}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding FilterTrainableOnly}">
-              <TextBlock Text="Trainable" FontSize="10" Foreground="#93C5FD" />
+              <TextBlock Text="Trainable" FontSize="10" Foreground="{DynamicResource Brush.TextBlue300}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding FilterNewOnly}">
-              <TextBlock Text="New" FontSize="10" Foreground="#FCD34D" />
+              <TextBlock Text="New" FontSize="10" Foreground="{DynamicResource Brush.TextAmber300}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding FilterNotNew}">
-              <TextBlock Text="Not New" FontSize="10" Foreground="#FCD34D" />
+              <TextBlock Text="Not New" FontSize="10" Foreground="{DynamicResource Brush.TextAmber300}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding FilterHasPoints}">
-              <TextBlock Text="Pts>0" FontSize="10" Foreground="#86EFAC" />
+              <TextBlock Text="Pts>0" FontSize="10" Foreground="{DynamicResource Brush.TextGreen300}" />
             </Border>
             <Border Classes="status-pill" IsVisible="{Binding FilterNoPoints}">
-              <TextBlock Text="Pts=0" FontSize="10" Foreground="#86EFAC" />
+              <TextBlock Text="Pts=0" FontSize="10" Foreground="{DynamicResource Brush.TextGreen300}" />
             </Border>
             <TextBlock Text="{Binding SelectedMethodology}" FontSize="10" Opacity="0.6"
                        VerticalAlignment="Center" Margin="10,0,0,0" />
@@ -2015,7 +2029,8 @@
                        FontFamily="Consolas,Courier New,monospace" VerticalAlignment="Center" />
             <TextBlock Text="{Binding StatusSummary}" FontSize="10" Opacity="0.55"
                        TextAlignment="Right" TextTrimming="CharacterEllipsis"
-                       MaxWidth="260" VerticalAlignment="Center" />
+                       MaxWidth="260" VerticalAlignment="Center"
+                       ToolTip.Tip="{Binding StatusSummary}" />
           </StackPanel>
         </Grid>
         </DockPanel>
@@ -2025,12 +2040,15 @@
       <DockPanel LastChildFill="True">
 
         <!-- Collapsible position nav (Firefox-style groups) -->
-        <Border DockPanel.Dock="Left" Width="128" Margin="4,4,0,4" Classes="role-nav-rail">
+        <!-- Tab order: position menu → player list → Overview (the list sits between them on screen) -->
+        <Border DockPanel.Dock="Left" Width="128" Margin="4,4,0,4" Classes="role-nav-rail" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Local">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Text="POSITIONS" FontSize="10" FontWeight="SemiBold"
                        Opacity="0.6" LetterSpacing="0.6" Margin="4,0,0,6" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <ItemsControl ItemsSource="{Binding RoleNavGroups}">
+              <!-- Keyboard (MainWindow.OnRoleNavKeyDown): ↑/↓ move and open, ←/→ collapse/expand a group,
+                   Tab → player list, Shift+Tab from the list → back here -->
+              <ItemsControl x:Name="RoleNavList" ItemsSource="{Binding RoleNavGroups}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:RoleNavNode">
                     <StackPanel Spacing="0">
@@ -2071,16 +2089,26 @@
                                       ToolTip.Tip="{Binding Tip}">
                                 <Button.ContextMenu>
                                   <ContextMenu>
-                                    <MenuItem Header="Edit First 23 profile…"
+                                    <MenuItem Header="Move to Archived"
+                                              IsVisible="{Binding CanArchive}"
+                                              ToolTip.Tip="Move this role to the Archived group at the bottom of the menu"
+                                              Command="{Binding #Root.((vm:MainViewModel)DataContext).ArchiveRoleCommand}"
+                                              CommandParameter="{Binding Id}" />
+                                    <MenuItem Header="Restore from Archived"
+                                              IsVisible="{Binding IsArchived}"
+                                              ToolTip.Tip="Put this role back in its group"
+                                              Command="{Binding #Root.((vm:MainViewModel)DataContext).RestoreRoleCommand}"
+                                              CommandParameter="{Binding Id}" />
+                                    <MenuItem Header="Edit First 23 profile…" IsVisible="{Binding IsFirst23Profile}"
                                               Command="{Binding #Root.((vm:MainViewModel)DataContext).EditFirst23ProfileCommand}"
                                               CommandParameter="{Binding Id}" />
-                                    <MenuItem Header="Set active / open view"
+                                    <MenuItem Header="Set active / open view" IsVisible="{Binding IsFirst23Profile}"
                                               Command="{Binding #Root.((vm:MainViewModel)DataContext).SelectNavItemCommand}"
                                               CommandParameter="{Binding Id}" />
-                                    <Separator />
-                                    <MenuItem Header="New profile (copy active)"
+                                    <Separator IsVisible="{Binding IsFirst23Profile}" />
+                                    <MenuItem Header="New profile (copy active)" IsVisible="{Binding IsFirst23Profile}"
                                               Command="{Binding #Root.((vm:MainViewModel)DataContext).NewFirst23ProfileCommand}" />
-                                    <MenuItem Header="Delete active profile"
+                                    <MenuItem Header="Delete active profile" IsVisible="{Binding IsFirst23Profile}"
                                               Command="{Binding #Root.((vm:MainViewModel)DataContext).DeleteActiveFirst23ProfileCommand}" />
                                   </ContextMenu>
                                 </Button.ContextMenu>
@@ -2098,7 +2126,7 @@
         </Border>
 
         <!-- Sidebar anchored right — TabControl: Overview / Skills / Compare -->
-        <Border DockPanel.Dock="Right" Width="400" Margin="0,4,4,4">
+        <Border DockPanel.Dock="Right" Width="400" Margin="0,4,4,4" KeyboardNavigation.TabIndex="3" KeyboardNavigation.TabNavigation="Local">
           <Border Classes="detail-card" Padding="8" Margin="0">
             <TabControl Classes="inspector-tabs">
               <!-- ===== OVERVIEW (Pass A scorecard) ===== -->
@@ -2226,18 +2254,18 @@
 
                       <!-- First 23 selection justification -->
                       <Border IsVisible="{Binding ShowFirst23Justification}"
-                              Background="#1A3B82F6" BorderBrush="#3B82F6" BorderThickness="1"
+                              Background="#1A3B82F6" BorderBrush="{DynamicResource Brush.Blue500}" BorderThickness="1"
                               CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
                         <StackPanel>
                           <TextBlock Text="WHY SELECTED" FontSize="9" FontWeight="SemiBold"
-                                     Foreground="#93C5FD" Margin="0,0,0,2" />
+                                     Foreground="{DynamicResource Brush.TextBlue300}" Margin="0,0,0,2" />
                           <TextBlock Text="{Binding SelectedProfileGapLabel}" FontSize="10" FontWeight="SemiBold"
-                                     Foreground="#93C5FD" Margin="0,0,0,2"
+                                     Foreground="{DynamicResource Brush.TextBlue300}" Margin="0,0,0,2"
                                      ToolTip.Tip="Percentage points short of 100% in each priority band (S/A/B)." />
                           <TextBlock Text="{Binding SelectedProfilePctLabel}" FontSize="10" Opacity="0.85"
                                      Margin="0,0,0,4" />
                           <TextBlock Text="{Binding SelectedFirst23Justification}"
-                                     TextWrapping="Wrap" FontSize="10" Foreground="#E5E7EB" />
+                                     TextWrapping="Wrap" FontSize="10" Foreground="{DynamicResource Brush.TextGray200}" />
                         </StackPanel>
                       </Border>
 
@@ -2398,7 +2426,7 @@
                                            VerticalAlignment="Center" Margin="0,0,4,0" />
                                 <Button AutomationProperties.Name="{Binding Name, StringFormat='One level less of {0}'}" Grid.Column="1" Content="−" Width="20" Height="20" Padding="0"
                                         FontSize="12" Margin="0,0,2,0" CornerRadius="4"
-                                        Background="#232736" BorderBrush="#343A4A" BorderThickness="1"
+                                        Background="{DynamicResource Brush.HoverFill}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
                                         Tag="{Binding Name}"
                                         Click="OnCategoryLevelMinusClick"
                                         ToolTip.Tip="Remove one level from this category" />
@@ -2411,7 +2439,7 @@
                                 </Border>
                                 <Button AutomationProperties.Name="{Binding Name, StringFormat='One level more of {0}'}" Grid.Column="3" Content="+" Width="20" Height="20" Padding="0"
                                         FontSize="12" CornerRadius="4"
-                                        Background="#232736" BorderBrush="#343A4A" BorderThickness="1"
+                                        Background="{DynamicResource Brush.HoverFill}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
                                         Tag="{Binding Name}"
                                         Click="OnCategoryLevelPlusClick"
                                         ToolTip.Tip="Add one level to this category" />
@@ -2447,7 +2475,7 @@
                         </Border>
                       </Grid>
 
-                      <TextBlock Text="Priority S" FontSize="9" FontWeight="SemiBold" Foreground="#34D399"
+                      <TextBlock Text="Priority S" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Emerald400}"
                                  IsVisible="{Binding SelectedHasKeyStatsS}" Margin="0,3,0,1" />
                       <ItemsControl ItemsSource="{Binding SelectedKeyStatsS}" IsVisible="{Binding SelectedHasKeyStatsS}">
                         <ItemsControl.ItemsPanel>
@@ -2658,7 +2686,7 @@
                     <ItemsControl ItemsSource="{Binding BoosterRankings}" IsVisible="{Binding HasBoosterRankings}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="svc:BoosterRankItem">
-                          <Border Background="#14FFFFFF" CornerRadius="4" Padding="6,4" Margin="0,0,0,3"
+                          <Border Background="{DynamicResource Brush.Tint08}" CornerRadius="4" Padding="6,4" Margin="0,0,0,3"
                                   ToolTip.Tip="{Binding Detail}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                               <TextBlock Text="{Binding Rank, StringFormat=#{0}}" FontSize="10" FontWeight="SemiBold"
@@ -2692,7 +2720,7 @@
                     <ItemsControl ItemsSource="{Binding BoosterPairRankings}" IsVisible="{Binding HasBoosterPairRankings}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="svc:BoosterRankItem">
-                          <Border Background="#14FFFFFF" CornerRadius="4" Padding="6,4" Margin="0,0,0,3"
+                          <Border Background="{DynamicResource Brush.Tint08}" CornerRadius="4" Padding="6,4" Margin="0,0,0,3"
                                   ToolTip.Tip="{Binding Detail}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                               <TextBlock Text="{Binding Rank, StringFormat=#{0}}" FontSize="10" FontWeight="SemiBold"
@@ -2769,7 +2797,7 @@
 
                     <!-- RED: required missing -->
                     <TextBlock Text="REQUIRED — MISSING (token)" FontSize="9" FontWeight="SemiBold"
-                               Foreground="#F87171" Opacity="0.85"
+                               Foreground="{DynamicResource Brush.Red400}" Opacity="0.85"
                                IsVisible="{Binding SelectedHasRequiredMissing}" />
                     <ItemsControl ItemsSource="{Binding SelectedRequiredMissingItems}"
                                   IsVisible="{Binding SelectedHasRequiredMissing}">
@@ -2789,7 +2817,7 @@
 
                     <!-- GREEN: required owned -->
                     <TextBlock Text="REQUIRED — OWNED" FontSize="9" FontWeight="SemiBold"
-                               Foreground="#4ADE80" Opacity="0.85" Margin="0,4,0,0"
+                               Foreground="{DynamicResource Brush.Green400}" Opacity="0.85" Margin="0,4,0,0"
                                IsVisible="{Binding SelectedHasRequiredOwned}" />
                     <ItemsControl ItemsSource="{Binding SelectedRequiredOwnedItems}"
                                   IsVisible="{Binding SelectedHasRequiredOwned}">
@@ -2840,7 +2868,7 @@
 
                     <!-- BLUE: other owned skills -->
                     <TextBlock Text="OTHER OWNED" FontSize="9" FontWeight="SemiBold"
-                               Foreground="#93C5FD" Opacity="0.85" Margin="0,6,0,0"
+                               Foreground="{DynamicResource Brush.TextBlue300}" Opacity="0.85" Margin="0,6,0,0"
                                IsVisible="{Binding SelectedHasOwnedOther}" />
                     <ItemsControl ItemsSource="{Binding SelectedOwnedOtherItems}"
                                   IsVisible="{Binding SelectedHasOwnedOther}">
@@ -3053,7 +3081,7 @@
 
         <!-- Main data view -->
         <!-- Tight frame: grid sits 4px from the nav rail and the detail panel -->
-        <Border Padding="0" Margin="4,4,4,4">
+        <Border Padding="0" Margin="4,4,4,4" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
         <!-- Data grid -->
         <DockPanel LastChildFill="True"
                    MinWidth="320" HorizontalAlignment="Stretch">
@@ -3073,6 +3101,23 @@
                          Text="You're exploring invented sample players, not your cards. Click any row to see its plan. When you're ready, create your own player file." />
             </DockPanel>
           </Border>
+          <!-- Build in progress: what's happening, how far along, and what's safe to do meanwhile -->
+          <Border Name="BuildBanner" DockPanel.Dock="Top" IsVisible="{Binding IsBusy}"
+                  Margin="0,0,0,4" Padding="10,6" CornerRadius="6" BorderThickness="1"
+                  Background="{DynamicResource Brush.InfoSoft}" BorderBrush="{DynamicResource Brush.InfoBorder}"
+                  AutomationProperties.Name="Build in progress">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding BusyMessage}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"
+                         Foreground="{DynamicResource Brush.InfoText}" />
+              <ProgressBar IsIndeterminate="True" Height="3" Minimum="0" Maximum="100"
+                           AutomationProperties.Name="Build progress" />
+              <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Brush.InfoText}"
+                         Text="You can keep browsing, sorting and searching. Changes you make now (filters, player file, roles, manager boost, scoring) are applied in one more pass when this finishes. First 23 Save, Auto Best and the threat check wait until then." />
+              <TextBlock FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding RebuildQueued}"
+                         Foreground="{DynamicResource Brush.InfoText}"
+                         Text="Your latest changes will be applied next." />
+            </StackPanel>
+          </Border>
           <!-- Pinned header row (not DataGrid template — full label text, no sort glyph) -->
           <Border Classes="header-strip" DockPanel.Dock="Top" x:Name="HeaderStrip" IsVisible="False" Height="0" Margin="0" Padding="0">
             <DockPanel LastChildFill="True">
@@ -3088,7 +3133,7 @@
                 <TextBlock Grid.Column="1" Classes="header-cell" Text="Role" Tag="Role"
                            ToolTip.Tip="The role this card is planned and scored for. Hover a role in the list on the left to see what it does."
                            PointerPressed="OnHeaderSortClick" />
-                <Border Grid.Column="1" HorizontalAlignment="Right" Width="1" Background="#40FFFFFF" Margin="0,2" />
+                <Border Grid.Column="1" HorizontalAlignment="Right" Width="1" Background="{DynamicResource Brush.Tint25}" Margin="0,2" />
               </Grid>
               <ScrollViewer x:Name="HeaderScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                             IsScrollChainingEnabled="True">
@@ -3188,15 +3233,15 @@
               <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                   <TextBlock Text="FIRST 23" FontSize="10" FontWeight="SemiBold"
-                             Foreground="#FFFFFF" Opacity="0.55" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Brush.TextStrong}" Opacity="0.55" VerticalAlignment="Center"
                              LetterSpacing="0.5" />
                   <TextBox Text="{Binding First23EditorProfileName}" FontSize="13" FontWeight="SemiBold"
                            Watermark="Profile name" Width="200" Height="30"
-                           VerticalAlignment="Center" Foreground="#FFFFFF" />
+                           VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextStrong}" />
                   <TextBlock Text="{Binding First23EditorStatus}" FontSize="11"
-                             Foreground="#FFFFFF" Opacity="0.85" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Brush.TextStrong}" Opacity="0.85" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                  <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center">
+                  <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextStrong}" VerticalAlignment="Center">
                     <Run Text="XI Σ Fit " />
                     <Run Text="{Binding First23EditorTotalFit, StringFormat='{}{0:0.00}'}" />
                   </TextBlock>
@@ -3205,7 +3250,8 @@
                   <Button Classes="toolbar" Content="Preview" Height="30"
                           Command="{Binding RefreshFirst23EditorPreviewCommand}" />
                   <Button Classes="toolbar" Content="Save" Height="30"
-                          Command="{Binding SaveFirst23EditorCommand}" />
+                          Command="{Binding SaveFirst23EditorCommand}"
+                          ToolTip.Tip="{Binding BuildBlockedTip}" ToolTip.ShowOnDisabled="True" />
                   <Button Classes="toolbar" Content="Debug" Height="30"
                           ToolTip.Tip="Write F23 debug to Exports and copy to clipboard"
                           Command="{Binding CopyF23DebugCommand}" />
@@ -3253,9 +3299,12 @@
 
                     <!-- Left: family counters + role allows -->
                     <StackPanel Grid.Row="2" Spacing="8">
+                <CheckBox Content="Pick from my squad roles (in your priority order)" IsChecked="{Binding AutoBestUsePositions}" FontSize="12"
+                          ToolTip.Tip="On: the boxes list the roles ticked Squad in the Roles window; a position fills its seats down its squad roles in your priority order, skipping roles at their At most limit (set both in the Roles window). Off: pick from every role as before." />
 <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,8">
                   <!-- DEF family -->
-                  <Border Background="#14FFFFFF" CornerRadius="8" Padding="8,6" MinWidth="200" BorderBrush="#22FFFFFF" BorderThickness="1">
+                  <Border Classes="f23box" Classes.issue="{Binding AutoBestDefHasIssue}"
+                          Background="{DynamicResource Brush.Tint08}" CornerRadius="8" Padding="8,6" MinWidth="200">
                     <StackPanel Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="DEF" FontSize="11" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" Width="32" />
@@ -3292,8 +3341,8 @@
                         <TextBlock Grid.Column="3" Text="Fill" FontSize="8" Opacity="0.55" Margin="2,0,0,0"
                                    ToolTip.Tip="Use as sub-bench pad (default: CF builds)" />
                       </Grid>
-                      <Border Background="#0A000000" CornerRadius="4" Padding="4,2" MinHeight="220" MaxHeight="420">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <!-- Full height: the whole editor scrolls, so every role shows without a scroll-in-a-scroll -->
+                      <Border Background="#0A000000" CornerRadius="4" Padding="4,2" MinHeight="220">
                           <ItemsControl ItemsSource="{Binding AutoBestDefRoleOptions}">
                             <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate>
@@ -3302,8 +3351,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:AutoBestRoleOption">
+                                <StackPanel>
+                                <TextBlock Text="{Binding Header}" IsVisible="{Binding HasHeader}"
+                                           FontSize="9" FontWeight="SemiBold" Opacity="0.6" Margin="0,5,0,1" />
+                                <Border Classes="f23row" Classes.culprit="{Binding IsIssueCulprit}" Classes.fix="{Binding IsIssueFix}"
+                                        ToolTip.Tip="{Binding IssueTip}">
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,1">
-                                  <TextBlock Text="{Binding Role}" FontSize="11" VerticalAlignment="Center"
+                                  <TextBlock Text="{Binding DisplayLabel}" ToolTip.Tip="{Binding Role}" FontSize="11" VerticalAlignment="Center"
                                              TextTrimming="CharacterEllipsis" />
                                   <CheckBox Grid.Column="1" IsChecked="{Binding Allowed, Mode=TwoWay}"
                                             FontSize="10" Margin="2,0,1,0" VerticalAlignment="Center"
@@ -3315,16 +3369,18 @@
                                             FontSize="9" Margin="2,0,0,0" VerticalAlignment="Center"
                                             ToolTip.Tip="Use this role as sub-bench fill/pad (CF builds on by default)" />
                                 </Grid>
+                                </Border>
+                                </StackPanel>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
-                        </ScrollViewer>
                       </Border>
 
                     </StackPanel>
                   </Border>
                   <!-- MID family -->
-                  <Border Background="#14FFFFFF" CornerRadius="8" Padding="8,6" MinWidth="200" BorderBrush="#22FFFFFF" BorderThickness="1">
+                  <Border Classes="f23box" Classes.issue="{Binding AutoBestMidHasIssue}"
+                          Background="{DynamicResource Brush.Tint08}" CornerRadius="8" Padding="8,6" MinWidth="200">
                     <StackPanel Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="MID" FontSize="11" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" Width="32" />
@@ -3352,8 +3408,8 @@
                         <TextBlock Grid.Column="3" Text="Fill" FontSize="8" Opacity="0.55" Margin="2,0,0,0"
                                    ToolTip.Tip="Use as sub-bench pad (default: CF builds)" />
                       </Grid>
-                      <Border Background="#0A000000" CornerRadius="4" Padding="4,2" MinHeight="220" MaxHeight="420">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <!-- Full height: the whole editor scrolls, so every role shows without a scroll-in-a-scroll -->
+                      <Border Background="#0A000000" CornerRadius="4" Padding="4,2" MinHeight="220">
                           <ItemsControl ItemsSource="{Binding AutoBestMidRoleOptions}">
                             <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate>
@@ -3362,8 +3418,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:AutoBestRoleOption">
+                                <StackPanel>
+                                <TextBlock Text="{Binding Header}" IsVisible="{Binding HasHeader}"
+                                           FontSize="9" FontWeight="SemiBold" Opacity="0.6" Margin="0,5,0,1" />
+                                <Border Classes="f23row" Classes.culprit="{Binding IsIssueCulprit}" Classes.fix="{Binding IsIssueFix}"
+                                        ToolTip.Tip="{Binding IssueTip}">
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,1">
-                                  <TextBlock Text="{Binding Role}" FontSize="11" VerticalAlignment="Center"
+                                  <TextBlock Text="{Binding DisplayLabel}" ToolTip.Tip="{Binding Role}" FontSize="11" VerticalAlignment="Center"
                                              TextTrimming="CharacterEllipsis" />
                                   <CheckBox Grid.Column="1" IsChecked="{Binding Allowed, Mode=TwoWay}"
                                             FontSize="10" Margin="2,0,1,0" VerticalAlignment="Center"
@@ -3375,16 +3436,18 @@
                                             FontSize="9" Margin="2,0,0,0" VerticalAlignment="Center"
                                             ToolTip.Tip="Use this role as sub-bench fill/pad (CF builds on by default)" />
                                 </Grid>
+                                </Border>
+                                </StackPanel>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
-                        </ScrollViewer>
                       </Border>
 
                     </StackPanel>
                   </Border>
                   <!-- ATT family -->
-                  <Border Background="#14FFFFFF" CornerRadius="8" Padding="8,6" MinWidth="200" BorderBrush="#22FFFFFF" BorderThickness="1">
+                  <Border Classes="f23box" Classes.issue="{Binding AutoBestAttHasIssue}"
+                          Background="{DynamicResource Brush.Tint08}" CornerRadius="8" Padding="8,6" MinWidth="200">
                     <StackPanel Spacing="4">
                       <StackPanel Orientation="Horizontal" Spacing="2">
                         <TextBlock Text="ATT" FontSize="11" FontWeight="SemiBold" Opacity="0.85" VerticalAlignment="Center" Width="32" />
@@ -3412,8 +3475,8 @@
                         <TextBlock Grid.Column="3" Text="Fill" FontSize="8" Opacity="0.55" Margin="2,0,0,0"
                                    ToolTip.Tip="Use as sub-bench pad (default: CF builds)" />
                       </Grid>
-                      <Border Background="#0A000000" CornerRadius="4" Padding="4,2" MinHeight="220" MaxHeight="420">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <!-- Full height: the whole editor scrolls, so every role shows without a scroll-in-a-scroll -->
+                      <Border Background="#0A000000" CornerRadius="4" Padding="4,2" MinHeight="220">
                           <ItemsControl ItemsSource="{Binding AutoBestAttRoleOptions}">
                             <ItemsControl.ItemsPanel>
                               <ItemsPanelTemplate>
@@ -3422,8 +3485,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:AutoBestRoleOption">
+                                <StackPanel>
+                                <TextBlock Text="{Binding Header}" IsVisible="{Binding HasHeader}"
+                                           FontSize="9" FontWeight="SemiBold" Opacity="0.6" Margin="0,5,0,1" />
+                                <Border Classes="f23row" Classes.culprit="{Binding IsIssueCulprit}" Classes.fix="{Binding IsIssueFix}"
+                                        ToolTip.Tip="{Binding IssueTip}">
                                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,1">
-                                  <TextBlock Text="{Binding Role}" FontSize="11" VerticalAlignment="Center"
+                                  <TextBlock Text="{Binding DisplayLabel}" ToolTip.Tip="{Binding Role}" FontSize="11" VerticalAlignment="Center"
                                              TextTrimming="CharacterEllipsis" />
                                   <CheckBox Grid.Column="1" IsChecked="{Binding Allowed, Mode=TwoWay}"
                                             FontSize="10" Margin="2,0,1,0" VerticalAlignment="Center"
@@ -3435,10 +3503,11 @@
                                             FontSize="9" Margin="2,0,0,0" VerticalAlignment="Center"
                                             ToolTip.Tip="Use this role as sub-bench fill/pad (CF builds on by default)" />
                                 </Grid>
+                                </Border>
+                                </StackPanel>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
-                        </ScrollViewer>
                       </Border>
 
                     </StackPanel>
@@ -3450,18 +3519,18 @@
                     <StackPanel Grid.Row="2" Grid.Column="1" Spacing="8" Margin="16,0,0,0"
                                 VerticalAlignment="Top" MinWidth="200" MaxWidth="260">
                       <!-- Box conflicts: the sheet is only ever built from the boxes, so say exactly what to fix -->
-                      <Border Background="#33EF4444" BorderBrush="#EF4444" BorderThickness="1"
+                      <Border Background="#33EF4444" BorderBrush="{DynamicResource Brush.Red500}" BorderThickness="1"
                               CornerRadius="8" Padding="10,8" IsVisible="{Binding HasAutoBestShapeIssue}">
                         <StackPanel Spacing="2">
-                          <TextBlock Text="Boxes don't make an XI" FontSize="11" FontWeight="SemiBold" Foreground="#FCA5A5" />
-                          <TextBlock Text="{Binding AutoBestShapeIssue}" FontSize="11" Foreground="#FECACA" TextWrapping="Wrap" />
+                          <TextBlock Text="Boxes don't make an XI" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextRed300}" />
+                          <TextBlock Text="{Binding AutoBestShapeIssue}" FontSize="11" Foreground="{DynamicResource Brush.TextRed200}" TextWrapping="Wrap" />
                         </StackPanel>
                       </Border>
-                      <Border Background="#14FFFFFF" CornerRadius="8" Padding="10,8">
+                      <Border Background="{DynamicResource Brush.Tint08}" CornerRadius="8" Padding="10,8">
                         <StackPanel Spacing="4">
                           <TextBlock Text="{Binding First23EditorStatus}" FontSize="11"
-                                     Foreground="#FFFFFF" Opacity="0.85" TextWrapping="Wrap" />
-                          <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF">
+                                     Foreground="{DynamicResource Brush.TextStrong}" Opacity="0.85" TextWrapping="Wrap" />
+                          <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextStrong}">
                             <Run Text="XI Σ Fit  " />
                             <Run Text="{Binding First23EditorTotalFit, StringFormat='{}{0:0.00}'}" />
                           </TextBlock>
@@ -3473,11 +3542,113 @@
                                   ToolTip.Tip="Maximise Fit using ScoreAfterAllSkills when on" />
                         <Button Classes="toolbar" Content="Auto Best" Height="30"
                                 Command="{Binding BuildAutoBestFirst23Command}"
-                                ToolTip.Tip="Build and save the best First 23 the boxes allow: exact DEF / MID / ATT and 'of which' counts, Allow pools, XI ticks; then 12 subs (Fill pads the bench)" />
+                                ToolTip.Tip="{Binding AutoBestTip}" ToolTip.ShowOnDisabled="True" />
                       </StackPanel>
                     </StackPanel>
 
                                       </Grid>
+                </Border>
+
+                <!-- Bench rules: which near-top cards start and which sit on the bench, by stats (saved per profile) -->
+                <Border Padding="10,8" CornerRadius="8" Background="{DynamicResource Brush.Tint04}" BorderBrush="{DynamicResource Brush.Tint13}" BorderThickness="1">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="BENCH RULES" FontSize="11" FontWeight="SemiBold" Opacity="0.7" LetterSpacing="0.5" />
+                        <TextBlock FontSize="11" Opacity="0.7" TextWrapping="Wrap"
+                                   Text="For each role in a rule, the cards within the Fit window of the best one are sorted by the total of the rule's stats (in a match, after training). The highest go to the bench or the First XI first; the next fill the other seats. Rules apply top to bottom; a role in two rules follows the first. Saved with this profile." />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="toolbar" Content="Add rule" Margin="8,0,0,0" VerticalAlignment="Top"
+                              Command="{Binding AddBenchRuleCommand}" ToolTip.Tip="Add a new bench rule" />
+                      <Button Grid.Column="2" Classes="toolbar" Content="Reset to default" Margin="6,0,0,0" VerticalAlignment="Top"
+                              Command="{Binding ResetBenchRulesCommand}"
+                              ToolTip.Tip="Back to the one default rule: fastest CF-Pace / Cut / Inside cards on the bench" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding BenchRules}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BenchRuleViewModel">
+                          <Border Background="{DynamicResource Brush.Tint08}" CornerRadius="8" Padding="8,6" Margin="0,0,0,6"
+                                  BorderBrush="{DynamicResource Brush.Tint13}" BorderThickness="1">
+                            <StackPanel Spacing="6">
+                              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
+                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center"
+                                          AutomationProperties.Name="Rule on" ToolTip.Tip="Turn this rule on or off" />
+                                <TextBox Grid.Column="1" Text="{Binding Name}" Watermark="Rule name" Margin="4,0,8,0"
+                                         AutomationProperties.Name="Rule name" />
+                                <TextBlock Grid.Column="2" Text="Best to" FontSize="11" Opacity="0.7" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                <ComboBox Grid.Column="3" SelectedIndex="{Binding BestToIndex}" MinWidth="96"
+                                          AutomationProperties.Name="Who gets the highest totals"
+                                          ToolTip.Tip="Bench: the highest totals sit on the bench. First XI: they start.">
+                                  <ComboBoxItem Content="Bench" />
+                                  <ComboBoxItem Content="First XI" />
+                                </ComboBox>
+                                <TextBlock Grid.Column="4" Text="Fit window" FontSize="11" Opacity="0.7" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                <NumericUpDown Grid.Column="5" Value="{Binding FitWindow}" Minimum="0" Maximum="20" Increment="0.5"
+                                               FormatString="0.0" Width="96" AutomationProperties.Name="Fit window"
+                                               ToolTip.Tip="Only cards within this much Fit of the role's best card are compared" />
+                                <Button Grid.Column="6" Classes="toolbar" Content="Remove" Margin="8,0,0,0"
+                                        AutomationProperties.Name="Remove this rule"
+                                        Command="{Binding #Root.((vm:MainViewModel)DataContext).RemoveBenchRuleCommand}"
+                                        CommandParameter="{Binding}" />
+                              </Grid>
+                              <TextBlock Text="{Binding Summary}" FontSize="11" Opacity="0.75" TextWrapping="Wrap" />
+                              <!-- Roles -->
+                              <Grid ColumnDefinitions="56,*,Auto,Auto">
+                                <TextBlock Text="Roles" FontSize="11" Opacity="0.7" VerticalAlignment="Center" />
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Roles}">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                      <Button Classes="toolbar" Content="{Binding StringFormat='{}{0}  ×'}" Margin="0,0,4,4" Padding="6,2"
+                                              ToolTip.Tip="Remove this role from the rule"
+                                              Command="{Binding $parent[ItemsControl].((vm:BenchRuleViewModel)DataContext).RemoveRoleCommand}"
+                                              CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ComboBox Grid.Column="2" MinWidth="130" PlaceholderText="Add role…"
+                                          ItemsSource="{Binding #Root.((vm:MainViewModel)DataContext).BenchRuleRoleChoices}"
+                                          SelectedItem="{Binding RoleToAdd}" AutomationProperties.Name="Role to add" />
+                                <Button Grid.Column="3" Classes="toolbar" Content="Add" Margin="4,0,0,0"
+                                        Command="{Binding AddRoleCommand}" AutomationProperties.Name="Add the role to this rule" />
+                              </Grid>
+                              <!-- Stats -->
+                              <Grid ColumnDefinitions="56,*,Auto,Auto">
+                                <TextBlock Text="Stats" FontSize="11" Opacity="0.7" VerticalAlignment="Center" />
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Stats}">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                      <Button Classes="toolbar" Margin="0,0,4,4" Padding="6,2"
+                                              Content="{Binding Converter={x:Static vm:BenchRuleViewModel.StatLabelConverter}, StringFormat='{}{0}  ×'}"
+                                              ToolTip.Tip="Remove this stat from the rule"
+                                              Command="{Binding $parent[ItemsControl].((vm:BenchRuleViewModel)DataContext).RemoveStatCommand}"
+                                              CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ComboBox Grid.Column="2" MinWidth="130" PlaceholderText="Add stat…"
+                                          ItemsSource="{Binding #Root.((vm:MainViewModel)DataContext).BenchRuleStatChoices}"
+                                          SelectedItem="{Binding StatToAdd}" AutomationProperties.Name="Stat to add">
+                                  <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                      <TextBlock Text="{Binding Converter={x:Static vm:BenchRuleViewModel.StatLabelConverter}}" />
+                                    </DataTemplate>
+                                  </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="3" Classes="toolbar" Content="Add" Margin="4,0,0,0"
+                                        Command="{Binding AddStatCommand}" AutomationProperties.Name="Add the stat to this rule" />
+                              </Grid>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
                 </Border>
 
                 <!-- Rules below Auto Best (collapsible, default collapsed) -->
@@ -3517,7 +3688,7 @@
                     GridLinesVisibility="Horizontal"
                     HeadersVisibility="Column"
                     FrozenColumnCount="2"
-                    BorderBrush="#20FFFFFF"
+                    BorderBrush="{DynamicResource Brush.Tint12}"
                     BorderThickness="1"
                     CornerRadius="8"
                     LoadingRow="OnLoadingRow"
@@ -3693,7 +3864,7 @@
                 </DataGridTemplateColumn.Header>
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
-                    <TextBlock Text="{Binding Player.Position}" Classes="text-cell" />
+                    <TextBlock Text="{Binding Player.Position}" Classes="text-cell" ToolTip.Tip="{Binding Player.Position}" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
@@ -3778,7 +3949,7 @@
           <!-- Empty state -->
           <Border Classes="fade-empty" IsVisible="{Binding ShowEmptyState}"
                   Opacity="{Binding EmptyStateOpacity}"
-                  Background="#CC111111"
+                  Background="{DynamicResource Brush.EmptyOverlay}"
                   CornerRadius="8" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                   IsHitTestVisible="{Binding ShowEmptyState}">
             <Panel>
@@ -3901,7 +4072,13 @@ Ctrl+O          Load player file (CSV/XLS/XLSX/ODS)
 Ctrl+L          Export allocation logs (all roles)
 Esc             Close overlay → clear search → leave search → clear selection
 ?               Toggle this help
-Right-click     Context menu on grid" />
+Right-click     Context menu on grid
+Position menu (left), after clicking a pill:
+↑ / ↓           Previous / next pill (opens it)
+← / →           Collapse / expand a group
+Tab             Move the arrow keys to the player list
+Shift+Tab       (in the list) Back to the position menu
+Right-click     Move a role to Archived / Restore" />
           <Button Content="Close" Command="{Binding CloseHelpCommand}"
                   HorizontalAlignment="Right" Margin="0,12,0,0" />
         </StackPanel>
@@ -3962,7 +4139,7 @@ Right-click     Context menu on grid" />
     <Border Classes="toast" IsVisible="{Binding ToastVisible}" Opacity="{Binding ToastOpacity}"
             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,48" ZIndex="50"
             IsHitTestVisible="False">
-      <TextBlock Text="{Binding ToastMessage}" Foreground="White" FontSize="12"
+      <TextBlock Text="{Binding ToastMessage}" Foreground="{DynamicResource Brush.TextStrong}" FontSize="12"
                  MaxWidth="360" TextWrapping="Wrap" />
     </Border>
   </Panel>

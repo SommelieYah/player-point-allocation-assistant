@@ -200,14 +200,29 @@ public class ProgressionEngine
     }
 
     /// <summary>
-    /// DMF-Pivot / DMF-Pivot-Sub require usable affinity (N or T) on both CB and DMF
-    /// so the card can be registered in either position in-match.
+    /// The role needs the card at a second position too (its "also usable at" position, e.g. CB for
+    /// DMF-Pivot), so it can be registered in either position in-match. See <see cref="RolePositions"/>.
     /// </summary>
-    public static bool RequiresDualCbDmfAffinity(string methodology) =>
-        RoleRegistry.TryGet(methodology, out var role) && role.RequiresDualCbDmfAffinity;
+    public static bool RequiresSecondPosition(string methodology) =>
+        RoleRegistry.TryGet(methodology, out var role) && role.SecondPosition != null;
 
-    public static bool MeetsDualCbDmfAffinity(Player player) =>
-        HasUsableAffinity(player, "CB") && HasUsableAffinity(player, "DMF");
+    /// <summary>
+    /// The positions a card must be able to play for this role, in pitch order: the role's position, plus
+    /// its "also usable at" position when it has one (e.g. CB and DMF for DMF-Pivot).
+    /// </summary>
+    public static string[] RolePositions(string methodology)
+    {
+        if (!RoleRegistry.TryGet(methodology, out var role)) return new[] { methodology };
+        var second = role.SecondPosition;
+        if (second == null) return new[] { role.Position };
+        return new[] { role.Position, second }
+            .OrderBy(p => Array.IndexOf(RoleRegistry.KnownPositions, p))
+            .ToArray();
+    }
+
+    /// <summary>The card can play every position the role needs (Natural or Trainable at each).</summary>
+    public static bool MeetsRolePositions(Player player, string methodology) =>
+        RolePositions(methodology).All(p => HasUsableAffinity(player, p));
 
     /// <summary>Map methodology → CSV affinity column (N/T).</summary>
     public static string AffinityKey(string methodology) =>
@@ -391,19 +406,10 @@ public class ProgressionEngine
             && !Rule(SkillRuleCatalog.PinpointCrossingCross))
             Add("lofted_pass", 4, 80, "Pinpoint Crossing −4, min 80");
 
-        // --- Through Passing: −3 and hard-cap floor at 82 (amount under review: eF2027 gives +5 aim on
-        //     through balls). Weighted Pass gives no relief: backspin kick only, no accuracy bonus. ---
-        if (HasSkill(player, "Through Passing") && floors.ContainsKey("low_pass"))
-        {
-            int cur = floors["low_pass"];
-            int desired = Math.Min(cur - 3, 82);
-            desired = Math.Max(80, desired);
-            int cut = Math.Max(3, cur - desired);
-            Add("low_pass", cut, 80, "Through Passing −3 + cap ≤82, min 80");
-        }
+        // Through Passing: no relief in any role (SOURCES_LEDGER K12, 2026-11-29). eF2027 gives +5 aim on
+        // through balls only; the old "×1.2 → 99" basis is gone. Weighted Pass: backspin kick, no bonus.
 
-        if (HasSkill(player, "Outside Curler"))
-            Add("curl", 3, 78, "Outside Curler −3, min 78");
+        // Outside Curler: no relief (K19): outside-foot motion and kick timing, no Curl stat.
 
         // Fighting Spirit: no relief (tested: less shot/pass error near opponents; no stamina effect)
 
@@ -425,20 +431,12 @@ public class ProgressionEngine
 
         // First-time Shot: no relief (eF2027: softens fast-ball penalties; no Finishing or BC bonus).
 
-        // --- Long-Range: −3 finishing + cap ≤85 ---
+        // --- Long-range Shooting: finishing −3, min 75 (K14, 2026-11-29). eF2027: +5 Finishing on instep
+        //     shots from outside the box only; the old ≤85 pull came from the eF2025 "+10%". Long-range
+        //     Curler gives ball speed, not Finishing (K28), so it no longer triggers this. ---
         if (Rule(SkillRuleCatalog.LongRangeShooting)
-            && (HasSkill(player, "Long-Range Shooting")
-                || HasSkill(player, "Long Range Shooting")
-                || HasSkill(player, "Long Range Curler")
-                || HasSkill(player, "Long-Range Curler"))
-            && floors.ContainsKey("finishing"))
-        {
-            int cur = floors["finishing"];
-            int desired = Math.Min(cur - 3, 85);
-            desired = Math.Max(75, desired);
-            int cut = Math.Max(3, cur - desired);
-            Add("finishing", cut, 75, "Long-Range skill −3 + cap ≤85, min 75");
-        }
+            && (HasSkill(player, "Long-Range Shooting") || HasSkill(player, "Long Range Shooting")))
+            Add("finishing", 3, 75, "Long-range Shooting −3, min 75");
 
         // ========== Phase B2 — secondary mechanical overrides ==========
 
@@ -494,13 +492,8 @@ public class ProgressionEngine
         // Bullet Header: no relief — Heading 89 unlocks the arching-header animation (tested);
         // the skill's error reduction under pressure comes on top of that.
 
-        // Aerial Fort: defensive aerial override on CB/DMF-Def
-        if (Rule(SkillRuleCatalog.AerialFort)
-            && HasSkill(player, "Aerial Fort"))
-        {
-            Add("heading", 3, 80, "Aerial Fort heading −3, min 80");
-            Add("def_awareness", 3, 85, "Aerial Fort DA −3, min 85");
-        }
+        // Aerial Fort: no relief (K8, 2026-11-29). eF2027: +4 Physical Contact and +4 Jump on high balls in
+        // his own box; the old Heading/DA cut targeted attributes the skill doesn't touch.
 
         // Long-reach Tackle: tackling −3 (max with Interception/body)
         if (Rule(SkillRuleCatalog.LongReachTackle) && HasSkill(player, "Long-reach Tackle"))
@@ -785,8 +778,6 @@ public class ProgressionEngine
 
     /// <summary>Fit bonus when the card's playing style (primary or defensive) is one the role prefers.</summary>
     public const double PreferredPlaystyleFitBonus = 2.0;
-    /// <summary>Fit bonus when a wide role that prefers inverted cards gets one (strong foot opposite the side).</summary>
-    public const double InvertedFootFitBonus = 2.0;
 
     /// <summary>
     /// Body Fit terms (physical frame) plus the role's card preferences (playing style, inverted foot),
@@ -815,16 +806,11 @@ public class ProgressionEngine
             }
         }
 
-        if (role.PreferInvertedFoot)
-        {
-            bool inverted = (role.Side == "L" && IsRightFoot(p.StrongFoot))
-                            || (role.Side == "R" && IsLeftFoot(p.StrongFoot));
-            if (inverted)
-            {
-                bonus += InvertedFootFitBonus;
-                reasons.Add($"inverted ({p.StrongFoot}-footed on the {(role.Side == "L" ? "left" : "right")}) (+{InvertedFootFitBonus:0.##})");
-            }
-        }
+        // Inverted-foot preference: no Fit bonus since 2026-11-21. A card on its natural side loses
+        // weak-foot points on its scored Finishing/Curl instead (WeakFootPenalty); note it here so
+        // the why-compare export shows it.
+        string footNote = WeakFootNote(p, methodology);
+        if (footNote.Length > 0) reasons.Add(footNote);
 
         if (reasons.Count == 0) return (bonus, frameWhy);
         return (bonus, string.Join("; ", reasons));
@@ -1384,6 +1370,148 @@ public class ProgressionEngine
         return f.StartsWith("r") || f.Contains("right");
     }
 
+    /// <summary>
+    /// Points a weak-foot kick loses at Weak Foot Accuracy levels 1–4 (Low, Medium, High, Very High),
+    /// per scored kicking stat. eFootball Explained, Weak Foot Accuracy page (build 11.1.1): most shots
+    /// lose 15 / 11 / 7 / 3, curl 24 / 17 / 10 / 3 (SOURCES_LEDGER S15).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, int[]> WeakFootKickLoss =
+        new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["finishing"] = new[] { 15, 11, 7, 3 },
+            ["curl"] = new[] { 24, 17, 10, 3 },
+        };
+
+    /// <summary>
+    /// Judgement: share of an inside forward's shots and curls taken on the weak foot when he plays on
+    /// his natural side (cutting in moves the ball onto the weak foot about half the time).
+    /// </summary>
+    public const double WeakFootKickShare = 0.5;
+
+    /// <summary>Level assumed when the card's Weak Foot Accuracy is blank (High is the most common value).</summary>
+    public const int WeakFootUnknownLevel = 3;
+
+    /// <summary>Weak Foot Accuracy as level 1–4 (Low / Medium / High / Very High or 1–4), or null if blank or unknown.</summary>
+    public static int? WeakFootAccuracyLevel(string? wf)
+    {
+        var w = (wf ?? "").Trim().ToLowerInvariant().Replace(" ", "").Replace("-", "");
+        return w switch
+        {
+            "low" or "1" => 1,
+            "medium" or "2" => 2,
+            "high" or "3" => 3,
+            "veryhigh" or "vh" or "4" => 4,
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// For a role that prefers inverted cards: true when the card plays on its natural side (strong foot
+    /// on the role's side), false when inverted, null when the role has no preference or the foot is blank.
+    /// </summary>
+    public static bool? IsNaturalSide(Player p, string methodology)
+    {
+        var role = RoleRegistry.Get(methodology);
+        if (role is not { PreferInvertedFoot: true } || role.Side == "C") return null;
+        bool left = IsLeftFoot(p.StrongFoot), right = IsRightFoot(p.StrongFoot);
+        if (left == right) return null;
+        return role.Side == "L" ? left : right;
+    }
+
+    /// <summary>
+    /// In-match points taken off a scored stat for the weak foot: kicking stats (Finishing, Curl) for a card
+    /// on its natural side in a role that prefers inverted cards (<see cref="WeakFootKickShare"/> × the kick
+    /// loss), plus Ball Control in a first-touch role (<see cref="WeakFootTouchPenalty"/>).
+    /// Scoring only; allocation and floors are unchanged.
+    /// </summary>
+    public static double WeakFootPenalty(Player p, string methodology, string attr)
+    {
+        double touch = string.Equals(attr, "ball_control", StringComparison.OrdinalIgnoreCase)
+            ? WeakFootTouchPenalty(p, methodology) : 0;
+        if (string.Equals(attr, "low_pass", StringComparison.OrdinalIgnoreCase))
+            touch += WeakFootPassPenalty(p, methodology);
+        if (!WeakFootKickLoss.TryGetValue(attr, out var loss)) return touch;
+        if (IsNaturalSide(p, methodology) != true) return touch;
+        int level = WeakFootAccuracyLevel(p.WfAccuracy) ?? WeakFootUnknownLevel;
+        return touch + WeakFootKickShare * loss[level - 1];
+    }
+
+    /// <summary>
+    /// Ball Control points a weak-foot first touch loses at Weak Foot Accuracy levels 1–4 (Low … Very High).
+    /// eFootball Explained, Ball Control and Weak Foot Accuracy pages (build 11.1.1): 20 / 13 / 6 / 0.
+    /// </summary>
+    public static readonly int[] WeakFootTouchLoss = { 20, 13, 6, 0 };
+
+    /// <summary>
+    /// Judgement: share of first touches taken on the weaker foot (the ball arrives on either side about as
+    /// often; same share as <see cref="WeakFootKickShare"/>).
+    /// </summary>
+    public const double WeakFootTouchShare = 0.5;
+
+    /// <summary>
+    /// In a role with <c>ScoreWeakFootTouch</c>: <see cref="WeakFootTouchShare"/> × the weak-foot first-touch
+    /// loss at the card's Weak Foot Accuracy (blank = <see cref="WeakFootUnknownLevel"/>), taken off the
+    /// in-match Ball Control before scoring.
+    /// </summary>
+    public static double WeakFootTouchPenalty(Player p, string methodology)
+    {
+        if (RoleRegistry.Get(methodology) is not { ScoreWeakFootTouch: true }) return 0;
+        int level = WeakFootAccuracyLevel(p.WfAccuracy) ?? WeakFootUnknownLevel;
+        return WeakFootTouchShare * WeakFootTouchLoss[level - 1];
+    }
+
+    /// <summary>
+    /// Low Pass points a weak-foot pass loses at Weak Foot Accuracy levels 1–4 (Low … Very High).
+    /// eFootball Explained, Weak Foot Accuracy page (build 11.1.1): most passes −15 / −11 / −7 / −3.
+    /// </summary>
+    public static readonly int[] WeakFootPassLoss = { 15, 11, 7, 3 };
+
+    /// <summary>
+    /// Judgement: share of a passer's ground passes played with the weaker foot (same share as
+    /// <see cref="WeakFootKickShare"/>). Low Pass only: how often the weak foot is allowed for lofted kicks
+    /// is Weak Foot Usage, so Lofted Pass isn't charged twice.
+    /// </summary>
+    public const double WeakFootPassShare = 0.5;
+
+    /// <summary>
+    /// In a role with <c>ScoreWeakFootPass</c>: <see cref="WeakFootPassShare"/> × the weak-foot pass loss at
+    /// the card's Weak Foot Accuracy (blank = <see cref="WeakFootUnknownLevel"/>), taken off the in-match
+    /// Low Pass before scoring. Scoring only.
+    /// </summary>
+    public static double WeakFootPassPenalty(Player p, string methodology)
+    {
+        if (RoleRegistry.Get(methodology) is not { ScoreWeakFootPass: true }) return 0;
+        int level = WeakFootAccuracyLevel(p.WfAccuracy) ?? WeakFootUnknownLevel;
+        return WeakFootPassShare * WeakFootPassLoss[level - 1];
+    }
+
+    /// <summary>Why-compare text for the inverted-foot preference (empty when the role has none).</summary>
+    static string WeakFootNote(Player p, string methodology)
+    {
+        if (RoleRegistry.Get(methodology) is { ScoreWeakFootPass: true })
+        {
+            int? lv = WeakFootAccuracyLevel(p.WfAccuracy);
+            string[] nm = { "Low", "Medium", "High", "Very High" };
+            string w = lv is int l2 ? $"weak foot {nm[l2 - 1]}" : $"weak foot unknown, assumed {nm[WeakFootUnknownLevel - 1]}";
+            return $"passing, {w}: low pass −{WeakFootPassPenalty(p, methodology):0.#} (in After)";
+        }
+        if (RoleRegistry.Get(methodology) is { ScoreWeakFootTouch: true })
+        {
+            int? lv = WeakFootAccuracyLevel(p.WfAccuracy);
+            string[] nm = { "Low", "Medium", "High", "Very High" };
+            string w = lv is int l2 ? $"weak foot {nm[l2 - 1]}" : $"weak foot unknown, assumed {nm[WeakFootUnknownLevel - 1]}";
+            return $"first touch, {w}: ball control −{WeakFootTouchPenalty(p, methodology):0.#} (in After)";
+        }
+        var natural = IsNaturalSide(p, methodology);
+        if (natural == null) return "";
+        string side = RoleRegistry.Get(methodology)!.Side == "L" ? "left" : "right";
+        if (natural == false) return $"inverted ({p.StrongFoot}-footed on the {side}): no weak-foot penalty";
+        int? level = WeakFootAccuracyLevel(p.WfAccuracy);
+        string[] names = { "Low", "Medium", "High", "Very High" };
+        string wf = level is int l ? $"weak foot {names[l - 1]}" : $"weak foot unknown, assumed {names[WeakFootUnknownLevel - 1]}";
+        return $"natural side ({p.StrongFoot}-footed on the {side}), {wf}: finishing −{WeakFootPenalty(p, methodology, "finishing"):0.#}, curl −{WeakFootPenalty(p, methodology, "curl"):0.#} (in After)";
+    }
+
     /// <summary>Elite WF accuracy = High or Very High (case-insensitive).</summary>
     static bool IsEliteWeakFootAccuracy(string? wf)
     {
@@ -1438,8 +1566,9 @@ public class ProgressionEngine
         AddBand("A", 30.0);
         AddBand("B", 12.0);
 
-        // Residual polish attrs (7% mass — role-family identity after S/A/B)
-        string[] residual = GetResidualPreferAttrs(methodology);
+        // Residual polish attrs (7% mass — role-family identity after S/A/B); scored-not-trained
+        // stats share it in the legacy model
+        string[] residual = GetResidualPreferAttrs(methodology).Concat(GetRatedStats(methodology)).ToArray();
         var residualOnly = residual
             .Where(a => !string.Equals(a, "stamina", StringComparison.OrdinalIgnoreCase))
             .Where(a => !weights.ContainsKey(a))
@@ -1480,6 +1609,9 @@ public class ProgressionEngine
             foreach (var attr in GetPriorityFloors(methodology, band).Keys)
                 if (!raw.ContainsKey(attr) && !string.Equals(attr, "stamina", StringComparison.OrdinalIgnoreCase))
                     raw[attr] = CurveTierWeight[band];
+        foreach (var attr in GetRatedStats(methodology))
+            if (!raw.ContainsKey(attr) && !string.Equals(attr, "stamina", StringComparison.OrdinalIgnoreCase))
+                raw[attr] = CurveTierWeight["A"];
         foreach (var attr in GetResidualPreferAttrs(methodology))
             if (!raw.ContainsKey(attr) && !string.Equals(attr, "stamina", StringComparison.OrdinalIgnoreCase))
                 raw[attr] = CurveTierWeight["R"];
@@ -1527,17 +1659,44 @@ public class ProgressionEngine
     public const double CurveOverKeep = 0.5;
 
     /// <summary>
+    /// Curve model: share kept above the floor for an S-band stat on the shared 60/90 curve. Those
+    /// stats already lose 60% per point above 90 (<see cref="GameValue"/>), so halving again
+    /// double-discounted a role's core stats; 0.75 keeps most of that edge (2026-11-21).
+    /// </summary>
+    public const double CurveOverKeepCoreCurve = 0.75;
+
+    /// <summary>Share of game value kept above the floor for this attribute and band.</summary>
+    public static double CurveOverKeepFor(string attr, string? band) =>
+        band == "S" && CurveAttrs.Contains(attr) ? CurveOverKeepCoreCurve : CurveOverKeep;
+
+    /// <summary>
     /// Curve-model effective value: game value of the stat, minus a smooth tier penalty for the part of
-    /// the floor not reached, with gains past the floor kept at <see cref="CurveOverKeep"/>. Continuous:
+    /// the floor not reached, with gains past the floor kept at <see cref="CurveOverKeepFor"/>. Continuous:
     /// one point under a floor costs about one point (S), never a step.
     /// </summary>
-    public static double CurveAttrValue(string attr, int v, int target, string? band)
+    public static double CurveAttrValue(string attr, double v, int target, string? band)
     {
+        if (band == RatedBand) return GameValue(attr, v);
         if (target <= 0) target = 80;
         double u = GameValue(attr, v), ut = GameValue(attr, target);
-        if (v >= target) return ut + (u - ut) * CurveOverKeep;
+        if (v >= target) return ut + (u - ut) * CurveOverKeepFor(attr, band);
         return u - CurveUnderPenalty(band) * (ut - u);
     }
+
+    /// <summary>
+    /// Pseudo-band for a role's scored-not-trained stats (<see cref="RoleDefinition.RatedStats"/>) that
+    /// aren't floors: the Curve model counts their game value point for point, with no target.
+    /// </summary>
+    public const string RatedBand = "Rated";
+
+    /// <summary>Role's scored-not-trained attributes (empty for unregistered names).</summary>
+    public static string[] GetRatedStats(string methodology) =>
+        RoleRegistry.TryGet(methodology, out var role) ? role.RatedStats : Array.Empty<string>();
+
+    /// <summary>True when attr is a scored-not-trained stat of the role and not one of its floors.</summary>
+    public static bool IsRatedOnly(string methodology, string attr) =>
+        GetAttrBand(methodology, attr) == null
+        && GetRatedStats(methodology).Contains(attr, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Highest priority band containing attr, or null if residual-only.</summary>
     public static string? GetAttrBand(string methodology, string attr)
@@ -1605,7 +1764,7 @@ public class ProgressionEngine
     /// Effective attribute value: rank by closeness to mechanical profile.
     /// Under-target is band-harsh (S worst); over-cap is heavily muted.
     /// </summary>
-    public static double EffectiveAttrValue(int v, int target, string? band)
+    public static double EffectiveAttrValue(double v, int target, string? band)
     {
         if (target <= 0) target = 80;
         if (v < target)
@@ -1913,9 +2072,12 @@ public class ProgressionEngine
             if (string.Equals(attr, "stamina", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            // Score in-match values: manager boost (capped at 99) then card boosters on top
-            int v = InMatchValue(p, attr, p.GetAttr(attr));
+            // Score in-match values: manager boost (capped at 99) then card boosters on top, less any
+            // weak-foot loss for an inside forward on his natural side
+            double v = InMatchValue(p, attr, p.GetAttr(attr)) - WeakFootPenalty(p, methodology, attr);
             string? band = GetAttrBand(methodology, attr);
+            if (band == null && Scoring == ScoringModel.Curve && IsRatedOnly(methodology, attr))
+                band = RatedBand;
             int t = GetAttrTarget(methodology, attr); // table targets = effective in-match
             double frac = w / totalW;
             double lin = v * frac;

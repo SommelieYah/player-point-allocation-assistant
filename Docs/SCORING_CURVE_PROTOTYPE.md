@@ -12,7 +12,7 @@
 | Attribute weight | Tier budget split evenly: S 55, A 30, B 12, residual sinks 7. A lone S attribute takes ~53% (Cut/SS/AMF acceleration). | Fixed weight per attribute by its highest tier: S 4.5, A 2.5, B 1, residual 0.6. Normalised to 100. Each attribute counts once. |
 | Value of a stat | Raw stat | Game value: Speed, Accel, Dribbling, TP, Finishing, Low/Lofted Pass and Heading follow the 60/90 curve (≈40% per point from 90; `SOURCES_LEDGER.md` S1). Other stats are linear. |
 | Under a floor | Band multiplier: S `v × (0.62 + 0.22·v/t)`. **~15-point step** one point under. | Game value minus a tier penalty on the missing value (S 1.0, A 0.6, B 0.3). One point under costs about 1–2. |
-| Over a floor | S 8%, A 15%, B 22%, residual 12% | 50% of the game value gained |
+| Over a floor | S 8%, A 15%, B 22%, residual 12% | 50% of the game value gained; **75% for S-band curve stats** (since 2026-11-21) |
 | **Fit** (drives `#` ranks) | 100 × floor completion (capped) + body + 0.12 × After | **After + ½ body** |
 
 Allocation is unchanged: the same builds are bought in both models on the 177-card fixture. Only the ranking changes.

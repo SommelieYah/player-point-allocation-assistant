@@ -96,16 +96,7 @@ public class MainWindowRolesUiTests
     /// <summary>Pump the UI dispatcher until the VM finishes background builds (or 3 min).</summary>
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        // Let posted work start (BuildAllShortlists sets IsBusy after the first await)
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3))
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(25);
-        }
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
-        Assert.False(vm.IsBusy, "main window still busy after 3 minutes");
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     string _realExports = "";

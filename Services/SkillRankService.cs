@@ -218,7 +218,11 @@ public static class SkillRankService
     private static string RoleKey(string methodology)
     {
         if (string.IsNullOrEmpty(methodology)) return methodology;
-        // Map every methodology variant onto the PreferredSkillsRanked table keys
+        // A registered role (built-in or custom, starter or sub) uses its position's table
+        if (Domain.Roles.RoleRegistry.Get(methodology)?.Position is { Length: > 0 } pos
+            && PreferredSkillsRanked.ContainsKey(pos))
+            return pos;
+        // Names the registry doesn't know: the old fixed mapping
         return methodology switch
         {
             "GK" or "GK-Sub" => "GK",

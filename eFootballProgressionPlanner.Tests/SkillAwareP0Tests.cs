@@ -34,17 +34,16 @@ public class SkillAwareP0Tests
         {
             pl.Skills.AddRange(new[] { "Pinpoint Crossing", "Through Passing", "Outside Curler" });
         });
-        // Ungated rules (SkillRuleCatalog.UngatedTargets): Pinpoint −4 lofted (min 80), Through Passing
-        // −3 low_pass (min 80), Outside Curler −3 curl (min 78). DMF-Pass/LWF were retired names.
+        // Ungated rules (SkillRuleCatalog.UngatedTargets): Pinpoint −4 lofted (min 80). Through Passing and
+        // Outside Curler give no relief since 2026-11-29 (SOURCES_LEDGER K12, K19). DMF-Pass/LWF were retired names.
         Assert.Equal(85, ProgressionEngine.GetP0Floors("CMF")["lofted_pass"]);
         Assert.Equal(81, ProgressionEngine.GetEffectiveP0Floors(p, "CMF")["lofted_pass"]);
         Assert.Equal(85, ProgressionEngine.GetP0Floors("CMF")["low_pass"]);
-        Assert.Equal(82, ProgressionEngine.GetEffectiveP0Floors(p, "CMF")["low_pass"]);
+        Assert.Equal(85, ProgressionEngine.GetEffectiveP0Floors(p, "CMF")["low_pass"]);
         Assert.Equal(85, ProgressionEngine.GetP0Floors("LWF-Cut")["curl"]);
-        Assert.Equal(82, ProgressionEngine.GetEffectiveP0Floors(p, "LWF-Cut")["curl"]);
-
-        // Minimum clamp: LMF-Drib low_pass 82 − 3 → 80
-        Assert.Equal(80, ProgressionEngine.GetEffectiveP0Floors(p, "LMF-Drib")["low_pass"]);
+        Assert.Equal(85, ProgressionEngine.GetEffectiveP0Floors(p, "LWF-Cut")["curl"]);
+        Assert.Equal(ProgressionEngine.GetP0Floors("LMF-Drib")["low_pass"],
+            ProgressionEngine.GetEffectiveP0Floors(p, "LMF-Drib")["low_pass"]);
 
         // Crossing roles get no Pinpoint relief (PinpointCrossingCross)
         Assert.Equal(90, ProgressionEngine.GetEffectiveP0Floors(p, "LWF-Cross")["lofted_pass"]);

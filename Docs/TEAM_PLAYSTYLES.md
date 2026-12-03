@@ -79,16 +79,17 @@ The owner chose to **edit the built-in roles directly**, not to add an overlay. 
 
 | Role | New build |
 |---|---|
-| **CB, CB-Sub** | S: DA 95, Tackling 90 · **A: Heading 89, PC 85, Accel 88** · B: Speed 90, Aggression 85 · Jump is the first spare-point sink |
-| **LB/RB-Def (+Sub)** | S: DA 90 (95 for subs), Tackling 90 · **A: Accel 88, Def Engagement 85** · B: PC 85, **Heading 89**, Speed 90 · **prefers Defensive Full-back cards** |
-| **DMF-Launch (+Sub)** | **S: DA 90 + Lofted 88** (sub: DA 95 + Lofted 90) · A: Low Pass 85 · B: Accel 88, PC 85, **Ball Control 82** (clean first touch when Quick Counter presses the launcher) |
+| **CB, CB-Sub** | S: DA 95, Tackling 90 · **A: Heading 89, PC 85, Accel 90** · B: Speed 90, Aggression 85 · Jump is the first spare-point sink |
+| **LB/RB-Def (+Sub)** | S: DA 90 (95 for subs), Tackling 90 · **A: Accel 90, Def Engagement 85** · B: PC 85, **Heading 89**, Speed 90 · **prefers Defensive Full-back cards** |
+| **DMF-Launch (+Sub)** | **S: DA 90 + Lofted 88** (sub: DA 95 + Lofted 90) · A: Low Pass 85 · B: Accel 90, PC 85, **Ball Control 82** (clean first touch when Quick Counter presses the launcher) |
 | **LWF/RWF-Inside (+Sub)**, new | Inside forward: dribbles in from the flank, keeps the ball, curls and shoots across goal from ~20 yards. S: Dribbling 90, Accel 90 · A: Finishing 90, Curl 85, TP 86 · B: BC 86, Balance 89, Speed 90. Requires Long Range Curler, Double Touch, Long-range Shooting, Phenomenal Finishing. Dribbler body fit; **prefers inverted cards**. Available in the First 23 ATT boxes (unticked by default). |
+| **AMF/LWF/RWF/SS/CF-Touch (+Sub)**, new 2026-11-25 | First-touch speed builds: **S: Ball Control 95 + Acceleration 90** (CF-Touch also AA 90, Speed 90). Wingers/SS: A Speed 90, Dribbling 90. AMF: A Dribbling 90, B Speed 88 (**2026-11-26:** Speed → A 90; Speed is a leftover sink on every Touch role). CF-Touch: **A Finishing 90, Curl 85**, B Dribbling 88, PC 80. Weak-foot first touch scored (`ScoreWeakFootTouch`); no body-fit bonus. Available in the First 23 boxes (unticked by default). |
 
 **Midfield and strikers (second pass, same day).** Sub roles keep their own S values.
 
 | Role | Change |
 |---|---|
-| **CF-Pace (+Sub)** | S unchanged (AA 90, Finishing 90, Accel 90). **A: Speed 90, Ball Control 86** (first touch on long balls, was B 92), **Dribbling 85** (on-ball top speed = Speed + Dribbling) · **B: PC 80** (hold off a CB) |
+| **CF-Pace (+Sub)** | S unchanged (AA 90, Finishing 90, Accel 90). **A: Speed 90, Ball Control 86** (first touch on long balls, was B 92), **Dribbling 85** (on-ball top speed = Speed + Dribbling) · **B: PC 80** (hold off a CB). **2026-11-25:** Speed moved **A → S** (a runner in behind lives on top speed) and the pace-frame body-fit bonus removed (`BodyFitProfile` None). |
 | **CF-Trgt (+Sub)** | **A: AA 90, Finishing 90, Ball Control 86** (control and lay off long balls, was B 92) · **B: Balance 85** (hold up under challenge) |
 | **DMF-Pivot (+Sub)**, sitting screen | **+ A: Def Engagement 85** (shadow and cut lanes sooner) · **prefers Anchor Man** |
 | **DMF-Def (+Sub)**, ball-winner | **+ A: Def Engagement 85, Aggression 85** (longer lunge reach) · **prefers The Destroyer** |
@@ -112,13 +113,47 @@ Required skills:
 
 CF-Bal stays the strong "ride the tackle" striker.
 
-**First 23 pace rule (selection only, never allocation).** For CF-Pace, LWF/RWF-Cut and now **LWF/RWF-Inside**: among cards within 3 Fit of the best, the fastest takes the sub seat and the next fastest starts.
+**Drib roles: keep the ball and their feet (2026-11-26).** The owner wants wingers with a great first touch who
+dribble without being jostled off the ball. New **LWF-Drib, RWF-Drib (+Sub)**; **LMF/RMF-Drib, AMF-Drib and
+CF-Drib (+Sub)** reworked to the same pattern (supersedes the CF-Drib floors above):
+- **S:** Ball Control 95, Dribbling 90, Tight Possession 90 (one Dribbling level moves all three).
+- **A:** Balance 90, Acceleration 90 (both Dexterity); CF-Drib also Finishing 90.
+- **B:** Speed 88 + the role's extras (wingers Finishing/Curl 85; wide mids passing; AMF awareness/pass; CF Awareness 90, Curl 80).
+- **Physical Contact scored, not trained** (`RatedStats`): A weight, point for point, never bought; dropped as a leftover sink.
+  Sample-squad test: a strong-dribbler draft that trained PC spent 40% of its points on Aerial to lift PC 70 → 77 and cost
+  ~8 Speed. The old Drib targets (BC 86 "first-touch unlock", Balance 89, PC 89 "contact floor") rested on rejected
+  threshold claims (SOURCES_LEDGER S3, S6, PASTE).
+- Weak-foot first touch scored; Dribbler body fit kept. LWF/RWF-Drib require Double Touch, Marseille Turn, Long Range Curler,
+  First-time Shot (subs: Super-Sub + the first three). Available in the First 23 ATT boxes (unticked by default).
+
+**Passing roles for Long Ball Counter (v1.0.13, 2026-11-29).** The owner keeps Long Ball Counter and wants everyone
+except the defence (GK to DMF) and the CF/SS to pass well and get into space to receive. When the ball is won the team
+counters for 5 s with quick long balls, so midfielders must already be moving and play the first pass forward; wingers
+must be running, get there fast, take the long ball cleanly and combine.
+- **AMF-Pass (reworked), CMF-Pass, LMF-Pass, RMF-Pass (new, + Subs):** S Low Pass 90 + Offensive Awareness 90 · A Lofted
+  Pass 88, Acceleration 90, Ball Control 85 · B Tight Possession 85 (AMF/CMF) or Speed 85 (wide). Required: Visionary Pass,
+  Through Passing, One-touch Pass. CMF (box-to-box) and LMF/RMF-Def/-Drib are unchanged.
+- **LWF-Pass, RWF-Pass (new, + Subs), receiver first (option M):** S Offensive Awareness 90 + Acceleration 90 · A Low Pass
+  88, Ball Control 85 · B Lofted Pass 85, Speed 88. Required: One-touch Pass, Through Passing. On the owner's squad:
+  Offensive Awareness 90 on 49 of 53 LWF cards, Ball Control 85 on 41, Low Pass ~83 on average (option A, passing first,
+  reached Low Pass 90 on only 15 and Ball Control 85 on 29).
+- Weak-foot passing scored (Low Pass only, half the loss); no Through Passing relief on Low Pass (no role has it since 2026-11-29);
+  no body-fit bonus. All start unticked in the First 23 editor.
+
+**Drib roles retuned (v1.0.11, 2026-11-26).** After a source review (SOURCES_LEDGER S6, S17, S18, K23):
+- **Balance 90 → 89:** 89 is a real recovery step (75/83/89/95); 90 is not a step in any mechanic.
+- **Ball Control: S 95 → A 88.** It sets the first touch and feints, not ordinary dribbling; 85 trained unlocks every special
+  first touch. On the owner's squad this freed about 3 late Dribbling levels: +4–6 cards reach Acceleration 90, +2–4 reach
+  Balance 89, average Speed +1–3, Dribbling/Tight Possession 90 unchanged.
+- **Sole Control** off LWF/RWF-Drib again (Amadeusz measured no effect; it stays on CF-Drib per the 2026-11-08 decision).
+
+**First 23 pace rule (selection only, never allocation).** For CF-Pace, LWF/RWF-Cut and now **LWF/RWF-Inside**: among cards within 3 Fit of the best, the fastest takes the sub seat and the next fastest starts. Since 2026-11-25 this is the default **bench rule** ("Fast subs") in the First 23 editor, editable per profile, and it compares in-match trained Speed + Acceleration rather than the card's base stats.
 
 New role data fields, editable in the role editor:
 - `PreferredPlaystyles`: +2 Fit when the card's primary or defensive playing style matches.
-- `PreferInvertedFoot`: +2 Fit for a right-footed card on the left or a left-footed card on the right.
+- `PreferInvertedFoot`: since 2026-11-21, a card on its natural side (a right-footer on the right) loses half its weak-foot kick penalty from its scored Finishing and Curl, by its Weak Foot Accuracy (`Docs/PROGRESSION_RULES_REFERENCE.md` §8). Inverted cards lose nothing. This replaced a flat +2 Fit bonus for inverted cards.
 
-Both are added to the body Fit bonus, which Curve scoring halves (so +1 each).
+`PreferredPlaystyles` is added to the body Fit bonus, which Curve scoring halves (so +1).
 
 **Fixture effect:** CB, LB-Def and DMF-Launch top lists barely move, because the best defenders are good at everything. The change is in **where points are spent**: aerial, PC and acceleration now come before top speed. Inside forward leaders are inverted cards (a right-footer on the left, a left-footer on the right).
 

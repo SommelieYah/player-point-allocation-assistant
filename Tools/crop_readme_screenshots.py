@@ -22,8 +22,10 @@ JOBS = [
     ("filters-rules.png",    "filters.png",          (130, 0, 1200, 470)),
     ("first23-editor.png",   "first23.png",          None),
     ("settings-window.png",  "settings.png",         (0, 238, 760, 535)),
-    ("role-editor-forced.png", "role_editor_forced.png", (242, 290, 1010, 725)),
-    ("role-editor-body-profiles.png", "role_editor_body.png", (242, 405, 1010, 1000)),
+    ("roles-window.png",     "role_editor_forced.png", None),
+    ("role-editor-forced.png", "role_editor_forced.png", (272, 745, 1020, 895)),
+    ("role-editor-body-profiles.png", "role_editor_body.png", (272, 350, 1020, 1000)),
+    ("display-window.png",   "display.png",          None),
     ("welcome-panel.png",    "welcome.png",          (360, 265, 968, 687)),
 ]
 

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.VisualTree;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -65,19 +66,21 @@ public partial class MainWindow : Window
 
         vm.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(MainViewModel.Density))
+            if (e.PropertyName is nameof(MainViewModel.Density) or nameof(MainViewModel.GridTextSize)
+                or nameof(MainViewModel.GridRowHeight) or nameof(MainViewModel.GridFont))
                 ApplyDensity(vm.Density);
+            else if (e.PropertyName == nameof(MainViewModel.Rows))
+                WatchRows(vm);
         };
         vm.ColumnsChanged += (_, _) =>
         {
             ApplyColumnVisibility(vm);
-            // Keep the current density's widths: Dense has its own fixed table,
-            // so re-applying the saved Compact widths here used to widen every column.
-            if (IsDense(vm)) ApplyDenseColumnWidths();
-            else ApplyColumnWidthsFromSettings();
+            ApplyColumnWidths();
             SyncHeaderWidths();
         };
 
+        WireRoleNavKeyboard();
+        WatchRows(vm);
         ApplyDensity(vm.Density);
         // Apply after layout so columns exist
         Opened += (_, _) =>
@@ -180,17 +183,14 @@ public partial class MainWindow : Window
         if (Grid?.Columns == null || columnIndex < 0 || columnIndex >= Grid.Columns.Count) return;
         if (columnIndex >= ColumnKeys.Length) return;
         if (DataContext is not MainViewModel vm) return;
-        // Dense uses its own fixed width table; never save its widths as the normal (Compact/Comfortable) ones
-        if (IsDense(vm)) return;
-        // Dense mode uses temporary packed widths — do not overwrite saved user layout
-        if (string.Equals(vm.Density, "Dense", StringComparison.OrdinalIgnoreCase)) return;
 
+        // Only a width the user dragged is saved: it differs from the width this window last set
         var col = Grid.Columns[columnIndex];
-        if (!col.IsVisible) return;
-        double w = col.ActualWidth;
-        if (double.IsNaN(w) || w < 24)
-            w = col.Width.IsAbsolute ? col.Width.Value : 0;
+        if (!col.IsVisible || !col.Width.IsAbsolute) return;
+        double w = col.Width.Value;
         if (w < 24) return;
+        if (_appliedWidths.TryGetValue(columnIndex, out var applied) && Math.Abs(applied - w) < 0.5) return;
+        _appliedWidths[columnIndex] = w;
         vm.SetColumnWidth(ColumnKeys[columnIndex], w);
     }
 
@@ -271,70 +271,47 @@ public partial class MainWindow : Window
         "Pts", "Pos", "RSk", "RSkW", "Style", "Nation", "League", "Team", "H"
     };
 
-    private static bool IsDense(MainViewModel vm) =>
-        string.Equals(vm.Density, "Dense", StringComparison.OrdinalIgnoreCase);
-
+    /// <summary>
+    /// Apply Settings → Display…: text size, row height and font. Tight rows (the Dense preset) use the
+    /// packed header and inspector spacing. Then every column is fitted again.
+    /// </summary>
     private void ApplyDensity(string density)
     {
         var grid = Grid;
+        if (DataContext is not MainViewModel vm) return;
+        bool tight = DisplayOptions.IsTight(vm.GridRowHeight, vm.GridTextSize);
         bool comfortable = string.Equals(density, "Comfortable", StringComparison.OrdinalIgnoreCase);
-        bool dense = string.Equals(density, "Dense", StringComparison.OrdinalIgnoreCase);
+
+        // Cell text and font come from these resources (TextBlock.text-cell / num-cell use them)
+        Resources["Grid.TextSize"] = vm.GridTextSize;
+        Resources["Grid.Font"] = new Avalonia.Media.FontFamily(vm.GridFontFamily);
+        _textWidthCache.Clear();
 
         // Window-level class drives inspector / chrome density styles in XAML
         Classes.Remove("density-compact");
         Classes.Remove("density-comfortable");
         Classes.Remove("density-dense");
-        Classes.Add(dense ? "density-dense" : comfortable ? "density-comfortable" : "density-compact");
+        Classes.Add(tight ? "density-dense" : comfortable ? "density-comfortable" : "density-compact");
 
-        if (grid == null)
-        {
-            System.Diagnostics.Debug.WriteLine("[Density] Grid null — window class only");
-            return;
-        }
+        if (grid == null) return;
 
         grid.Classes.Remove("compact");
         grid.Classes.Remove("comfortable");
         grid.Classes.Remove("dense");
-        if (dense) grid.Classes.Add("dense");
-        else if (comfortable) grid.Classes.Add("comfortable");
-        else grid.Classes.Add("compact");
-
-        if (dense)
-        {
-            grid.FontSize = 9;
-            grid.RowHeight = 18;
-            grid.ColumnHeaderHeight = 40; // 5-char chunks may need 2 lines
-        }
-        else if (comfortable)
-        {
-            grid.FontSize = 13;
-            grid.RowHeight = 36;
-            grid.ColumnHeaderHeight = 40;
-        }
-        else
-        {
-            grid.FontSize = 12;
-            grid.RowHeight = 30;
-            grid.ColumnHeaderHeight = 38;
-        }
+        grid.Classes.Add(tight ? "dense" : "compact");
+        grid.FontFamily = new Avalonia.Media.FontFamily(vm.GridFontFamily);
+        grid.FontSize = vm.GridTextSize;
+        grid.RowHeight = vm.GridRowHeight;
+        grid.ColumnHeaderHeight = tight ? 40 : 38;
         grid.FrozenColumnCount = 2; // Name + Role pinned
 
-        if (dense)
-            ApplyDenseColumnWidths();
-        else
-            ApplyColumnWidthsFromSettings();
+        ApplyColumnWidths();
         ApplyWrappedHeaderLabels();
         SyncHeaderWidths();
-        if (DataContext is MainViewModel vmSort) UpdateHeaderSortIndicators(vmSort);
+        UpdateHeaderSortIndicators(vm);
         System.Diagnostics.Debug.WriteLine(
-            $"[Density] applied {density} rows={grid.RowHeight} font={grid.FontSize}");
+            $"[Display] {density} text={vm.GridTextSize} rows={grid.RowHeight} font={vm.GridFont} tight={tight}");
     }
-
-    /// <summary>
-    /// Dense mode column packing. Default floor is 7 characters; if the header
-    /// label is shorter than 7 characters, use the label width (min 4 so glyphs fit).
-    /// Name stays 12 characters. Does not overwrite saved user column widths.
-    /// </summary>
 
     /// <summary>
     /// Readable header captions. Long compound names get a single intentional line break;
@@ -366,114 +343,131 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Dense text-cell font size and horizontal chrome (TextBlock margin 2+1, cell padding + separator ≈ 5).</summary>
-    const double DenseTextFontSize = 9;
-    const double DenseTextCellChrome = 3 + 5;
+    // ---- Column widths: every column fits its content; a width the user drags is kept (settings) ----
 
-    /// <summary>
-    /// Width of 10 characters of the widest letter (a–z, A–Z) in the Dense cell font, plus cell chrome.
-    /// Used for Style / Nation / League / Team so ~10 characters always show without an ellipsis.
-    /// </summary>
-    private static double DenseTenCharWidth(DataGrid grid)
+    /// <summary>Width this window last gave each column (a different width is a user drag).</summary>
+    private readonly Dictionary<int, double> _appliedWidths = new();
+    private readonly Dictionary<(string Text, bool Bold), double> _textWidthCache = new();
+    private bool _applyingColumnWidths;
+    private bool _fitQueued;
+    private System.Collections.Specialized.INotifyCollectionChanged? _watchedRows;
+
+    /// <summary>Re-fit the columns (once, after the burst) whenever the shown rows change.</summary>
+    private void WatchRows(MainViewModel vm)
     {
-        var typeface = new Avalonia.Media.Typeface(grid.FontFamily, Avalonia.Media.FontStyle.Normal, Avalonia.Media.FontWeight.Normal);
-        double widest = 0;
-        foreach (var ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        {
-            using var layout = new Avalonia.Media.TextFormatting.TextLayout(ch.ToString(), typeface, DenseTextFontSize, null);
-            widest = Math.Max(widest, layout.WidthIncludingTrailingWhitespace);
-        }
-        return Math.Ceiling(widest * 10 + DenseTextCellChrome);
+        if (_watchedRows != null) _watchedRows.CollectionChanged -= OnRowsChanged;
+        _watchedRows = vm.Rows;
+        if (_watchedRows != null) _watchedRows.CollectionChanged += OnRowsChanged;
+        QueueColumnFit();
     }
 
-    /// <summary>Font size and side margins the Role cell actually renders with in Dense: the base
-    /// <c>TextBlock.text-cell</c> style (12 px, margin 8 + 6) is declared after the Dense text-cell style,
-    /// and in Avalonia the later style wins.</summary>
-    const double DenseRoleCellFontSize = 12;
-    const double DenseRoleCellMargins = 8 + 6;
+    private void OnRowsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => QueueColumnFit();
 
-    /// <summary>
-    /// Dense Role column: wide enough for the longest registered role name (built-in or custom, e.g.
-    /// "RWF-Inside-Sub") at the font the cell really uses, so role names never clip. At least 88 px.
-    /// </summary>
-    private static double DenseRoleWidth(DataGrid grid)
+    private void QueueColumnFit()
     {
-        var typeface = new Avalonia.Media.Typeface(grid.FontFamily, Avalonia.Media.FontStyle.Normal, Avalonia.Media.FontWeight.Normal);
-        double widest = 0;
-        foreach (var name in Domain.Roles.RoleRegistry.AllNames)
-        {
-            using var layout = new Avalonia.Media.TextFormatting.TextLayout(name, typeface, DenseRoleCellFontSize, null);
-            widest = Math.Max(widest, layout.WidthIncludingTrailingWhitespace);
-        }
-        return Math.Max(88, Math.Ceiling(widest + DenseRoleCellMargins + 2));
-    }
-
-    private void ApplyDenseColumnWidths()
-    {
-        var grid = Grid;
-        if (grid?.Columns == null) return;
-
-        // Pixel widths for Dense. Numbers and role names must never clip (measured with the grid
-        // dump's "cell fit" section: gear → Developer → Dump grid column layout); headers fit too.
-        // Style / Nation / League / Team: exactly 10 of the widest letter, no ellipsis.
-        double tenChar = DenseTenCharWidth(grid);
-        double roleWidth = DenseRoleWidth(grid);
-        double WidthForKey(string key) => key switch
-        {
-            "Style" or "Nation" or "League" or "Team" => tenChar,
-            "Name" => 106,   // "K Adeyemi 2nd"
-            "Role" => roleWidth,   // longest role name (CB vs CB-Sub must stay distinguishable)
-            "Rank" => 40,    // "#13"
-            "Gap" => 50,     // "-34.5"
-            "Aff" => 36,
-            "After" => 44,
-            "AllSk" => 44,
-            "Fit" => 58,     // "100.92" (Inter "1" is narrow, so 1xx.xx widest is ~57px at 12px)
-            "FitSk" => 58,
-            "Spark" => 60,   // "60→84"
-            "Gain" => 44,
-            "Def" => 40,
-            "Pts" => 40,
-            "Pos" => 48,     // "AMF"
-            "RSk" => 40,
-            "RSkW" => 44,
-            "H" => 40,       // "188"
-            _ => 44,
-        };
-
-        _applyingColumnWidths = true;
-        try
-        {
-            for (int i = 0; i < grid.Columns.Count && i < ColumnKeys.Length; i++)
-            {
-                var key = ColumnKeys[i];
-                double w = WidthForKey(key);
-                var col = grid.Columns[i];
-                col.Width = new DataGridLength(w);
-                col.MinWidth = w;
-                col.CanUserResize = true;
-            }
-        }
-        finally
-        {
-            _applyingColumnWidths = false;
-        }
-
+        if (_fitQueued) return;
+        _fitQueued = true;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            _fitQueued = false;
+            ApplyColumnWidths();
             SyncHeaderWidths();
-            DumpGridColumnLayout("after-dense");
-        }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
-    /// <summary>Apply absolute widths from settings (or defaults) so header strip and cells share one source of truth.</summary>
-    private void ApplyColumnWidthsFromSettings()
+    /// <summary>Widest realistic value of each number column (they're fitted to this, not to the rows).</summary>
+    private static string? NumberSample(string key) => key switch
+    {
+        "Rank" => "#999",
+        "Gap" => "-99.9",
+        "After" or "AllSk" => "100.0",
+        "Fit" or "FitSk" => "116.49",
+        "Spark" => "100→100",
+        "Gain" => "-99.9",
+        "Def" or "Pts" or "H" => "999",
+        "RSk" => "99",
+        "RSkW" => "99.9",
+        _ => null,
+    };
+
+    /// <summary>Long text columns stop at this many average characters and show "…" (full text in the tooltip).</summary>
+    private static int? MaxChars(string key) => key switch
+    {
+        "Name" => 18,
+        "Style" or "Nation" or "League" or "Team" => 14,
+        "Pos" => 12,
+        _ => null,
+    };
+
+    /// <summary>The text a text column shows for a row (number columns use <see cref="NumberSample"/>).</summary>
+    private static string CellText(PlayerRow r, string key) => key switch
+    {
+        "Name" => r.DisplayName,
+        "Role" => r.Methodology,
+        "Aff" => r.AffinityBadge,
+        "Pos" => r.Player.Position ?? "",
+        "Style" => r.Player.Playstyle ?? "",
+        "Nation" => r.Player.Nationality ?? "",
+        "League" => r.Player.League ?? "",
+        "Team" => r.Player.Team ?? "",
+        _ => "",
+    };
+
+    private double TextWidth(string text, bool bold, double size)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        if (_textWidthCache.TryGetValue((text, bold), out var w)) return w;
+        var family = Grid?.FontFamily ?? Avalonia.Media.FontFamily.Default;
+        var typeface = new Avalonia.Media.Typeface(family, Avalonia.Media.FontStyle.Normal,
+            bold ? Avalonia.Media.FontWeight.SemiBold : Avalonia.Media.FontWeight.Normal);
+        using var layout = new Avalonia.Media.TextFormatting.TextLayout(text, typeface, size, null);
+        w = Math.Ceiling(layout.WidthIncludingTrailingWhitespace);
+        _textWidthCache[(text, bold)] = w;
+        return w;
+    }
+
+    private static double HeaderWidth(string caption)
+    {
+        // Header text: 11 px, Bold when sorted; padding 2 + 2, separator 1, a little room
+        var typeface = new Avalonia.Media.Typeface(new Avalonia.Media.FontFamily("Inter, Segoe UI, sans-serif"),
+            Avalonia.Media.FontStyle.Normal, Avalonia.Media.FontWeight.Bold);
+        using var layout = new Avalonia.Media.TextFormatting.TextLayout(caption, typeface, 11, null);
+        return Math.Ceiling(layout.WidthIncludingTrailingWhitespace) + 4 + 1 + 6;
+    }
+
+    const double CellChrome = 12;
+
+    /// <summary>The width a column needs: its header, and its widest value (number columns) or row text (others).</summary>
+    public double FitColumnWidth(string key)
+    {
+        if (DataContext is not MainViewModel vm) return 48;
+        double size = vm.GridTextSize;
+        // Cell chrome: text-cell margins 8 + 6, num-cell 8 + 10; aff badge padding 6 + 6 and 8 of air; separator
+        double content;
+        if (NumberSample(key) is { } sample)
+            content = TextWidth(sample, true, size) + 8 + 10;
+        else
+        {
+            double widest = TextWidth(key == "Role" ? "CB-Sub" : "", true, size);
+            foreach (var r in vm.Rows)
+                widest = Math.Max(widest, TextWidth(CellText(r, key), true, size));
+            if (MaxChars(key) is { } chars)
+                widest = Math.Min(widest, Math.Ceiling(TextWidth("abcdefghijklmnopqrstuvwxyz", true, size) / 26 * chars));
+            content = widest + (key == "Aff" ? 12 + 8 : 8 + 6);
+            // Role: room for the "F" (forced targets) chip beside the name
+            if (key == "Role") content += TextWidth("F", true, size) + 6 + 2 + 4;
+        }
+        // The cell's own template takes ~11 px beyond the TextBlock margins (measured with the grid dump)
+        return Math.Ceiling(Math.Max(content + CellChrome, HeaderWidth(HeaderCaption(key))));
+    }
+
+    /// <summary>Fit every column to its content, except the ones the user dragged (kept; numbers still never clip).</summary>
+    private void ApplyColumnWidths()
     {
         var grid = Grid;
         if (grid?.Columns == null) return;
         if (DataContext is not MainViewModel vm) return;
 
-        vm.EnsureColumnWidthDefaultsWritten();
         _applyingColumnWidths = true;
         try
         {
@@ -481,40 +475,20 @@ public partial class MainWindow : Window
             {
                 var col = grid.Columns[i];
                 var key = ColumnKeys[i];
-                // Numbers must never clip, even if a saved width is narrower than the value needs
-                double w = Math.Max(vm.GetColumnWidth(key), MinNumColumnWidth(grid, key));
+                double fit = FitColumnWidth(key);
+                double w = vm.SavedColumnWidth(key) is { } saved
+                    ? Math.Max(saved, NumberSample(key) != null ? fit : 24)
+                    : fit;
+                col.MinWidth = Math.Min(24, w);
                 col.Width = new DataGridLength(w);
-                col.MinWidth = Math.Max(28, Math.Min(w * 0.5, w - 8));
+                col.CanUserResize = true;
+                _appliedWidths[i] = w;
             }
         }
         finally
         {
             _applyingColumnWidths = false;
         }
-    }
-
-    private bool _applyingColumnWidths;
-
-    /// <summary>
-    /// Smallest width that shows the widest realistic value of a numeric column in the current
-    /// (Compact / Comfortable) font: text + num-cell margins (8 + 10) + cell padding + separator.
-    /// Fit / FitSk can pass 100 ("116.49"); others need no minimum.
-    /// </summary>
-    private static double MinNumColumnWidth(DataGrid grid, string key)
-    {
-        string? sample = key switch
-        {
-            "Fit" or "FitSk" => "116.49",
-            "After" or "AllSk" => "100.0",
-            _ => null,
-        };
-        if (sample == null) return 0;
-        double fontSize = grid.FontSize > 0 ? grid.FontSize : 12;
-        var typeface = new Avalonia.Media.Typeface(grid.FontFamily, Avalonia.Media.FontStyle.Normal, Avalonia.Media.FontWeight.SemiBold);
-        using var layout = new Avalonia.Media.TextFormatting.TextLayout(sample, typeface, fontSize, null);
-        bool comfortable = grid.Classes.Contains("comfortable");
-        double chrome = 8 + 10 + (comfortable ? 8 : 4) + 2;
-        return Math.Ceiling(layout.WidthIncludingTrailingWhitespace + chrome);
     }
 
     private static string HeaderLabel(object? header)
@@ -734,7 +708,8 @@ public partial class MainWindow : Window
             _roleEditor.Activate();
             return;
         }
-        var editorVm = new RoleEditorViewModel(vm.PlayersForTools, vm.SelectedMethodology, vm.Log);
+        var editorVm = new RoleEditorViewModel(vm.PlayersForTools, vm.SelectedMethodology, vm.Log,
+            vm.RolesShowAs, v => vm.RolesShowAs = v);
         _roleEditor = new RoleEditorWindow(editorVm);
         _roleEditor.Closed += (_, _) => _roleEditor = null;
         _roleEditor.Show(this);
@@ -842,17 +817,30 @@ public partial class MainWindow : Window
 
         e.Row.Classes.Remove("highlight-new");
         e.Row.Classes.Remove("highlight-trainable");
+        e.Row.Classes.Remove("edge-new");
+        e.Row.Classes.Remove("edge-trainable");
+        e.Row.Classes.Remove("bench-start");
         e.Row.Classes.Remove("alt-row");
         e.Row.Classes.Remove("row-starter");
         e.Row.Classes.Remove("row-sub");
 
+        // Outside First 23, New / Trainable tint the whole row; in First 23 the XI / bench tint does,
+        // so New / Trainable become a left-edge stripe.
+        string highlightPrefix = "highlight-";
         if (DataContext is MainViewModel vm)
         {
-            // First 23: colour by starter vs sub/impact role (not zebra)
+            // First 23: colour by XI vs bench (sub roles), not zebra
             if (string.Equals(vm.SelectedMethodology, "First 23", StringComparison.Ordinal))
             {
+                highlightPrefix = "edge-";
                 if (ProgressionEngine.IsSubMethodology(row.Methodology))
+                {
                     e.Row.Classes.Add("row-sub");
+                    // Divider above the first bench row (the default order is XI, then bench)
+                    var idx = vm.Rows.IndexOf(row);
+                    if (idx > 0 && !ProgressionEngine.IsSubMethodology(vm.Rows[idx - 1].Methodology))
+                        e.Row.Classes.Add("bench-start");
+                }
                 else
                     e.Row.Classes.Add("row-starter");
             }
@@ -868,10 +856,10 @@ public partial class MainWindow : Window
         switch (row.HighlightKind)
         {
             case "New":
-                e.Row.Classes.Add("highlight-new");
+                e.Row.Classes.Add(highlightPrefix + "new");
                 break;
             case "Trainable":
-                e.Row.Classes.Add("highlight-trainable");
+                e.Row.Classes.Add(highlightPrefix + "trainable");
                 break;
         }
 
@@ -904,6 +892,31 @@ public partial class MainWindow : Window
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show(this);
     }
+
+    DisplayWindow? _displayWindow;
+
+    /// <summary>Gear → Display…: text size, row height and font, with a live preview.</summary>
+    private void OnOpenDisplay(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        if (_displayWindow != null)
+        {
+            _displayWindow.Activate();
+            return;
+        }
+        _displayWindow = new DisplayWindow(vm);
+        _displayWindow.Closed += (_, _) => _displayWindow = null;
+        _displayWindow.Show(this);
+    }
+
+    /// <summary>Tests: the open Display window, if any.</summary>
+    public DisplayWindow? OpenDisplayWindow => _displayWindow;
+
+    /// <summary>Tests: write the grid column dump (gear → Developer → Dump grid column layout).</summary>
+    public void DumpGridColumns(string reason) => DumpGridColumnLayout(reason);
+
+    /// <summary>Tests: open the Display window as the gear menu does.</summary>
+    public void OpenDisplay() => OnOpenDisplay(null, new RoutedEventArgs());
 
     /// <summary>Tests: the open settings window, if any.</summary>
     public SettingsWindow? OpenSettingsWindow => _settingsWindow;
@@ -961,6 +974,119 @@ public partial class MainWindow : Window
     private void OnGettingStartedBackdrop(object? sender, PointerPressedEventArgs e)
     {
         if (e.Source == sender && DataContext is MainViewModel vm) vm.CloseGettingStartedCommand.Execute(null);
+    }
+
+    // ---- Keyboard: position menu (left) ↔ player list ----
+    // In the menu: ↑/↓ move to the previous/next pill and open it, ← collapses the group (from a role,
+    // its parent group), → expands it, Tab jumps to the player list. In the list, ↑/↓ move between
+    // players without popping up the card, and Shift+Tab jumps back to the menu.
+
+    /// <summary>The last row selection came from the arrow keys in the list (no card pop-up).</summary>
+    bool _gridKeyboardSelection;
+
+    /// <summary>True while an arrow-key move in the player list is waiting to be applied. For tests.</summary>
+    public bool KeyboardSelectionPending => _gridKeyboardSelection;
+
+    void WireRoleNavKeyboard()
+    {
+        RoleNavList?.AddHandler(KeyDownEvent, OnRoleNavKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Grid?.AddHandler(KeyDownEvent, OnGridNavKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Grid?.AddHandler(PointerPressedEvent, (_, _) => _gridKeyboardSelection = false,
+            Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    /// <summary>Visible pills of the position menu, top to bottom (group headers included).</summary>
+    System.Collections.Generic.List<Button> VisibleNavButtons() =>
+        RoleNavList == null ? new() :
+        RoleNavList.GetVisualDescendants().OfType<Button>()
+            .Where(b => b.IsEffectivelyVisible && b.DataContext is RoleNavNode
+                        && (b.Classes.Contains("nav-leaf") || b.Classes.Contains("nav-group") || b.Classes.Contains("nav-child")))
+            .ToList();
+
+    Button? NavButtonFor(RoleNavNode node) =>
+        VisibleNavButtons().FirstOrDefault(b => ReferenceEquals(b.DataContext, node));
+
+    /// <summary>Focus the pill for a nav id once layout has caught up (pills are rebuilt on some selections).</summary>
+    void FocusNavSoon(string id) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            var b = VisibleNavButtons().FirstOrDefault(x => x.DataContext is RoleNavNode n
+                && string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (b != null) { b.Focus(NavigationMethod.Directional); b.BringIntoView(); }
+        }, Avalonia.Threading.DispatcherPriority.Background);
+
+    /// <summary>Focus the menu's selected pill (or its group, or the first pill).</summary>
+    public void FocusRoleNav()
+    {
+        var buttons = VisibleNavButtons();
+        var b = buttons.FirstOrDefault(x => x.DataContext is RoleNavNode n && n.IsSelected && !n.HasChildren)
+                ?? buttons.FirstOrDefault(x => x.DataContext is RoleNavNode n && n.IsSelected)
+                ?? buttons.FirstOrDefault();
+        if (b != null) { b.Focus(NavigationMethod.Tab); b.BringIntoView(); }
+    }
+
+    private void OnRoleNavKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        var current = (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true);
+        if (current?.DataContext is not RoleNavNode node) return;
+        var buttons = VisibleNavButtons();
+        int i = buttons.IndexOf(current);
+        if (i < 0) return;
+
+        switch (e.Key)
+        {
+            case Key.Down when e.KeyModifiers == KeyModifiers.None:
+            case Key.Up when e.KeyModifiers == KeyModifiers.None:
+            {
+                int j = e.Key == Key.Down ? i + 1 : i - 1;
+                if (j >= 0 && j < buttons.Count && buttons[j].DataContext is RoleNavNode next)
+                {
+                    buttons[j].Focus(NavigationMethod.Directional);
+                    buttons[j].BringIntoView();
+                    if (!next.HasChildren)
+                    {
+                        vm.SelectNavItemCommand.Execute(next.Id);   // open it, like a click
+                        FocusNavSoon(next.Id);                       // some views rebuild the menu
+                    }
+                }
+                e.Handled = true;
+                return;
+            }
+            case Key.Right when e.KeyModifiers == KeyModifiers.None:
+                if (node.HasChildren && !node.IsExpanded) vm.SetNavGroupExpanded(node.Id, true);
+                e.Handled = true;
+                return;
+            case Key.Left when e.KeyModifiers == KeyModifiers.None:
+                if (node.HasChildren)
+                {
+                    if (node.IsExpanded) vm.SetNavGroupExpanded(node.Id, false);
+                }
+                else if (vm.NavGroupOf(node) is { } group)
+                {
+                    vm.SetNavGroupExpanded(group.Id, false);
+                    FocusNavSoon(group.Id);
+                }
+                e.Handled = true;
+                return;
+            case Key.Tab when e.KeyModifiers == KeyModifiers.None:
+                Grid?.Focus(NavigationMethod.Tab);
+                e.Handled = true;
+                return;
+        }
+    }
+
+    private void OnGridNavKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Tab && e.KeyModifiers == KeyModifiers.Shift)
+        {
+            FocusRoleNav();
+            e.Handled = true;
+            return;
+        }
+        if (e.KeyModifiers == KeyModifiers.None
+            && e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End)
+            _gridKeyboardSelection = true;
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

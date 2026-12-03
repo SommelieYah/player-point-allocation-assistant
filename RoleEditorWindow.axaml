@@ -2,16 +2,45 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="using:eFootballProgressionPlanner.Converters"
         xmlns:vm="using:eFootballProgressionPlanner.ViewModels"
+        xmlns:roles="using:eFootballProgressionPlanner.Domain.Roles"
         x:Class="eFootballProgressionPlanner.RoleEditorWindow"
         x:Name="Root"
         x:DataType="vm:RoleEditorViewModel"
         x:CompileBindings="True"
-        Title="Role editor"
+        Title="Roles"
         Icon="avares://eFootballProgressionPlanner/Assets/app.ico"
         Width="1440" Height="880" MinWidth="1100" MinHeight="600"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.BackgroundPrimary}"
         Foreground="{DynamicResource Brush.TextPrimary}">
+
+  <Window.Resources>
+    <!-- Plain words view of one target row: ability, level, exact number, and what it raises -->
+    <DataTemplate x:Key="PlainPick" x:DataType="vm:FloorRow">
+      <Grid ColumnDefinitions="230,8,120,8,60,4,26,*" Margin="0,2">
+        <ComboBox ItemsSource="{Binding AbilityOptions}" SelectedItem="{Binding Ability}" HorizontalAlignment="Stretch" FontSize="12"
+                  AutomationProperties.Name="{Binding Ability.Label, StringFormat='Ability: {0}'}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="roles:Ability">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox Grid.Column="2" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" HorizontalAlignment="Stretch" FontSize="12"
+                  AutomationProperties.Name="{Binding Ability.Label, StringFormat='How good at {0}'}"
+                  ToolTip.Tip="Elite 95 · Very strong 90 · Strong 88 · Good 85 · Fair 80" />
+        <NumericUpDown Grid.Column="4" Value="{Binding Value}" Minimum="1" Maximum="99" Increment="1" FormatString="0"
+                       ShowButtonSpinner="False" HorizontalContentAlignment="Center"
+                       AutomationProperties.Name="{Binding Ability.Label, StringFormat='Exact target for {0}'}" ToolTip.Tip="Exact target (in-match value)" />
+        <Button Grid.Column="6" Classes="x" Content="✕" Command="{Binding RemoveRowCommand}"
+                AutomationProperties.Name="{Binding Ability.Label, StringFormat='Remove {0}'}" ToolTip.Tip="Remove this pick" />
+        <StackPanel Grid.Column="7" VerticalAlignment="Center" Margin="10,0,0,0">
+          <TextBlock Classes="sub" Text="{Binding AttributesText}" />
+          <TextBlock Classes="sub" Text="{Binding SkillsText}" IsVisible="{Binding HasSkills}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
 
   <Window.Styles>
     <Style Selector="Border.section">
@@ -79,6 +108,36 @@
     <Style Selector="Border.badge.origin">
       <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
     </Style>
+    <Style Selector="ListBox.roles ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <!-- Natural size (the box needs it), overlapping the row edges a little so rows stay compact -->
+    <Style Selector="ListBox.roles CheckBox">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0,-5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.subrole">
+      <Setter Property="Margin" Value="14,0,0,0" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected TextBlock.subrole">
+      <Setter Property="Foreground" Value="{Binding $parent[ListBoxItem].Foreground}" />
+    </Style>
+    <Style Selector="TextBlock.rank">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Info}" />
+    </Style>
     <Style Selector="NumericUpDown">
       <Setter Property="Height" Value="30" />
       <Setter Property="MinWidth" Value="0" />
@@ -88,26 +147,52 @@
     </Style>
   </Window.Styles>
 
-  <Grid ColumnDefinitions="230,*,410" Margin="12">
+  <Grid ColumnDefinitions="260,*,400" Margin="12">
 
     <!-- ===== Left: role list ===== -->
     <Border Grid.Column="0" Classes="section" Margin="0,0,10,0">
       <Grid RowDefinitions="Auto,Auto,*,Auto">
         <TextBlock Classes="h" Text="Roles" />
-        <TextBox AutomationProperties.Name="Filter roles" Grid.Row="1" Watermark="Filter roles…" Text="{Binding RoleFilter}" Margin="0,0,0,8" />
-        <ListBox Grid.Row="2" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
+        <StackPanel Grid.Row="1" Spacing="4" Margin="0,0,0,6">
+          <TextBox AutomationProperties.Name="Filter roles" Watermark="Filter roles…" Text="{Binding RoleFilter}" />
+          <Grid ColumnDefinitions="*,Auto" Margin="2,4,14,0">
+            <TextBlock Classes="sub" Text="Click a position to open it." />
+            <TextBlock Grid.Column="1" Classes="sub" Text="Squad" FontWeight="SemiBold"
+                       ToolTip.Tip="Squad: the First 23 picks from the ticked roles at each position, in the order shown (number beside the box)" />
+          </Grid>
+        </StackPanel>
+        <ListBox Grid.Row="2" Classes="roles" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
                  Background="Transparent">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:RoleListItem">
-              <Grid ColumnDefinitions="40,*,Auto">
-                <Border Classes="badge" HorizontalAlignment="Left">
-                  <TextBlock Text="{Binding Line}" FontSize="10" />
+              <Panel>
+                <!-- Position heading: click to fold / unfold -->
+                <Border IsVisible="{Binding IsHeader}" Background="{DynamicResource Brush.Panel}" Padding="4,7,14,5">
+                  <Grid ColumnDefinitions="18,*,Auto">
+                    <TextBlock Text="{Binding FoldGlyph}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding HeaderPosition}" FontSize="12" FontWeight="Bold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />
+                  </Grid>
                 </Border>
-                <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" />
-                <Border Grid.Column="2" Classes="badge origin" IsVisible="{Binding ShowOrigin}">
-                  <TextBlock Text="{Binding OriginLabel}" FontSize="10" />
-                </Border>
-              </Grid>
+                <!-- A role: ▸ for its subs, name, origin badge, Squad tick -->
+                <Grid ColumnDefinitions="22,*,Auto,18,28" Margin="4,3,10,3" MinHeight="24" IsVisible="{Binding IsRole}">
+                  <Button Classes="x" Width="20" Height="20" FontSize="10" Content="{Binding SubsGlyph}" IsVisible="{Binding HasSubs}"
+                          Command="{Binding #Root.((vm:RoleEditorViewModel)DataContext).ToggleSubsCommand}" CommandParameter="{Binding}"
+                          ToolTip.Tip="{Binding SubsTip}" AutomationProperties.Name="{Binding Name, StringFormat='Show or hide the sub of {0}'}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12"
+                             Classes.subrole="{Binding IsSub}" TextTrimming="CharacterEllipsis" />
+                  <Border Grid.Column="2" Classes="badge origin" IsVisible="{Binding ShowOrigin}" VerticalAlignment="Center" Margin="4,0,0,0">
+                    <TextBlock Text="{Binding OriginLabel}" FontSize="10" />
+                  </Border>
+                  <TextBlock Grid.Column="3" Text="{Binding SquadRank}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}"
+                             VerticalAlignment="Center" HorizontalAlignment="Right" ToolTip.Tip="Priority in this position's squad" />
+                  <CheckBox Grid.Column="4" IsChecked="{Binding IsSquad}" IsVisible="{Binding IsStarter}" IsEnabled="{Binding SquadEnabled}"
+                            ToolTip.ShowOnDisabled="True"
+                            HorizontalAlignment="Right" MinWidth="0" Padding="0"
+                            ToolTip.Tip="{Binding SquadTip}" AutomationProperties.Name="{Binding Name, StringFormat='Squad: {0}'}" />
+                </Grid>
+              </Panel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
@@ -141,6 +226,8 @@
           </StackPanel>
           <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" Spacing="2">
             <TextBlock Classes="sub" Text="{Binding OriginText}" />
+            <TextBlock Classes="sub" Text="{Binding RuleNote}" IsVisible="{Binding HasRuleNote}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource Brush.InfoText}" />
             <TextBlock Classes="sub" Text="{Binding StatusText}" Foreground="{DynamicResource Brush.AccentHover}"
                        IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
@@ -162,6 +249,59 @@
       <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
 
+          <!-- Sides and bench: "Same as LB" for right-hand roles, "Copy from starter" for subs -->
+          <Border Classes="section">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="HasCopyChoice" />
+                <Binding Path="CanCopyFromStarter" />
+                <Binding Path="CanCreateSub" />
+                <Binding Path="IsSquadRole" />
+              </MultiBinding>
+            </Border.IsVisible>
+            <StackPanel Spacing="8">
+              <!-- Squad: priority order and "at most N in the XI" -->
+              <StackPanel Spacing="6" IsVisible="{Binding IsSquadRole}">
+                <TextBlock Classes="sub" Text="{Binding SquadPriorityText}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding SquadSettingsEditable}">
+                  <Button Classes="tb" Content="▲ Earlier" Command="{Binding MoveSquadEarlierCommand}"
+                          ToolTip.Tip="Fill this position's seats with this role sooner" />
+                  <Button Classes="tb" Content="▼ Later" Command="{Binding MoveSquadLaterCommand}"
+                          ToolTip.Tip="Fill this position's seats with this role later" />
+                  <TextBlock Classes="lbl" Text="At most" Margin="12,0,0,0" />
+                  <NumericUpDown Width="70" Value="{Binding SquadMax}" Minimum="1" Maximum="11" Increment="1" FormatString="0"
+                                 AllowSpin="True" ShowButtonSpinner="True" Watermark="any"
+                                 AutomationProperties.Name="At most this many in the starting XI"
+                                 ToolTip.Tip="At most this many in the First 23's starting XI (empty = no limit). Its sub follows on the bench." />
+                  <TextBlock Classes="lbl" Text="in the XI (empty = no limit)" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanCreateSub}">
+                <Button Classes="tb" Content="Create sub" Command="{Binding CreateSubCommand}"
+                        ToolTip.Tip="Add a sub role (a copy of this one, named name-Sub) so this role can be ticked Squad and the First 23 has a bench version" />
+                <TextBlock Classes="sub" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="This role has no sub, so it can't be in the squad yet: the First 23 puts each squad role's sub on the bench." />
+              </StackPanel>
+              <CheckBox Content="{Binding CopyLabel}" IsChecked="{Binding CopiesPartner}" IsVisible="{Binding HasCopyChoice}"
+                        ToolTip.Tip="{Binding CopyTip}" />
+              <Border Classes="section" Margin="0" Background="{DynamicResource Brush.WarningSoft}" BorderBrush="{DynamicResource Brush.Warning}"
+                      IsVisible="{Binding HasPendingCopy}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding PendingCopyText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="10,0,0,0">
+                    <Button Classes="tb" Content="Cancel" Command="{Binding CancelCopyCommand}" />
+                    <Button Classes="tb tb-primary" Content="Copy now" Command="{Binding ConfirmCopyCommand}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding CanCopyFromStarter}">
+                <Button Classes="tb" Content="Copy from starter" Command="{Binding CopyFromStarterCommand}"
+                        ToolTip.Tip="Fill this sub's targets, skills, body and preferences from its starter, then change what it should do differently off the bench" />
+                <TextBlock Classes="sub" VerticalAlignment="Center" Text="{Binding SubOf, StringFormat='Bench version of {0}. Start from its targets, then change how it should play late in a game.'}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
           <!-- Identity -->
           <Border Classes="section">
             <StackPanel>
@@ -181,8 +321,12 @@
                 <ComboBox AutomationProperties.Name="Bench version of starter role" Grid.Row="2" Grid.Column="4" ItemsSource="{Binding SubOfOptions}" SelectedItem="{Binding SubOf}"
                           HorizontalAlignment="Stretch" IsVisible="{Binding IsSub}"
                           ToolTip.Tip="Starter role this is the bench variant of (used by First 23)" />
-                <CheckBox Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2" Content="Card must be usable at CB and DMF"
-                          IsChecked="{Binding RequiresDualCbDmfAffinity}" />
+                <StackPanel Grid.Row="2" Grid.Column="6" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="lbl" Text="Card must also play" />
+                  <ComboBox Width="100" ItemsSource="{Binding AlsoPlaysAtOptions}" SelectedItem="{Binding AlsoPlaysAt}"
+                            AutomationProperties.Name="Card must also be usable at"
+                            ToolTip.Tip="A second position the card must be Natural or Trainable at too, e.g. CB for a DMF who drops into the back line, or CMF for an AMF who drops deeper" />
+                </StackPanel>
 
                 <TextBox AutomationProperties.Name="Role summary" Grid.Row="4" Grid.ColumnSpan="8" Text="{Binding Summary}" x:Name="RoleSummaryBox"
                          Watermark="Summary — one plain-English line, shown when hovering the role in the main window"
@@ -196,10 +340,45 @@
           <!-- Floors -->
           <Border Classes="section">
             <StackPanel>
-              <TextBlock Classes="h" Text="Target floors (in-match values)" />
-              <TextBlock Classes="sub" Margin="0,-4,0,10"
-                         Text="Points close S first, then A, then B. Score weight: S shares 55, A 30, B 12 (split evenly inside a band). Skill, body and Super-Sub relief lower these per card." />
-              <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Classes="h" Text="What they should be good at" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="lbl" Text="Show as" Margin="0,0,8,8" />
+                <ComboBox Grid.Column="2" Width="150" ItemsSource="{Binding ShowAsOptions}" SelectedItem="{Binding ShowAs}" Margin="0,0,0,8"
+                          AutomationProperties.Name="Show targets as"
+                          ToolTip.Tip="Plain words: abilities and levels. Attributes: attribute names and numbers. Both edit the same targets." />
+              </Grid>
+              <TextBlock Classes="sub" Margin="0,-4,0,10" IsVisible="{Binding IsPlainWords}"
+                         Text="1st is trained first, then 2nd, then 3rd; picks on the same line are joint. Each pick shows the attributes its training raises and its related skills." />
+              <TextBlock Classes="sub" Margin="0,-4,0,10" IsVisible="{Binding IsAttributes}"
+                         Text="In-match targets. Points close S first, then A, then B. Score weight: S shares 55, A 30, B 12 (split evenly inside a band). Skill, body and Super-Sub relief lower these per card." />
+
+              <!-- Plain words: the same S / A / B targets as ranked abilities -->
+              <StackPanel Spacing="4" IsVisible="{Binding IsPlainWords}">
+                <Grid ColumnDefinitions="44,*">
+                  <TextBlock Classes="rank" Text="1st" />
+                  <StackPanel Grid.Column="1">
+                    <ItemsControl ItemsSource="{Binding FloorsS}" ItemTemplate="{StaticResource PlainPick}" />
+                    <Button Classes="link" Content="+ Joint pick" Command="{Binding AddFloorSCommand}" HorizontalAlignment="Left" AutomationProperties.Name="Add a 1st pick" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="44,*">
+                  <TextBlock Classes="rank" Text="2nd" />
+                  <StackPanel Grid.Column="1">
+                    <ItemsControl ItemsSource="{Binding FloorsA}" ItemTemplate="{StaticResource PlainPick}" />
+                    <Button Classes="link" Content="+ Joint pick" Command="{Binding AddFloorACommand}" HorizontalAlignment="Left" AutomationProperties.Name="Add a 2nd pick" />
+                  </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="44,*">
+                  <TextBlock Classes="rank" Text="3rd" />
+                  <StackPanel Grid.Column="1">
+                    <ItemsControl ItemsSource="{Binding FloorsB}" ItemTemplate="{StaticResource PlainPick}" />
+                    <Button Classes="link" Content="+ Joint pick" Command="{Binding AddFloorBCommand}" HorizontalAlignment="Left" AutomationProperties.Name="Add a 3rd pick" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+
+              <!-- Attributes: S / A / B by attribute name -->
+              <StackPanel Spacing="8" IsVisible="{Binding IsAttributes}">
                 <!-- S -->
                 <Border Classes="section" Background="{DynamicResource Brush.PanelElevated}" Margin="0" Padding="10,8">
                   <Grid ColumnDefinitions="96,*">
@@ -332,7 +511,7 @@
             <StackPanel>
               <TextBlock Classes="h" Text="Skills that lower this role's targets" />
               <TextBlock Classes="sub" Margin="0,-4,0,8"
-                         Text="When a card owns the skill, the matching floor drops (to a minimum). Only one cut per attribute counts — the biggest of skill or body. Rules not listed here (Through Passing, Outside Curler, Edged Crossing, Pinpoint general, Willpower) apply to every role. Animation-only or no-stat skills (Sole Control, First-time Shot, Gamesmanship, Weighted Pass, Low Lofted Pass, Acceleration Burst, Blitz Curler…) give no relief — see Docs/SOURCES_LEDGER.md." />
+                         Text="When a card owns the skill, the matching floor drops (to a minimum). Only one cut per attribute counts — the biggest of skill or body. Rules not listed here (Edged Crossing, Pinpoint general, Willpower) apply to every role. Animation-only, situational or no-stat skills (Sole Control, First-time Shot, Gamesmanship, Weighted Pass, Low Lofted Pass, Through Passing, Outside Curler, Aerial Fort, Acceleration Burst, Blitz Curler…) give no relief — see Docs/SOURCES_LEDGER.md." />
               <ItemsControl ItemsSource="{Binding SkillRules}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
@@ -368,6 +547,109 @@
               </Grid>
             </StackPanel>
           </Border>
+
+          <!-- Bulk target rules + threshold check (shared by every role) -->
+          <Expander x:Name="BulkTargetsExpander" Header="Change targets across roles — threshold check and bulk rules"
+                    HorizontalAlignment="Stretch" Margin="0,0,0,10" DataContext="{Binding BulkTargets}"
+                    x:DataType="vm:BulkTargetsViewModel">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="sub" TextWrapping="Wrap"
+                         Text="Change one target on many roles at once, e.g. Acceleration 88 → 90 on every Defence role. Changes are saved as rules (PlannerData/target_rules.json) and applied on top of the roles, so they keep working when the built-in roles are updated. A rule only changes targets a role already has." />
+
+              <!-- Threshold check -->
+              <TextBlock Classes="h" Text="Threshold check" />
+              <TextBlock Classes="sub" Text="{Binding ThresholdSummary}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding ThresholdGroups}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ThresholdGroupItem">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                      <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Classes="sub" Text="{Binding Message}" TextWrapping="Wrap" />
+                        <TextBlock Classes="sub" Text="{Binding RolesText}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="tb" Content="Use" Command="{Binding UseCommand}" VerticalAlignment="Top"
+                              AutomationProperties.Name="{Binding Title, StringFormat='Fill the rule form with {0}'}"
+                              ToolTip.Tip="Fill the form below with a rule for these roles" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- New rule -->
+              <TextBlock Classes="h" Text="New rule" />
+              <WrapPanel Orientation="Horizontal">
+                <TextBlock Text="Set" VerticalAlignment="Center" Margin="0,0,6,4" />
+                <ComboBox x:Name="BulkAttributeBox" AutomationProperties.Name="Attribute to change" ItemsSource="{x:Static vm:BulkTargetsViewModel.AttributeChoices}"
+                          SelectedItem="{Binding SelectedAttribute}" Width="170" Margin="0,0,6,4" />
+                <TextBlock Text="targets" VerticalAlignment="Center" Margin="0,0,6,4" />
+                <ComboBox x:Name="BulkMatchBox" AutomationProperties.Name="Which targets" ItemsSource="{x:Static vm:BulkTargetsViewModel.MatchChoices}"
+                          SelectedItem="{Binding SelectedMatch}" Width="110" Margin="0,0,6,4" />
+                <NumericUpDown x:Name="BulkFromBox" AutomationProperties.Name="Compare with" Value="{Binding FromValue}" IsVisible="{Binding ShowFromValue}"
+                               Minimum="1" Maximum="99" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" Margin="0,0,6,4" />
+                <TextBlock Text="to" VerticalAlignment="Center" Margin="0,0,6,4" />
+                <NumericUpDown x:Name="BulkToBox" AutomationProperties.Name="New target" Value="{Binding ToValue}"
+                               Minimum="1" Maximum="99" Increment="1" FormatString="0" Width="70" ShowButtonSpinner="False" Margin="0,0,6,4" />
+                <ComboBox x:Name="BulkBandBox" AutomationProperties.Name="Band" ItemsSource="{x:Static vm:BulkTargetsViewModel.BandChoices}"
+                          SelectedItem="{Binding SelectedBand}" Width="160" Margin="0,0,6,4" />
+              </WrapPanel>
+              <WrapPanel Orientation="Horizontal" IsVisible="{Binding !HasExplicitRoles}">
+                <TextBlock Text="On" VerticalAlignment="Center" Margin="0,0,8,4" />
+                <CheckBox Content="Defence" IsChecked="{Binding FamilyDefence}" Margin="0,0,10,4" />
+                <CheckBox Content="Midfield" IsChecked="{Binding FamilyMid}" Margin="0,0,10,4" />
+                <CheckBox Content="Attack" IsChecked="{Binding FamilyAttack}" Margin="0,0,10,4" />
+                <CheckBox Content="Goalkeeper" IsChecked="{Binding FamilyGk}" Margin="0,0,10,4" />
+                <CheckBox Content="Include sub roles" IsChecked="{Binding IncludeSubs}" Margin="8,0,0,4" />
+              </WrapPanel>
+              <StackPanel Spacing="4" IsVisible="{Binding HasExplicitRoles}">
+                <TextBlock Classes="sub" Text="{Binding ExplicitRolesText}" TextWrapping="Wrap" />
+                <Button Classes="tb" Content="Use families instead" Command="{Binding ClearExplicitRolesCommand}" HorizontalAlignment="Left"
+                        ToolTip.Tip="Forget the role list and choose roles by family" />
+              </StackPanel>
+              <TextBox x:Name="BulkNoteBox" AutomationProperties.Name="Why (note)" Text="{Binding Note}" Watermark="Why (optional), e.g. eF2027 breakpoint, ledger S2" />
+
+              <TextBlock Classes="sub" Text="{Binding PreviewSummary}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding PreviewRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:BulkPreviewRow">
+                    <Grid ColumnDefinitions="150,190,*" Margin="0,0,0,2">
+                      <TextBlock Grid.Column="0" Text="{Binding Role}" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{Binding Change}" FontSize="12" />
+                      <TextBlock Grid.Column="2" Classes="sub" Text="{Binding Impact}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="tb" Content="Check impact on my cards" Command="{Binding CheckImpactCommand}" IsEnabled="{Binding CanCheckImpact}"
+                        ToolTip.Tip="Ranks your loaded cards by Fit in each affected role, before and after (nothing is saved)" />
+                <Button Classes="tb tb-primary" Content="Save rule" Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}"
+                        ToolTip.Tip="Saves the rule and recalculates rankings, shortlists and First 23" />
+              </StackPanel>
+              <TextBlock Classes="sub" Text="{Binding Status}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.AccentHover}"
+                         IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+              <!-- Saved rules -->
+              <TextBlock Classes="h" Text="Saved rules" />
+              <TextBlock Classes="sub" Text="No rules yet." IsVisible="{Binding !HasSavedRules}" />
+              <ItemsControl ItemsSource="{Binding SavedRules}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:TargetRuleItem">
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Text}" />
+                        <TextBlock Classes="sub" Text="{Binding Details}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="tb" Content="{Binding ToggleLabel}" Command="{Binding ToggleCommand}" Margin="0,0,6,0"
+                              AutomationProperties.Name="{Binding Text, StringFormat='Turn on or off: {0}'}" VerticalAlignment="Top" />
+                      <Button Grid.Column="2" Classes="tb" Content="Remove" Command="{Binding RemoveCommand}"
+                              AutomationProperties.Name="{Binding Text, StringFormat='Remove rule {0}'}" VerticalAlignment="Top" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Expander>
 
           <!-- Body profiles (shared by every role) -->
           <Expander x:Name="BodyProfilesExpander" Header="Body profiles — view, customise and add (shared by all roles)"
@@ -478,13 +760,28 @@
           </Expander>
 
           <!-- Advanced -->
-          <Expander Header="Advanced — residual sinks, weights, diagnostics" IsExpanded="{Binding AdvancedExpanded}"
+          <Expander Header="Advanced — residual sinks, scored stats, weights, diagnostics" IsExpanded="{Binding AdvancedExpanded}"
                     HorizontalAlignment="Stretch" Margin="0,0,0,10">
             <StackPanel Spacing="12">
               <StackPanel>
                 <TextBlock Classes="h" Text="Residual sinks" />
                 <TextBlock Classes="sub" Margin="0,-4,0,6" Text="Where spare points go after every floor is met; attributes here that aren't floors also get the 7% residual score weight." />
                 <ItemsControl ItemsSource="{Binding ResidualSinks}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AttrToggle">
+                      <CheckBox Content="{Binding Attr}" IsChecked="{Binding IsOn}" Margin="0,0,12,0" FontSize="12" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel>
+                <TextBlock Classes="h" Text="Scored, not trained" />
+                <TextBlock Classes="sub" Margin="0,-4,0,6" TextWrapping="Wrap" Text="Count in the score at the A weight, point for point, but never buy points for them. For stats a card mostly brings with it, like Physical Contact on a dribbler. A floor attribute counts at its band instead." />
+                <ItemsControl ItemsSource="{Binding RatedStats}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
@@ -545,7 +842,13 @@
                          ToolTip.Tip="Cards whose primary or defensive playing style is listed get a Fit bonus in this role" />
                 <CheckBox Content="Prefer inverted cards (wide roles: right foot on the left, left foot on the right)"
                           IsChecked="{Binding PreferInvertedFoot}" Margin="0,6,0,0"
-                          ToolTip.Tip="Fit bonus for cut-inside shooters curling across goal on their strong foot" />
+                          ToolTip.Tip="Cut-inside shooters: a card on its natural side loses weak-foot points from its scored Finishing and Curl, by its Weak Foot Accuracy" />
+                <CheckBox Content="Score the weak-foot first touch (first-touch roles)"
+                          IsChecked="{Binding ScoreWeakFootTouch}" Margin="0,6,0,0"
+                          ToolTip.Tip="A card's Ball Control counts lower on weak-foot touches, by its Weak Foot Accuracy, so cards that trap badly on one side rank lower" />
+                <CheckBox Content="Score the weak-foot pass (passing roles)"
+                          IsChecked="{Binding ScoreWeakFootPass}" Margin="0,6,0,0"
+                          ToolTip.Tip="A card's Low Pass counts lower on weak-foot passes, by its Weak Foot Accuracy, so two-footed passers rank higher" />
               </StackPanel>
             </StackPanel>
           </Expander>
@@ -581,6 +884,15 @@
                   <DataTemplate x:DataType="x:String">
                     <TextBlock Text="{Binding StringFormat='⚠ {0}'}" TextWrapping="Wrap" FontSize="12"
                                Foreground="{DynamicResource Brush.Warning}" Margin="0,0,0,3" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <!-- Advice, not errors: targets just off a game threshold from the sources ledger -->
+              <ItemsControl ItemsSource="{Binding ThresholdNotes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding StringFormat='ⓘ {0}'}" TextWrapping="Wrap" FontSize="12"
+                               Foreground="{DynamicResource Brush.InfoText}" Margin="0,0,0,3" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

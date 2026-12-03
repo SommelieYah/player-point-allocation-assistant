@@ -7,10 +7,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Release version: bump here (see Docs/DEVELOPERS.md → Releasing) -->
-    <Version>1.0.3</Version>
-    <AssemblyVersion>1.0.3.0</AssemblyVersion>
-    <FileVersion>1.0.3.0</FileVersion>
-    <InformationalVersion>1.0.3</InformationalVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <InformationalVersion>1.1.0</InformationalVersion>
     <Product>Progression Planner for eFootball</Product>
     <AssemblyTitle>Progression Planner for eFootball</AssemblyTitle>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -43,5 +43,8 @@
     <!-- Built-in role (methodology) definitions; loaded by Domain/Roles/RoleRegistry -->
     <EmbeddedResource Include="Data\roles.builtin.json" LogicalName="eFootballProgressionPlanner.Data.roles.builtin.json" />
     <EmbeddedResource Include="Data\body_profiles.builtin.json" LogicalName="eFootballProgressionPlanner.Data.body_profiles.builtin.json" />
+    <EmbeddedResource Include="Data\thresholds.builtin.json" LogicalName="eFootballProgressionPlanner.Data.thresholds.builtin.json" />
+    <EmbeddedResource Include="Data\abilities.builtin.json" LogicalName="eFootballProgressionPlanner.Data.abilities.builtin.json" />
+    <EmbeddedResource Include="Data\positions.builtin.json" LogicalName="eFootballProgressionPlanner.Data.positions.builtin.json" />
   </ItemGroup>
 </Project>

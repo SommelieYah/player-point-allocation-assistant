@@ -106,10 +106,7 @@ public class HeaderSortUiTests
 
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        Pump(200);
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3)) Pump(25);
-        Pump(200);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static void Pump(int ms)

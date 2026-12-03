@@ -197,8 +197,10 @@ public class ForcedTargetUiTests
     {
         RoleRegistry.ClearUserRoles();
         var vm = new RoleEditorViewModel(Array.Empty<Player>(), "CB");
-        foreach (var r in vm.Roles.Select(x => x.Name).ToList())
+        // Every role, not just the visible rows: the list folds by position and hides subs behind a ▸
+        foreach (var r in RoleRegistry.All.Select(x => x.Name).ToList())
         {
+            vm.RevealRole(r);
             vm.SelectedRole = vm.Roles.First(x => x.Name == r);
             Pump();
             Assert.Equal(r, vm.Name);
@@ -229,15 +231,7 @@ public class ForcedTargetUiTests
 
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        for (int i = 0; i < 5; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(20); }
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3))
-        {
-            Dispatcher.UIThread.RunJobs();
-            Thread.Sleep(25);
-        }
-        Pump();
-        Assert.False(vm.IsBusy);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static string FixturesDir([CallerFilePath] string thisFile = "") =>

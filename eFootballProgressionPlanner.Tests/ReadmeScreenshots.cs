@@ -112,6 +112,12 @@ public class ReadmeScreenshots
         Save(sWin, "settings");
         sWin.Close();
 
+        // Display window (gear → Display…)
+        w.OpenDisplay();
+        Pump(800);
+        if (w.OpenDisplayWindow is { } dWin) { Save(dWin, "display"); dWin.Close(); }
+        WaitIdle(vm);
+
         // Role editor: forced targets + body profiles
         var evm = new RoleEditorViewModel(vm.PlayersForTools, "LWF-Cut", vm.Log);
         var rWin = new RoleEditorWindow(evm) { Width = 1440, Height = 1000 };
@@ -166,10 +172,7 @@ public class ReadmeScreenshots
 
     static void WaitIdle(MainViewModel vm)
     {
-        var sw = Stopwatch.StartNew();
-        Pump(300);
-        while (vm.IsBusy && sw.Elapsed < TimeSpan.FromMinutes(3)) Pump(25);
-        Pump(300);
+        UiWait.Idle(vm, TimeSpan.FromMinutes(3));
     }
 
     static void Pump(int ms)

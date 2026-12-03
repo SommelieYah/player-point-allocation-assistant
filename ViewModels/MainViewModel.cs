@@ -85,6 +85,9 @@ public partial class CategoryLevelItem : ObservableObject
     }
 }
 
+/// <summary>An invented row for the Display window's preview.</summary>
+public sealed record DisplayPreviewRow(string Name, string Role, string Fit, string Team, bool Stripe);
+
 public partial class PlayerRow : ObservableObject
 {
     public Player Player { get; set; } = null!;
@@ -533,14 +536,14 @@ public partial class PlayerRow : ObservableObject
     {
         get
         {
-            // Pivot: show combined CB/DMF so dual registration is visible
-            if (ProgressionEngine.RequiresDualCbDmfAffinity(Methodology))
+            // Two positions (e.g. DMF-Pivot: CB and DMF): show both, in pitch order, e.g. "N/T"
+            if (ProgressionEngine.RequiresSecondPosition(Methodology))
             {
-                string cb = (Player.Affinities.GetValueOrDefault("CB", "") ?? "").Trim().ToUpperInvariant();
-                string dmf = (Player.Affinities.GetValueOrDefault("DMF", "") ?? "").Trim().ToUpperInvariant();
-                if (string.IsNullOrEmpty(cb)) cb = "—";
-                if (string.IsNullOrEmpty(dmf)) dmf = "—";
-                return cb + "/" + dmf;
+                return string.Join("/", ProgressionEngine.RolePositions(Methodology).Select(p =>
+                {
+                    string a = (Player.Affinities.GetValueOrDefault(p, "") ?? "").Trim().ToUpperInvariant();
+                    return string.IsNullOrEmpty(a) ? "—" : a;
+                }));
             }
             var key = ProgressionEngine.AffinityKey(Methodology);
             var raw = Player.Affinities.GetValueOrDefault(key, "");
@@ -551,7 +554,7 @@ public partial class PlayerRow : ObservableObject
 
     /// <summary>Short badge text for grid: N / T / — (Pivot: CB/DMF e.g. N/T).</summary>
     public string AffinityBadge =>
-        ProgressionEngine.RequiresDualCbDmfAffinity(Methodology)
+        ProgressionEngine.RequiresSecondPosition(Methodology)
             ? Affinity
             : Affinity == "N" ? "N" : Affinity == "T" ? "T" : "—";
 
@@ -561,28 +564,26 @@ public partial class PlayerRow : ObservableObject
     /// </summary>
     public IReadOnlyList<PositionChip> PositionChips =>
         Player == null ? Array.Empty<PositionChip>() :
-        PositionChip.Build(Player, ProgressionEngine.RequiresDualCbDmfAffinity(Methodology)
-            ? new[] { "CB", "DMF" }
-            : new[] { ProgressionEngine.AffinityKey(Methodology) });
+        PositionChip.Build(Player, ProgressionEngine.RolePositions(Methodology));
 
     /// <summary>Readable label for overview / tooltips / export.</summary>
     public string AffinityLabel =>
-        ProgressionEngine.RequiresDualCbDmfAffinity(Methodology)
-            ? "CB " + (Affinity.Contains('/') ? Affinity.Split('/')[0] : "—")
-              + " · DMF " + (Affinity.Contains('/') ? Affinity.Split('/')[1] : "—")
+        ProgressionEngine.RequiresSecondPosition(Methodology)
+            ? string.Join(" · ", ProgressionEngine.RolePositions(Methodology)
+                .Select((p, i) => p + " " + (Affinity.Split('/').ElementAtOrDefault(i) ?? "—")))
             : Affinity == "N" ? "Natural" : Affinity == "T" ? "Trainable" : "None";
 
     public bool HasNaturalAffinity =>
-        ProgressionEngine.RequiresDualCbDmfAffinity(Methodology)
+        ProgressionEngine.RequiresSecondPosition(Methodology)
             ? Affinity.StartsWith("N/", StringComparison.Ordinal)
             : Affinity == "N";
     public bool HasTrainableAffinity =>
-        ProgressionEngine.RequiresDualCbDmfAffinity(Methodology)
+        ProgressionEngine.RequiresSecondPosition(Methodology)
             ? Affinity.Contains('T')
             : Affinity == "T";
     public bool HasNoAffinity =>
-        ProgressionEngine.RequiresDualCbDmfAffinity(Methodology)
-            ? !ProgressionEngine.MeetsDualCbDmfAffinity(Player)
+        ProgressionEngine.RequiresSecondPosition(Methodology)
+            ? !ProgressionEngine.MeetsRolePositions(Player, Methodology)
             : Affinity is not ("N" or "T");
 }
 
@@ -594,7 +595,8 @@ public partial class CompareGapRow : ObservableObject
     public int Diff => ValueA - ValueB;
     public string DiffText => Diff > 0 ? $"+{Diff}" : Diff == 0 ? "=" : Diff.ToString();
     public string DiffKind => Diff > 0 ? "Up" : Diff < 0 ? "Down" : "Same";
-    public string DiffColor => Diff > 0 ? "#4ADE80" : Diff < 0 ? "#F87171" : "#A1A1AA";
+    public string DiffColor => Diff > 0 ? ThemeBrushes.Hex("Brush.DiagGreen", "#4ADE80")
+        : Diff < 0 ? ThemeBrushes.Hex("Brush.DiagRed", "#F87171") : ThemeBrushes.Hex("Brush.TextMuted", "#A1A1AA");
     public bool AWins => ValueA > ValueB;
     public bool BWins => ValueB > ValueA;
 
@@ -750,9 +752,91 @@ public partial class MainViewModel : ObservableObject
     partial void OnAutoBestMidWingersChanged(int value) => UpdateAutoBestShapeIssue();
     partial void OnAutoBestAttWingersChanged(int value) => UpdateAutoBestShapeIssue();
 
+    /// <summary>First 23 editor bench rules (saved with the profile's Auto Best settings).</summary>
+    public ObservableCollection<BenchRuleViewModel> BenchRules { get; } = new(
+        First23SlotsStore.DefaultBenchRules().Select(BenchRuleViewModel.FromDto));
+
+    /// <summary>Roles a bench rule can name: every starter role, GK included.</summary>
+    public IReadOnlyList<string> BenchRuleRoleChoices =>
+        Domain.Roles.RoleRegistry.All.Where(r => !r.IsSub).Select(r => r.Name).ToList();
+
+    /// <summary>Stats a bench rule can add up: every attribute a training category raises (Stamina included, e.g. for a starters rule).</summary>
+    public IReadOnlyList<string> BenchRuleStatChoices { get; } = ProgressionEngine.Categories.Values
+        .SelectMany(x => x).Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(a => BenchRuleViewModel.StatLabel(a), StringComparer.OrdinalIgnoreCase).ToList();
+
+    void LoadBenchRules(IEnumerable<First23SlotsStore.BenchRuleDto> rules)
+    {
+        BenchRules.Clear();
+        foreach (var d in rules) BenchRules.Add(BenchRuleViewModel.FromDto(d));
+    }
+
+    [RelayCommand]
+    private void AddBenchRule()
+    {
+        BenchRules.Add(new BenchRuleViewModel { Name = $"Rule {BenchRules.Count + 1}" });
+    }
+
+    [RelayCommand]
+    private void RemoveBenchRule(BenchRuleViewModel? rule)
+    {
+        if (rule != null) BenchRules.Remove(rule);
+    }
+
+    [RelayCommand]
+    private void ResetBenchRules() => LoadBenchRules(First23SlotsStore.DefaultBenchRules());
+
     public ObservableCollection<AutoBestRoleOption> AutoBestDefRoleOptions { get; } = new();
     public ObservableCollection<AutoBestRoleOption> AutoBestMidRoleOptions { get; } = new();
     public ObservableCollection<AutoBestRoleOption> AutoBestAttRoleOptions { get; } = new();
+
+    /// <summary>
+    /// First 23 editor: pick the XI from the Positions screen's builds (one of each build per position, extra
+    /// seats take whichever build fits best) or, when off, from every role as before. Saved per profile.
+    /// </summary>
+    [ObservableProperty] private bool _autoBestUsePositions = true;
+
+    partial void OnAutoBestUsePositionsChanged(bool value)
+    {
+        RefreshAutoBestRoleOptions();
+        UpdateAutoBestShapeIssue();
+    }
+
+    /// <summary>Editor ticks per mode (false = every role, true = position builds), kept while switching modes.</summary>
+    readonly Dictionary<bool, Dictionary<string, AutoBestRoleOption>> _autoBestOptionCache = new()
+    {
+        [false] = new(StringComparer.OrdinalIgnoreCase),
+        [true] = new(StringComparer.OrdinalIgnoreCase),
+    };
+
+    /// <summary>The profile's saved First 23 editor settings (defaults for rows not shown yet).</summary>
+    First23SlotsStore.AutoBestConfigDto? _autoBestLoaded;
+
+    /// <summary>The squad roles (ticked Squad in the Roles window), by position: role → label ("" = the role name).</summary>
+    static Dictionary<string, string> PositionBuildRoles()
+    {
+        var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in Domain.Roles.PositionLayoutStore.Load().Positions)
+            foreach (var b in p.Builds)
+                if (RoleExists(b.Role))
+                    d[b.Role] = "";
+        return d;
+    }
+
+    /// <summary>Roles window: show targets as "Plain words" or "Attributes" (remembered in settings).</summary>
+    public string RolesShowAs
+    {
+        get => _settings.RolesShowAs;
+        set
+        {
+            if (_settings.RolesShowAs == value) return;
+            _settings.RolesShowAs = value;
+            _settings.Save();
+        }
+    }
+
+    static string SubNameOf(string starter) =>
+        Domain.Roles.RoleRegistry.SubVariantOf(starter)?.Name ?? starter + "-Sub";
 
     [ObservableProperty] private bool _isFirst23EditorOpen;
     /// <summary>Exact left-nav node id last clicked (e.g. pool:AMF-Drib vs AMF-Drib).</summary>
@@ -838,9 +922,11 @@ public partial class MainViewModel : ObservableObject
 
         // Position groups list every role (the left nav is the only role picker);
         // the Pools group below stays shortlist-only.
+        var archived = new HashSet<string>(_settings.ArchivedRoles ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
         foreach (var m in ProgressionEngine.AllMethodologies)
         {
             if (m is "LMF-Imp" or "RMF-Imp") continue;
+            if (archived.Contains(m)) continue;
             var fam = RoleFamilyOf(m);
             if (byFamily.TryGetValue(fam, out var list))
                 list.Add(m);
@@ -867,7 +953,11 @@ public partial class MainViewModel : ObservableObject
                 IsExpanded = false,
             };
             foreach (var m in byFamily[fam])
-                group.Children.Add(Leaf(m, m, RoleTip(m)));
+            {
+                var leaf = Leaf(m, m, RoleTip(m));
+                leaf.CanArchive = true;
+                group.Children.Add(leaf);
+            }
             RoleNavGroups.Add(group);
         }
 
@@ -879,8 +969,23 @@ public partial class MainViewModel : ObservableObject
             IsExpanded = false,
         };
         foreach (var m in ProgressionEngine.ShortlistMethodologies)
-            pools.Children.Add(Leaf("pool:" + m, m, "Shortlist pool. " + RoleTip(m)));
+        {
+            if (archived.Contains(m)) continue;
+            var leaf = Leaf("pool:" + m, m, "Shortlist pool. " + RoleTip(m));
+            leaf.CanArchive = true;
+            pools.Children.Add(leaf);
+        }
         RoleNavGroups.Add(pools);
+
+        // Archived roles: moved out of their group and Pools, kept at the bottom (right-click → Restore)
+        var archivedGroup = new RoleNavNode { Id = "nav:Archived", Label = "Archived", IsExpanded = false };
+        foreach (var m in ProgressionEngine.AllMethodologies.Where(archived.Contains))
+        {
+            var leaf = Leaf(m, m, "Archived. " + RoleTip(m));
+            leaf.IsArchived = true;
+            archivedGroup.Children.Add(leaf);
+        }
+        if (archivedGroup.HasChildren) RoleNavGroups.Add(archivedGroup);
 
         foreach (var node in RoleNavGroups)
         {
@@ -1095,6 +1200,55 @@ public partial class MainViewModel : ObservableObject
         if (g != null) g.IsExpanded = !g.IsExpanded;
     }
 
+    /// <summary>Expand or collapse a position-menu group (keyboard: → / ←).</summary>
+    public void SetNavGroupExpanded(string id, bool expanded)
+    {
+        var g = RoleNavGroups.FirstOrDefault(n => n.HasChildren && string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (g != null) g.IsExpanded = expanded;
+    }
+
+    /// <summary>The group a position-menu pill belongs to (null for top-level pills).</summary>
+    public RoleNavNode? NavGroupOf(RoleNavNode node) =>
+        RoleNavGroups.FirstOrDefault(g => g.HasChildren && g.Children.Contains(node));
+
+    /// <summary>Roles in the position menu's Archived group.</summary>
+    public IReadOnlyList<string> ArchivedRoles => _settings.ArchivedRoles ?? new List<string>();
+
+    static string NavRoleName(string id) =>
+        id.StartsWith("pool:", StringComparison.OrdinalIgnoreCase) ? id["pool:".Length..] : id;
+
+    /// <summary>Right-click a role pill → Move to Archived: it leaves its group (and Pools) for the Archived group at the bottom.</summary>
+    [RelayCommand]
+    private void ArchiveRole(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.StartsWith("nav:", StringComparison.OrdinalIgnoreCase)
+            || id.StartsWith("f23:", StringComparison.OrdinalIgnoreCase)) return;
+        var role = NavRoleName(id);
+        if (!ProgressionEngine.AllMethodologies.Contains(role, StringComparer.OrdinalIgnoreCase)) return;
+        _settings.ArchivedRoles ??= new List<string>();
+        if (_settings.ArchivedRoles.Contains(role, StringComparer.OrdinalIgnoreCase)) return;
+        _settings.ArchivedRoles.Add(role);
+        _settings.Save();
+        if (string.Equals(SelectedNavId, "pool:" + role, StringComparison.OrdinalIgnoreCase)) SelectedNavId = role;
+        BuildRoleNavGroups();
+        RefreshAutoBestRoleOptions();
+        Log($"Archived {role}: it's now in the Archived group at the bottom of the position menu.");
+    }
+
+    /// <summary>Right-click an archived role → Restore: it goes back to its group (and Pools).</summary>
+    [RelayCommand]
+    private void RestoreRole(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+        var role = NavRoleName(id);
+        int removed = _settings.ArchivedRoles?.RemoveAll(r => string.Equals(r, role, StringComparison.OrdinalIgnoreCase)) ?? 0;
+        if (removed == 0) return;
+        _settings.Save();
+        BuildRoleNavGroups();
+        RefreshAutoBestRoleOptions();
+        Log($"Restored {role} to its group.");
+    }
+
     [RelayCommand]
     private void NewFirst23Profile()
     {
@@ -1132,12 +1286,10 @@ public partial class MainViewModel : ObservableObject
         if (ProgressionEngine.AllMethodologies.Any(m =>
                 string.Equals(m, sub, StringComparison.OrdinalIgnoreCase)))
             return sub;
-        // Family fallbacks
-        if (position.StartsWith("GK", StringComparison.OrdinalIgnoreCase))
-            return ProgressionEngine.AllMethodologies.Contains("GK-Sub") ? "GK-Sub" : position;
-        if (position.StartsWith("CB", StringComparison.OrdinalIgnoreCase))
-            return ProgressionEngine.AllMethodologies.Contains("CB-Sub") ? "CB-Sub" : position;
-        return position;
+        // The role's own sub (by SubOf), else the first sub at the same position
+        if (Domain.Roles.RoleRegistry.SubVariantOf(position) is { } own) return own.Name;
+        var pos = F23Position(position);
+        return Domain.Roles.RoleRegistry.All.FirstOrDefault(r => r.IsSub && r.Position == pos && pos != "")?.Name ?? position;
     }
 
     /// <summary>Default 5×5 formation template (only GK included).</summary>
@@ -1443,16 +1595,41 @@ public partial class MainViewModel : ObservableObject
             UseAllSkills = AutoBestUseAllSkills,
             AllowedRoles = new List<string>(),
             ForcedXiRoles = new List<string>(),
+            BenchRules = BenchRules.Select(r => r.ToDto()).ToList(),
+            UsePositions = AutoBestUsePositions,
         };
-        foreach (var col in new[] { AutoBestDefRoleOptions, AutoBestMidRoleOptions, AutoBestAttRoleOptions })
+        // Each mode keeps its own ticks: from its rows when shown this session, else as loaded
+        var shown = AutoBestDefRoleOptions.Concat(AutoBestMidRoleOptions).Concat(AutoBestAttRoleOptions).ToList();
+        IReadOnlyCollection<AutoBestRoleOption>? Rows(bool mode) =>
+            mode == AutoBestUsePositions ? shown
+            : _autoBestOptionCache[mode].Count > 0 ? _autoBestOptionCache[mode].Values : null;
+
+        if (Rows(false) is { } legacy)
         {
-            foreach (var o in col)
+            foreach (var o in legacy)
             {
                 if (o.Allowed) cfg.AllowedRoles.Add(o.Role);
                 if (o.ForceInXi) cfg.ForcedXiRoles.Add(o.Role);
                 if (o.UseAsFill) cfg.FillRoles.Add(o.Role);
             }
         }
+        else if (_autoBestLoaded != null)
+        {
+            cfg.AllowedRoles = _autoBestLoaded.AllowedRoles?.ToList() ?? new List<string>();
+            cfg.ForcedXiRoles = _autoBestLoaded.ForcedXiRoles?.ToList() ?? new List<string>();
+            cfg.FillRoles = _autoBestLoaded.FillRoles?.ToList() ?? new List<string>();
+        }
+
+        if (Rows(true) is { } builds)
+        {
+            cfg.Positions = new First23SlotsStore.PositionPicksDto
+            {
+                NotAllowedRoles = builds.Where(o => !o.Allowed).Select(o => o.Role).ToList(),
+                ForcedXiRoles = builds.Where(o => o.ForceInXi).Select(o => o.Role).ToList(),
+                FillRoles = builds.Where(o => o.UseAsFill).Select(o => o.Role).ToList(),
+            };
+        }
+        else cfg.Positions = _autoBestLoaded?.Positions?.Copy();
         return cfg;
     }
 
@@ -1470,31 +1647,54 @@ public partial class MainViewModel : ObservableObject
         ClampAutoBestSubCounts();
         Log($"Auto Best config loaded: DEF={AutoBestDef} (DMF={AutoBestDmfs}, wing={AutoBestDefWingers}) MID={AutoBestMid} (wing={AutoBestMidWingers}) ATT={AutoBestAtt} (wing={AutoBestAttWingers})");
 
-        var allowed = new HashSet<string>(cfg.AllowedRoles ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
-        var forced = new HashSet<string>(cfg.ForcedXiRoles ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
-        var fill = new HashSet<string>(cfg.FillRoles ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
-        bool hasAnyAllow = allowed.Count > 0;
-        bool hasAnyFill = fill.Count > 0;
-        foreach (var col in new[] { AutoBestDefRoleOptions, AutoBestMidRoleOptions, AutoBestAttRoleOptions })
+        var benchRules = cfg.BenchRules?.Select(r => r.Copy()).ToList() ?? First23SlotsStore.DefaultBenchRules();
+        foreach (var rule in benchRules.Where(First23SlotsStore.AddBuildsToOriginalFastSubs))
+            Log($"Bench rule '{rule.Name}' now also covers your Positions builds: {string.Join(", ", rule.Roles)}");
+        LoadBenchRules(benchRules);
+
+        // Rows are rebuilt from this profile's ticks (see NewAutoBestOption)
+        _autoBestLoaded = cfg;
+        foreach (var cache in _autoBestOptionCache.Values) cache.Clear();
+        AutoBestDefRoleOptions.Clear();
+        AutoBestMidRoleOptions.Clear();
+        AutoBestAttRoleOptions.Clear();
+        bool usePositions = cfg.UsePositions ?? true;
+        if (AutoBestUsePositions != usePositions) AutoBestUsePositions = usePositions;   // refreshes the rows
+        else RefreshAutoBestRoleOptions();
+        UpdateAutoBestShapeIssue();
+    }
+
+    /// <summary>
+    /// A First 23 editor row with the profile's saved ticks. Every-role mode: Allow from the saved list (or the
+    /// original default list when none was saved), Fill from the saved list (or CF builds). Positions mode:
+    /// every build is allowed unless saved as left out; Fill defaults to CF builds.
+    /// </summary>
+    AutoBestRoleOption NewAutoBestOption(string role, bool positions, string label)
+    {
+        var cfg = _autoBestLoaded;
+        bool Has(IEnumerable<string>? list) => list != null && list.Contains(role, StringComparer.OrdinalIgnoreCase);
+        if (positions)
         {
-            foreach (var o in col)
-            {
-                if (hasAnyAllow)
-                    o.Allowed = allowed.Contains(o.Role);
-                o.ForceInXi = forced.Contains(o.Role);
-                if (o.ForceInXi) o.Allowed = true;
-                // Restore fill pins; if profile never saved fill, keep CF defaults from ctor
-                if (hasAnyFill)
-                    o.UseAsFill = fill.Contains(o.Role);
-            }
+            var pp = cfg?.Positions;
+            bool forcedP = Has(pp?.ForcedXiRoles);
+            bool allowedP = !Has(pp?.NotAllowedRoles);
+            bool? fillP = pp?.FillRoles == null ? null : Has(pp.FillRoles);
+            return new AutoBestRoleOption(role, allowedP, forcedP, fillP) { Label = label };
         }
+        bool hasAllow = cfg?.AllowedRoles is { Count: > 0 };
+        bool hasFill = cfg?.FillRoles is { Count: > 0 };
+        bool orig = AutoBestOriginalRoles.Contains(role);
+        bool allowed = hasAllow ? Has(cfg!.AllowedRoles) : AutoBestDefaultAllowed.Contains(role);
+        bool forced = Has(cfg?.ForcedXiRoles);
+        bool? fill = hasFill ? Has(cfg!.FillRoles) : orig ? null : false;
+        return new AutoBestRoleOption(role, allowed, forced, fill);
     }
 
     /// <summary>
     /// Save = persist the boxes and rebuild the squad from them (same builder as Auto Best).
     /// Boxes that can't make an XI are saved as pins only, and the sheet says why.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStartBuild))]
     private async Task SaveFirst23Editor()
     {
         if (string.IsNullOrWhiteSpace(First23EditorProfileId)) return;
@@ -1551,7 +1751,7 @@ public partial class MainViewModel : ObservableObject
     /// DMF / wings are of-which counts inside DEF / MID / ATT — not extra seats.
     /// Grid Include ticks are ignored; only Auto Best steppers drive the search.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStartBuild))]
     private Task BuildAutoBestFirst23() => RunBoxBuildAsync(save: true);
 
     /// <summary>Clear the team sheet and say why the boxes can't make an XI (never show a stale squad).</summary>
@@ -1574,6 +1774,11 @@ public partial class MainViewModel : ObservableObject
     {
         // A newer preview started while this one was computing: drop this result
         bool Stale() => !save && previewVersion != 0 && previewVersion != _boxPreviewVersion;
+        if (save && IsBusy)
+        {
+            ShowToast("Wait for the current build to finish, then save");
+            return;
+        }
         if (_allPlayers.Count == 0)
         {
             Log("Load a CSV before building First 23.");
@@ -1605,26 +1810,23 @@ public partial class MainViewModel : ObservableObject
             First23EditorStatus = save ? "Building First 23 from the boxes…" : "Previewing First 23 from the boxes…";
 
             var allowed = AllowedAutoBestRoles();
-            // Structural minimum only
-            allowed.Add("GK");
-            allowed.Add("GK-Sub");
-            // CB needed for most DEF lines
-            if (AutoBestDefRoleOptions.Any(o => o.Role == "CB" && o.Allowed))
-                allowed.Add("CB");
-            else
-                allowed.Add("CB"); // still allow CB as back-line filler
+            bool positions = AutoBestUsePositions;
 
             Log($"First 23 {(save ? "build" : "preview")} from boxes:");
             Log($"  Shape: GK + DEF={defN} (DMF={dmfs}, wing={defW}, CB={defN - dmfs - defW}) + MID={midN} (wing={midW}) + ATT={attN} (wing={attW})");
+            Log($"  Picking from: {(positions ? "squad roles (priority order)" : "every role")}");
             Log($"  Allowed: {string.Join(", ", allowed.OrderBy(x => x))}");
 
             var forced = ForcedXiRoles();
             Log($"  XI ticks: {(forced.Count == 0 ? "(none)" : string.Join(", ", forced.OrderBy(x => x)))}");
-            var candidates = EnumerateAutoBestShapes(defN, midN, attN, dmfs, defW, midW, attW, allowed, forced);
+            var candidates = EnumerateAutoBestShapes(defN, midN, attN, dmfs, defW, midW, attW, allowed, forced, positions);
             Log($"  {candidates.Count} possible XIs.");
             if (candidates.Count == 0)
             {
-                ShowBoxIssue("no starting XI fits these boxes — check the Allow and XI ticks against the DEF / MID / ATT counts.");
+                UpdateAutoBestShapeIssue();
+                ShowBoxIssue(HasAutoBestShapeIssue
+                    ? AutoBestShapeIssue
+                    : "no starting XI fits these boxes — check the Allow and XI ticks against the DEF / MID / ATT counts.");
                 return;
             }
 
@@ -1674,26 +1876,21 @@ public partial class MainViewModel : ObservableObject
             }
 
             // Verify DMF / mid constraints on winner
-            int dmfInXi = bestStarters.Count(r => r.StartsWith("DMF", StringComparison.OrdinalIgnoreCase));
-            int midInXi = bestStarters.Count(r =>
-                r.StartsWith("AMF", StringComparison.OrdinalIgnoreCase)
-                || r.StartsWith("CMF", StringComparison.OrdinalIgnoreCase)
-                || r.StartsWith("LMF", StringComparison.OrdinalIgnoreCase)
-                || r.StartsWith("RMF", StringComparison.OrdinalIgnoreCase));
+            int dmfInXi = bestStarters.Count(F23IsDmf);
+            int midInXi = bestStarters.Count(r => F23IsMidCentral(r) || F23IsMidWing(r));
             Log($"Auto Best winner check: DMF seats={dmfInXi} (want {dmfs}), MID seats={midInXi} (want {midN})");
 
             var fillSet = new HashSet<string>(
                 AutoBestDefRoleOptions.Concat(AutoBestMidRoleOptions).Concat(AutoBestAttRoleOptions)
                     .Where(o => o.UseAsFill).Select(o => o.Role),
                 StringComparer.OrdinalIgnoreCase);
-            var subRoles = BuildAutoBestSubRoles(bestStarters, allowed, fillSet);
+            var subRoles = BuildAutoBestSubRoles(bestStarters, allowed, fillSet,
+                positions ? r => Domain.Roles.Squad.PriorityOf(r) is var i && i >= 0 ? i : int.MaxValue : null);
             if (subRoles.Count < 12)
                 Log($"Auto Best WARNING: only {subRoles.Count} sub role seats planned (want 12).");
-            int cfSubs = subRoles.Count(r => r.StartsWith("CF", StringComparison.OrdinalIgnoreCase));
-            int wingCutSubs = subRoles.Count(r =>
-                r.Equals("LWF-Cut-Sub", StringComparison.OrdinalIgnoreCase)
-                || r.Equals("RWF-Cut-Sub", StringComparison.OrdinalIgnoreCase));
-            Log($"Auto Best sub plan ({subRoles.Count}): CF-subs={cfSubs} wing-cut-subs={wingCutSubs} · {string.Join(", ", subRoles)}");
+            int cfSubs = subRoles.Count(r => F23Position(r) == "CF");
+            int wingSubs = subRoles.Count(F23IsAttWing);
+            Log($"Auto Best sub plan ({subRoles.Count}): CF-subs={cfSubs} winger-subs={wingSubs} · {string.Join(", ", subRoles)}");
 
             var idToBase = players.ToDictionary(
                 p => p.PlayerId,
@@ -1710,8 +1907,9 @@ public partial class MainViewModel : ObservableObject
             if (subEntries.Count < subRoles.Count)
                 Log($"Auto Best: filled {subEntries.Count}/{subRoles.Count} sub seats.");
 
+            var benchRules = BenchRules.Select(r => r.ToDto()).ToList();
             var allEntries = await Task.Run(() =>
-                ApplyPacePreferenceToPaceRoles(players, bestEntries, subEntries, useAllSk));
+                ApplyBenchRules(players, bestEntries, subEntries, useAllSk, benchRules));
 
             // Seats the boxes asked for but no eligible card could fill (e.g. affinity filters)
             var emptyXi = bestStarters.GroupBy(r => r, StringComparer.OrdinalIgnoreCase)
@@ -1820,55 +2018,111 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    void InitAutoBestRoleOptions()
+    /// <summary>Roles that start allowed in Auto Best (the original fixed list); every other role starts unticked.</summary>
+    static readonly HashSet<string> AutoBestDefaultAllowed = new(StringComparer.OrdinalIgnoreCase)
     {
-        if (AutoBestDefRoleOptions.Count > 0) return;
-        void Add(ObservableCollection<AutoBestRoleOption> col, string role, bool allowed = true)
+        "CB", "LB-Def", "RB-Def", "DMF-Def", "DMF-Pivot", "DMF-Launch",
+        "AMF", "AMF-Pass", "AMF-Drib", "AMF-Speed", "CMF", "LMF-Def", "RMF-Def",
+        "CF-Pace", "LWF-Cut", "RWF-Cut", "SS",
+    };
+
+    /// <summary>Roles of the original fixed list (their Fill default stays "CF builds on").</summary>
+    static readonly HashSet<string> AutoBestOriginalRoles = new(AutoBestDefaultAllowed, StringComparer.OrdinalIgnoreCase)
+    {
+        "LMF-Drib", "RMF-Drib", "CF-Trgt", "CF-Drib", "CF-Bal", "LWF-Cross", "RWF-Cross", "LWF-Inside", "RWF-Inside",
+    };
+
+    void InitAutoBestRoleOptions() => RefreshAutoBestRoleOptions();
+
+    /// <summary>
+    /// First 23 editor role lists: every starter role the box builder can seat (built-in and custom),
+    /// sorted into DEF / MID / ATT by the role's position and grouped under sub-headings. Roles in the
+    /// position menu's Archived group go to an "Archived" section at the bottom of their box. Existing
+    /// ticks are kept; new roles start unticked.
+    /// </summary>
+    void RefreshAutoBestRoleOptions()
+    {
+        bool positions = AutoBestUsePositions;
+        var cache = _autoBestOptionCache[positions];
+        var builds = positions ? PositionBuildRoles() : new Dictionary<string, string>();
+        // Positions mode lists the builds and ignores the menu's Archived group
+        var archived = positions
+            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(_settings.ArchivedRoles ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+
+        AutoBestRoleOption Opt(string role)
         {
-            var o = new AutoBestRoleOption(role, allowed);
-            o.PropertyChanged += (_, _) => UpdateAutoBestShapeIssue();
-            col.Add(o);
+            if (cache.TryGetValue(role, out var o)) return o;
+            o = NewAutoBestOption(role, positions, builds.GetValueOrDefault(role, ""));
+            o.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(AutoBestRoleOption.Allowed) or nameof(AutoBestRoleOption.ForceInXi)
+                    or nameof(AutoBestRoleOption.UseAsFill))
+                    UpdateAutoBestShapeIssue();
+            };
+            cache[role] = o;
+            return o;
         }
 
-        Add(AutoBestDefRoleOptions, "CB");
-        Add(AutoBestDefRoleOptions, "LB-Def");
-        Add(AutoBestDefRoleOptions, "RB-Def");
-        Add(AutoBestDefRoleOptions, "DMF-Def");
-        Add(AutoBestDefRoleOptions, "DMF-Pivot");
-        Add(AutoBestDefRoleOptions, "DMF-Launch");
+        var starters = positions
+            ? builds.Keys.Where(r => !F23IsGk(r)).ToList()
+            : Domain.Roles.RoleRegistry.All
+                .Where(r => !r.IsSub && r.Position != "GK")
+                .Select(r => r.Name)
+                .ToList();
 
-        Add(AutoBestMidRoleOptions, "AMF");
-        Add(AutoBestMidRoleOptions, "AMF-Pass");
-        Add(AutoBestMidRoleOptions, "AMF-Drib");
-        Add(AutoBestMidRoleOptions, "AMF-Speed");
-        Add(AutoBestMidRoleOptions, "CMF");
-        Add(AutoBestMidRoleOptions, "LMF-Def");
-        Add(AutoBestMidRoleOptions, "RMF-Def");
-        Add(AutoBestMidRoleOptions, "LMF-Drib", allowed: false);
-        Add(AutoBestMidRoleOptions, "RMF-Drib", allowed: false);
+        void Fill(ObservableCollection<AutoBestRoleOption> col, params (string Header, Func<string, bool> Is)[] groups)
+        {
+            var rows = new List<(string Header, string Role)>();
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (header, isIn) in groups)
+                foreach (var r in starters.Where(r => !archived.Contains(r) && isIn(r) && taken.Add(r)))
+                    rows.Add((header, r));
+            foreach (var (_, isIn) in groups)
+                foreach (var r in starters.Where(r => archived.Contains(r) && isIn(r) && taken.Add(r)))
+                    rows.Add(("Archived", r));
 
-        Add(AutoBestAttRoleOptions, "CF-Pace");
-        Add(AutoBestAttRoleOptions, "LWF-Cut");
-        Add(AutoBestAttRoleOptions, "RWF-Cut");
-        Add(AutoBestAttRoleOptions, "SS");
-        Add(AutoBestAttRoleOptions, "CF-Trgt", allowed: false);
-        Add(AutoBestAttRoleOptions, "CF-Drib", allowed: false);
-        Add(AutoBestAttRoleOptions, "CF-Bal", allowed: false);
-        Add(AutoBestAttRoleOptions, "LWF-Cross", allowed: false);
-        Add(AutoBestAttRoleOptions, "RWF-Cross", allowed: false);
-        Add(AutoBestAttRoleOptions, "LWF-Inside", allowed: false);
-        Add(AutoBestAttRoleOptions, "RWF-Inside", allowed: false);
+            // Same row objects in the same order: keep them (a mode switch gives different objects)
+            var wanted = rows.Select(x => Opt(x.Role)).ToList();
+            if (!col.SequenceEqual(wanted))
+            {
+                col.Clear();
+                foreach (var o in wanted) col.Add(o);
+            }
+            string prev = "";
+            for (int k = 0; k < rows.Count; k++)
+            {
+                col[k].Header = rows[k].Header != prev ? rows[k].Header : "";
+                prev = rows[k].Header;
+            }
+        }
+
+        Fill(AutoBestDefRoleOptions,
+            ("Centre-backs", F23IsCb),
+            ("Full-backs", F23IsFullBack),
+            ("DMF", F23IsDmf));
+        Fill(AutoBestMidRoleOptions,
+            ("Central", F23IsMidCentral),
+            ("Wide", F23IsMidWing));
+        Fill(AutoBestAttRoleOptions,
+            ("Central", F23IsAttCentral),
+            ("Wing", F23IsAttWing));
     }
 
     HashSet<string> AllowedAutoBestRoles()
     {
-        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "GK", "GK-Sub" };
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // The keeper isn't in the boxes: the GK squad roles, or every GK role when picking from every role
+        var keepers = AutoBestUsePositions
+            ? PositionBuildRoles().Keys.Where(F23IsGk).ToList()
+            : Domain.Roles.RoleRegistry.All.Where(r => !r.IsSub && r.Position == "GK").Select(r => r.Name).ToList();
+        foreach (var gk in keepers) { set.Add(gk); set.Add(SubNameOf(gk)); }
         foreach (var col in new[] { AutoBestDefRoleOptions, AutoBestMidRoleOptions, AutoBestAttRoleOptions })
         {
             foreach (var o in col.Where(x => x.Allowed))
             {
                 set.Add(o.Role);
-                var sub = o.Role.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase) ? o.Role : o.Role + "-Sub";
+                var sub = o.Role.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase) ? o.Role : SubNameOf(o.Role);
                 set.Add(sub);
             }
         }
@@ -1887,158 +2141,220 @@ public partial class MainViewModel : ObservableObject
         return set;
     }
 
-    /// <summary>
-    /// Starting-11 shapes under hard mins + optional roles.
-    /// Core: GK + 3×CB. CF-Pace and AMF-Speed only if allowed by checkboxes.
-    /// Optionals drawn only from <paramref name="allowed"/> roles.
-    /// <paramref name="dmfCount"/> = exact DMF-Def/DMF-Pivot seats (0–2).
-    /// </summary>
-    static List<List<string>> EnumerateConstrainedXiShapes(HashSet<string> allowed, int dmfCount)
+    // ---- First 23 box families: by the role's position (RoleDefinition.Position), so custom roles work;
+    // name prefixes only for names the registry doesn't know. -Sub variants are excluded from XI pools. ----
+    static string F23Position(string r)
     {
-        bool Ok(string r) => allowed.Contains(r);
-        dmfCount = Math.Clamp(dmfCount, 0, 2);
-
-        // Fixed core — never inject unchecked AMF*
-        var fixedRoles = new List<string> { "GK", "CB", "CB", "CB" };
-        if (Ok("CF-Pace")) fixedRoles.Add("CF-Pace");
-        // Prefer AMF-Speed as the default 10 when allowed; otherwise no forced mid
-        if (Ok("AMF-Speed")) fixedRoles.Add("AMF-Speed");
-
-        int needOptional = 11 - fixedRoles.Count;
-        if (needOptional < 0) return new List<List<string>>();
-
-        // Candidate optional seats (0–1 each), filtered to allowed
-        var optionalPool = new List<string>();
-        foreach (var r in new[]
-        {
-            "LB-Def", "RB-Def",
-            "DMF-Def", "DMF-Pivot",
-            // Mids only when checkbox allowed (and not already fixed)
-            "AMF-Pass", "AMF-Drib", "AMF", "CMF", "AMF-Speed",
-            "LWF-Cut", "RWF-Cut", "SS",
-        })
-        {
-            if (!Ok(r)) continue;
-            if (fixedRoles.Contains(r) && r == "AMF-Speed") continue; // already fixed once
-            if (optionalPool.Contains(r)) continue;
-            optionalPool.Add(r);
-        }
-
-        // If AMF-Speed is fixed, don't also offer a second AMF-Speed optional
-        optionalPool.RemoveAll(r => r == "AMF-Speed" && fixedRoles.Contains("AMF-Speed"));
-
-        var shapes = new List<List<string>>();
-        int n = optionalPool.Count;
-        if (n == 0 && needOptional == 0)
-        {
-            shapes.Add(fixedRoles);
-            return shapes;
-        }
-        if (needOptional > n) return shapes; // impossible
-
-        int limit = 1 << n;
-        bool anyWingAllowed = Ok("LWF-Cut") || Ok("RWF-Cut");
-        for (int mask = 0; mask < limit; mask++)
-        {
-            int bits = 0;
-            for (int i = 0; i < n; i++)
-                if ((mask & (1 << i)) != 0) bits++;
-            if (bits != needOptional) continue;
-
-            var opt = new List<string>();
-            int wings = 0;
-            int dmfs = 0;
-            for (int i = 0; i < n; i++)
-            {
-                if ((mask & (1 << i)) == 0) continue;
-                string role = optionalPool[i];
-                opt.Add(role);
-                if (role is "LWF-Cut" or "RWF-Cut") wings++;
-                if (role.StartsWith("DMF", StringComparison.OrdinalIgnoreCase)) dmfs++;
-            }
-            if (dmfs != dmfCount) continue;
-            // Require a wing cut only when those roles are allowed at all
-            if (anyWingAllowed && wings < 1) continue;
-
-            var xi = new List<string>(fixedRoles);
-            xi.AddRange(opt);
-            if (xi.Count != 11) continue;
-            shapes.Add(xi);
-        }
-        return shapes;
+        var pos = Domain.Roles.RoleRegistry.Get(r)?.Position;
+        if (!string.IsNullOrEmpty(pos)) return pos;
+        foreach (var p in new[] { "DMF", "CMF", "AMF", "LMF", "RMF", "LWF", "RWF", "LB", "RB", "CB", "CF", "SS", "GK" })
+            if (r.StartsWith(p, StringComparison.OrdinalIgnoreCase)) return p;
+        return "";
     }
-
-    // ---- First 23 box families (role name prefixes; -Sub variants excluded from XI pools) ----
-    internal static bool F23IsDmf(string r) => r.StartsWith("DMF", StringComparison.OrdinalIgnoreCase);
-    internal static bool F23IsFullBack(string r) =>
-        r.StartsWith("LB", StringComparison.OrdinalIgnoreCase) || r.StartsWith("RB", StringComparison.OrdinalIgnoreCase);
-    internal static bool F23IsMidWing(string r) =>
-        r.StartsWith("LMF", StringComparison.OrdinalIgnoreCase) || r.StartsWith("RMF", StringComparison.OrdinalIgnoreCase);
-    internal static bool F23IsMidCentral(string r) =>
-        r.StartsWith("CMF", StringComparison.OrdinalIgnoreCase) || r.StartsWith("AMF", StringComparison.OrdinalIgnoreCase);
-    internal static bool F23IsAttWing(string r) =>
-        r.StartsWith("LWF", StringComparison.OrdinalIgnoreCase) || r.StartsWith("RWF", StringComparison.OrdinalIgnoreCase);
-    internal static bool F23IsAttCentral(string r) =>
-        r.StartsWith("CF", StringComparison.OrdinalIgnoreCase) || r.StartsWith("SS", StringComparison.OrdinalIgnoreCase);
-    static bool F23IsLeft(string r) => r.StartsWith("L", StringComparison.OrdinalIgnoreCase);
+    public static bool F23IsGk(string r) => F23Position(r) == "GK";
+    public static bool F23IsCb(string r) => F23Position(r) == "CB";
+    public static bool F23IsDmf(string r) => F23Position(r) == "DMF";
+    public static bool F23IsFullBack(string r) => F23Position(r) is "LB" or "RB";
+    public static bool F23IsMidWing(string r) => F23Position(r) is "LMF" or "RMF";
+    public static bool F23IsMidCentral(string r) => F23Position(r) is "CMF" or "AMF";
+    public static bool F23IsAttWing(string r) => F23Position(r) is "LWF" or "RWF";
+    public static bool F23IsAttCentral(string r) => F23Position(r) is "CF" or "SS";
+    static bool F23IsLeft(string r) => F23Position(r) is "LB" or "LMF" or "LWF";
     static bool F23IsStarterRole(string r) => !r.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase);
 
-    void UpdateAutoBestShapeIssue() =>
-        AutoBestShapeIssue = DescribeAutoBestShapeIssue(
+    void UpdateAutoBestShapeIssue()
+    {
+        var issues = DiagnoseAutoBestShape(
             AutoBestDef, AutoBestMid, AutoBestAtt, AutoBestDmfs,
             AutoBestDefWingers, AutoBestMidWingers, AutoBestAttWingers,
-            AllowedAutoBestRoles(), ForcedXiRoles());
+            AllowedAutoBestRoles(), ForcedXiRoles(),
+            AutoBestUsePositions ? PositionBuildRoles().Keys : null, AutoBestUsePositions);
+        AutoBestShapeIssue = string.Join(" ", issues.Select(i => i.Message));
+        AutoBestDefHasIssue = issues.Any(i => i.Box is "DEF" or "ALL");
+        AutoBestMidHasIssue = issues.Any(i => i.Box is "MID" or "ALL");
+        AutoBestAttHasIssue = issues.Any(i => i.Box is "ATT" or "ALL");
+        var culprits = new HashSet<string>(issues.SelectMany(i => i.Culprits), StringComparer.OrdinalIgnoreCase);
+        var fixes = new HashSet<string>(issues.SelectMany(i => i.Fixes), StringComparer.OrdinalIgnoreCase);
+        foreach (var o in AutoBestDefRoleOptions.Concat(AutoBestMidRoleOptions).Concat(AutoBestAttRoleOptions))
+        {
+            o.IsIssueCulprit = culprits.Contains(o.Role);
+            o.IsIssueFix = !o.IsIssueCulprit && fixes.Contains(o.Role);
+        }
+    }
+
+    [ObservableProperty] private bool _autoBestDefHasIssue;
+    [ObservableProperty] private bool _autoBestMidHasIssue;
+    [ObservableProperty] private bool _autoBestAttHasIssue;
 
     /// <summary>
-    /// Plain-language reasons the First 23 boxes can't produce an XI ("" when they can).
-    /// The "of which" counts are exact: DEF = CB + full-backs (wing) + DMF; MID = central + wide (wing);
-    /// ATT = central + wingers (wing). XI ticks must fit inside those counts.
+    /// One reason the First 23 boxes can't make an XI: the box it belongs to (DEF / MID / ATT, or ALL for the
+    /// player count), a plain-language message saying what to change, the ticked roles that cause it
+    /// (highlighted red) and the roles that would fix it if ticked Allow (highlighted amber).
     /// </summary>
+    public sealed record ShapeIssue(string Box, string Message, IReadOnlyList<string> Culprits, IReadOnlyList<string> Fixes);
+
+    /// <summary>Plain-language reasons the First 23 boxes can't produce an XI ("" when they can).</summary>
     public static string DescribeAutoBestShapeIssue(
         int def, int mid, int att, int dmfs, int defW, int midW, int attW,
-        HashSet<string> allowed, HashSet<string> forced)
+        HashSet<string> allowed, HashSet<string> forced) =>
+        string.Join(" ", DiagnoseAutoBestShape(def, mid, att, dmfs, defW, midW, attW, allowed, forced).Select(i => i.Message));
+
+    /// <summary>
+    /// Every reason the boxes can't make an XI, with what to change. The "of which" counts are exact:
+    /// DEF = CB + full-backs (wing) + DMF; MID = central + wide (wing); ATT = central + wingers (wing).
+    /// XI ticks must fit inside those counts; a wing group takes at most half (rounded up) from one side,
+    /// so 2 needs one left and one right. <paramref name="roleNames"/> = the roles a fix may suggest
+    /// (default: every registered starter role).
+    /// </summary>
+    public static List<ShapeIssue> DiagnoseAutoBestShape(
+        int def, int mid, int att, int dmfs, int defW, int midW, int attW,
+        HashSet<string> allowed, HashSet<string> forced, IEnumerable<string>? roleNames = null, bool positions = false)
     {
-        var issues = new List<string>();
+        var issues = new List<ShapeIssue>();
+        IReadOnlyList<string> none = Array.Empty<string>();
+        var names = (roleNames ?? eFootballProgressionPlanner.Domain.Roles.RoleRegistry.AllNames).Where(F23IsStarterRole)
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(r => r, StringComparer.OrdinalIgnoreCase).ToList();
+        string List(IEnumerable<string> roles) => string.Join(", ", roles);
+        string Or(IReadOnlyList<string> roles) => roles.Count <= 1 ? List(roles)
+            : string.Join(", ", roles.Take(roles.Count - 1)) + " or " + roles[^1];
+
         int outfield = def + mid + att;
         if (outfield != 10)
-            issues.Add($"The boxes make {outfield + 1} players (GK + DEF {def} + MID {mid} + ATT {att}); a team is 11 — " +
-                       $"{(outfield > 10 ? "remove" : "add")} {Math.Abs(outfield - 10)}.");
+            issues.Add(new("ALL", $"The boxes make {outfield + 1} players (GK + DEF {def} + MID {mid} + ATT {att}); a team is 11 — " +
+                       $"{(outfield > 10 ? "remove" : "add")} {Math.Abs(outfield - 10)}.", none, none));
 
         int cbs = def - dmfs - defW;
         if (cbs < 0)
-            issues.Add($"DEF {def} can't hold DMF {dmfs} + wing {defW}.");
+            issues.Add(new("DEF", $"DEF {def} can't hold DMF {dmfs} + wing {defW} — raise DEF or lower the \"of which\" counts.", none, none));
         if (defW > 2)
-            issues.Add("DEF wing is at most 2 (one left back, one right back).");
+            issues.Add(new("DEF", "DEF wing is at most 2 (one left back, one right back).", none, none));
 
-        int Allowed(Func<string, bool> fam) => allowed.Count(r => F23IsStarterRole(r) && fam(r));
-        int Forced(Func<string, bool> fam) => forced.Count(fam);
-        void NeedAllowed(int n, Func<string, bool> fam, string what)
+        List<string> AllowedIn(Func<string, bool> fam) => allowed.Where(r => F23IsStarterRole(r) && fam(r))
+            .OrderBy(r => r, StringComparer.OrdinalIgnoreCase).ToList();
+        List<string> ForcedIn(Func<string, bool> fam) => forced.Where(fam)
+            .OrderBy(r => r, StringComparer.OrdinalIgnoreCase).ToList();
+        List<string> RolesIn(Func<string, bool> fam) => names.Where(fam).ToList();
+
+        void NeedAllowed(int n, Func<string, bool> fam, string what, string box)
         {
-            if (n > 0 && Allowed(fam) == 0) issues.Add($"{what} is {n} but no {what} role is ticked Allow.");
+            if (n <= 0 || AllowedIn(fam).Count > 0) return;
+            var fix = RolesIn(fam);
+            issues.Add(new(box, fix.Count == 0 && positions
+                ? $"{what} is {n}, but no {what} role is in your squad — tick Squad on one in the Roles window."
+                : $"{what} is {n}, but no {what} role is ticked Allow — tick Allow on {Or(fix)}.", none, fix));
         }
-        void ForcedFits(Func<string, bool> fam, int n, string what)
+        void ForcedFits(Func<string, bool> fam, int n, string what, string box)
         {
-            int f = Forced(fam);
-            if (f > n) issues.Add($"{f} {what} role{(f == 1 ? "" : "s")} ticked XI, but {what} is {n}.");
+            var f = ForcedIn(fam);
+            if (f.Count <= n) return;
+            issues.Add(new(box, $"{f.Count} {what} role{(f.Count == 1 ? "" : "s")} ticked XI ({List(f)}), but {what} is {n} — " +
+                       $"untick XI on {f.Count - n} of them or raise {what}.", f, none));
+        }
+        // Wing groups: at most half (rounded up) on one side, so each side needs n − that
+        void Sided(Func<string, bool> fam, int n, string what, string box, string noun)
+        {
+            if (n <= 0) return;
+            int perSide = (n + 1) / 2, eachSide = n - perSide;
+            string need = n == 2 ? $"one left and one right {noun}" : $"at least {eachSide} {noun} on each side";
+            var allowedFam = AllowedIn(fam);
+            if (eachSide > 0 && allowedFam.Count > 0)
+            {
+                foreach (var (left, side) in new[] { (true, "left"), (false, "right") })
+                {
+                    if (allowedFam.Any(r => F23IsLeft(r) == left)) continue;
+                    var fix = RolesIn(r => fam(r) && F23IsLeft(r) == left);
+                    issues.Add(new(box, $"{what} is {n}, so it needs {need}, but no {side}-side role is ticked Allow — " +
+                               $"tick Allow on {Or(fix)}.", none, fix));
+                }
+            }
+            foreach (var (left, side) in new[] { (true, "left"), (false, "right") })
+            {
+                var f = ForcedIn(r => fam(r) && F23IsLeft(r) == left);
+                if (f.Count <= perSide) continue;
+                issues.Add(new(box, $"{f.Count} {side}-side roles ticked XI ({List(f)}), but {what} {n} takes at most " +
+                           $"{perSide} per side — untick XI on {f.Count - perSide} of them.", f, none));
+            }
         }
 
-        NeedAllowed(dmfs, F23IsDmf, "DMF");
-        NeedAllowed(defW, F23IsFullBack, "DEF wing");
-        NeedAllowed(midW, F23IsMidWing, "MID wing");
-        NeedAllowed(mid - midW, F23IsMidCentral, "central MID");
-        NeedAllowed(attW, F23IsAttWing, "ATT wing");
-        NeedAllowed(att - attW, F23IsAttCentral, "central ATT");
+        NeedAllowed(cbs, F23IsCb, "CB", "DEF");
+        ForcedFits(F23IsCb, Math.Max(cbs, 0), "CB", "DEF");
+        if (positions)
+        {
+            // "At most N" limits that leave fewer places than seats (one position per box line)
+            var order = Domain.Roles.Squad.Order();
+            foreach (var (pos, n, box) in new[] { ("CB", cbs, "DEF"), ("DMF", dmfs, "DEF") })
+            {
+                if (n <= 0 || !order.TryGetValue(pos, out var list)) continue;
+                var usable = list.Where(b => allowed.Contains(b.Role)).ToList();
+                if (usable.Count == 0 || usable.Any(b => b.Max == null)) continue;
+                int room = usable.Sum(b => b.Max!.Value);
+                if (room >= n) continue;
+                issues.Add(new(box, $"{pos} is {n}, but your {pos} squad roles allow only {room} in the XI " +
+                    $"({string.Join(", ", usable.Select(b => $"{b.Role} at most {b.Max}"))}) — raise a limit in the Roles window or lower {pos}.",
+                    usable.Select(b => b.Role).ToList(), none));
+            }
+        }
+        NeedAllowed(dmfs, F23IsDmf, "DMF", "DEF");
+        NeedAllowed(defW, F23IsFullBack, "DEF wing", "DEF");
+        NeedAllowed(midW, F23IsMidWing, "MID wing", "MID");
+        NeedAllowed(mid - midW, F23IsMidCentral, "central MID", "MID");
+        NeedAllowed(attW, F23IsAttWing, "ATT wing", "ATT");
+        NeedAllowed(att - attW, F23IsAttCentral, "central ATT", "ATT");
 
-        ForcedFits(F23IsDmf, dmfs, "DMF");
-        ForcedFits(F23IsFullBack, defW, "DEF wing");
-        ForcedFits(F23IsMidWing, midW, "MID wing");
-        ForcedFits(F23IsMidCentral, mid - midW, "central MID");
-        ForcedFits(F23IsAttWing, attW, "ATT wing");
-        ForcedFits(F23IsAttCentral, att - attW, "central ATT");
-        if (forced.Contains("CB") && cbs < 1)
-            issues.Add("CB is ticked XI but DEF has no room for a CB after DMF and wing.");
+        Sided(F23IsFullBack, Math.Min(defW, 2), "DEF wing", "DEF", "full-back");
+        Sided(F23IsMidWing, midW, "MID wing", "MID", "wide midfielder");
+        Sided(F23IsAttWing, attW, "ATT wing", "ATT", "winger");
 
-        return string.Join(" ", issues);
+        ForcedFits(F23IsDmf, dmfs, "DMF", "DEF");
+        ForcedFits(F23IsFullBack, defW, "DEF wing", "DEF");
+        ForcedFits(F23IsMidWing, midW, "MID wing", "MID");
+        ForcedFits(F23IsMidCentral, mid - midW, "central MID", "MID");
+        ForcedFits(F23IsAttWing, attW, "ATT wing", "ATT");
+        ForcedFits(F23IsAttCentral, att - attW, "central ATT", "ATT");
+
+        // Last resort: the checks above passed but some group still has no valid line-up; name it
+        if (issues.Count == 0 && outfield == 10 && cbs >= 0
+            && EnumerateAutoBestShapes(def, mid, att, dmfs, defW, midW, attW, allowed, forced, positions).Count == 0)
+        {
+            foreach (var (fam, n, what, box, sided) in new (Func<string, bool>, int, string, string, bool)[]
+            {
+                (F23IsCb, cbs, "CB", "DEF", false),
+                (F23IsDmf, dmfs, "DMF", "DEF", false), (F23IsFullBack, defW, "DEF wing", "DEF", true),
+                (F23IsMidWing, midW, "MID wing", "MID", true), (F23IsMidCentral, mid - midW, "central MID", "MID", false),
+                (F23IsAttWing, attW, "ATT wing", "ATT", true), (F23IsAttCentral, att - attW, "central ATT", "ATT", false),
+            })
+            {
+                if (GroupRows(fam, n, sided, allowed, forced).Count > 0) continue;
+                var ticked = AllowedIn(fam);
+                issues.Add(new(box, $"No {what} line-up of {n} fits the ticks (Allow: {(ticked.Count == 0 ? "none" : List(ticked))}" +
+                           $"{(ForcedIn(fam).Count > 0 ? "; XI: " + List(ForcedIn(fam)) : "")}) — tick Allow on more {what} roles or change the count.",
+                           ForcedIn(fam), RolesIn(fam).Except(ticked, StringComparer.OrdinalIgnoreCase).ToList()));
+            }
+        }
+        return issues;
+    }
+
+    /// <summary>
+    /// Every line-up of <paramref name="n"/> roles from one family's Allow pool that contains all its XI-ticked
+    /// roles; for a wing group, at most half (rounded up) on one side.
+    /// </summary>
+    static List<List<string>> GroupRows(Func<string, bool> fam, int n, bool sided,
+        HashSet<string> allowed, HashSet<string> forced)
+    {
+        var none = new List<List<string>>();
+        var mustHave = forced.Where(fam).ToList();
+        if (n <= 0)
+            return mustHave.Count == 0 ? new List<List<string>> { new() } : none;
+        var pool = allowed
+            .Where(r => F23IsStarterRole(r) && fam(r) && RoleExists(r))
+            .OrderBy(r => r, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (pool.Length == 0) return none;
+        int perSide = (n + 1) / 2;
+        return EnumerateMultiset(pool, n, pool.Length)
+            .Where(row => mustHave.All(f => row.Contains(f, StringComparer.OrdinalIgnoreCase)))
+            .Where(row => !sided || (row.Count(F23IsLeft) <= perSide && row.Count(r => !F23IsLeft(r)) <= perSide))
+            .ToList();
     }
 
     /// <summary>
@@ -2049,31 +2365,39 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public static List<List<string>> EnumerateAutoBestShapes(
         int defN, int midN, int attN, int dmfs, int defW, int midW, int attW,
-        HashSet<string> allowed, HashSet<string>? forced = null)
+        HashSet<string> allowed, HashSet<string>? forced = null, bool positions = false,
+        IReadOnlyDictionary<string, List<(string Role, int? Max)>>? squad = null)
     {
         forced ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var none = new List<List<string>>();
         int cbs = defN - dmfs - defW;
         if (cbs < 0 || midW > midN || attW > attN) return none;
-        if (forced.Contains("CB") && cbs < 1) return none;
 
-        string[] Pool(Func<string, bool> fam) => allowed
-            .Where(r => F23IsStarterRole(r) && fam(r) && RoleExists(r))
-            .OrderBy(r => r, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        var forcedSet = forced;
+        List<List<string>> Rows(Func<string, bool> fam, int n, bool sided) => GroupRows(fam, n, sided, allowed, forcedSet);
 
-        List<List<string>> Rows(Func<string, bool> fam, int n, bool sided)
+        // The keeper and centre-backs come from the allowed GK and CB roles, like every other position
+        var gkRows = Rows(F23IsGk, 1, sided: false);
+        var cbRows = Rows(F23IsCb, cbs, sided: false);
+        // Positions mode: each position's seats follow the squad's priority order and "at most" limits
+        // (Squad.Fill: down the list, skipping roles at their limit, round and round)
+        var order = positions ? squad ?? Domain.Roles.Squad.Order() : null;
+        bool FollowsSquadOrder(List<string> xi)
         {
-            var mustHave = forced.Where(fam).ToList();
-            if (n <= 0)
-                return mustHave.Count == 0 ? new List<List<string>> { new() } : none;
-            var pool = Pool(fam);
-            if (pool.Length == 0) return none;
-            int perSide = (n + 1) / 2;
-            return EnumerateMultiset(pool, n, pool.Length)
-                .Where(row => mustHave.All(f => row.Contains(f, StringComparer.OrdinalIgnoreCase)))
-                .Where(row => !sided || (row.Count(F23IsLeft) <= perSide && row.Count(r => !F23IsLeft(r)) <= perSide))
-                .ToList();
+            if (order == null) return true;
+            foreach (var g in xi.GroupBy(F23Position, StringComparer.OrdinalIgnoreCase))
+            {
+                var list = order.TryGetValue(g.Key, out var l)
+                    ? l.Where(b => allowed.Contains(b.Role)).ToList()
+                    : new List<(string Role, int? Max)>();
+                if (list.Count == 0) continue;            // roles outside the squad: no order to follow
+                var want = Domain.Roles.Squad.Fill(list, g.Count());
+                if (want == null) return false;
+                if (!want.OrderBy(r => r, StringComparer.OrdinalIgnoreCase)
+                        .SequenceEqual(g.OrderBy(r => r, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase))
+                    return false;
+            }
+            return true;
         }
 
         var dmfRows = Rows(F23IsDmf, dmfs, sided: false);
@@ -2084,6 +2408,8 @@ public partial class MainViewModel : ObservableObject
         var attRows = Rows(F23IsAttCentral, attN - attW, sided: false);
 
         var shapes = new List<List<string>>();
+        foreach (var gk in gkRows)
+        foreach (var cb in cbRows)
         foreach (var fb in fbRows)
         foreach (var dmf in dmfRows)
         foreach (var mw in midWingRows)
@@ -2091,8 +2417,8 @@ public partial class MainViewModel : ObservableObject
         foreach (var aw in attWingRows)
         foreach (var ac in attRows)
         {
-            var xi = new List<string> { "GK" };
-            xi.AddRange(Enumerable.Repeat("CB", cbs));
+            var xi = new List<string>(gk);
+            xi.AddRange(cb);
             xi.AddRange(fb);
             xi.AddRange(dmf);
             xi.AddRange(mw);
@@ -2101,77 +2427,11 @@ public partial class MainViewModel : ObservableObject
             xi.AddRange(ac);
             if (xi.Count != 11) continue;
             if (!forced.All(f => xi.Contains(f, StringComparer.OrdinalIgnoreCase))) continue;
+            if (!FollowsSquadOrder(xi)) continue;
             shapes.Add(xi);
             if (shapes.Count >= 400) return shapes;
         }
         return shapes;
-    }
-
-    static List<List<string>> EnumerateDmfSlots(int n, HashSet<string> allowed)
-    {
-        if (n <= 0) return new List<List<string>> { new() };
-        var pool = new[] { "DMF-Def", "DMF-Pivot", "DMF-Launch" }
-            .Where(allowed.Contains)
-            .ToArray();
-        if (pool.Length == 0)
-            return new List<List<string>>(); // no DMF types allowed but n>0
-        // Exact n seats from allowed DMF pool only (no extra)
-        return EnumerateMultiset(pool, n, maxDistinct: pool.Length);
-    }
-
-    static List<List<string>> EnumerateWingSlots(int n, string left, string right)
-    {
-        if (n <= 0) return new List<List<string>> { new() };
-        var opts = new List<List<string>>();
-        for (int l = 0; l <= n; l++)
-        {
-            int r = n - l;
-            var row = new List<string>();
-            for (int i = 0; i < l; i++) row.Add(left);
-            for (int i = 0; i < r; i++) row.Add(right);
-            opts.Add(row);
-        }
-        return opts;
-    }
-
-    /// <summary>
-    /// Back line only: CB, LB-Def, RB-Def. preferFb pushes toward including fullbacks.
-    /// At most one LB and one RB.
-    /// </summary>
-    static List<List<string>> EnumerateDefLine(
-        int n, int preferFb, HashSet<string>? allowed = null, int forceLb = 0, int forceRb = 0)
-    {
-        var opts = new List<List<string>>();
-        if (n <= 0) { opts.Add(new List<string>()); return opts; }
-
-        bool lbOk = allowed == null || allowed.Contains("LB-Def");
-        bool rbOk = allowed == null || allowed.Contains("RB-Def");
-        int lbMin = forceLb > 0 ? 1 : 0;
-        int rbMin = forceRb > 0 ? 1 : 0;
-        int lbMax = lbOk ? 1 : 0;
-        int rbMax = rbOk ? 1 : 0;
-        if (lbMin > lbMax || rbMin > rbMax) return opts;
-
-        for (int lb = lbMin; lb <= lbMax; lb++)
-        for (int rb = rbMin; rb <= rbMax; rb++)
-        {
-            int cbs = n - lb - rb;
-            if (cbs < 0 || cbs > 4) continue;
-            if (preferFb >= 1 && n >= 2 && lb + rb == 0 && forceLb == 0 && forceRb == 0) continue;
-            if (preferFb >= 2 && n >= 2 && lb + rb < 2) continue;
-            var row = new List<string>();
-            if (lb == 1) row.Add("LB-Def");
-            for (int i = 0; i < cbs; i++) row.Add("CB");
-            if (rb == 1) row.Add("RB-Def");
-            opts.Add(row);
-        }
-        if (opts.Count == 0 && forceLb == 0 && forceRb == 0)
-        {
-            var fallback = new List<string>();
-            for (int i = 0; i < n; i++) fallback.Add("CB");
-            opts.Add(fallback);
-        }
-        return opts;
     }
 
     /// <summary>Unordered multisets of size n from pool (small n; allows repeats).</summary>
@@ -2302,80 +2562,54 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Defensive subs: one CB-Sub total; one LB-Sub / RB-Sub only if that side started;
-    /// one DMF-Sub per starting DMF. Then one sub per mid/att starter. Fill with attack subs.
+    /// The bench, by position (no role names): one sub for each distinct starter role (CF subs may repeat, one
+    /// per CF starter), one keeper sub, at least one winger sub, then the Fill roles' subs (at least two CF
+    /// subs when the pool has them) up to 12.
     /// </summary>
-    static List<string> BuildAutoBestSubRoles(List<string> starters, HashSet<string> allowed, HashSet<string>? fillRoles = null)
+    public static List<string> BuildAutoBestSubRoles(List<string> starters, HashSet<string> allowed, HashSet<string>? fillRoles = null,
+        Func<string, int>? priority = null)
     {
-        bool Ok(string r) => allowed.Contains(r) || r == "GK-Sub";
-        bool IsCfSub(string r) =>
-            r.StartsWith("CF", StringComparison.OrdinalIgnoreCase)
-            && r.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase);
+        bool Ok(string r) => allowed.Contains(r);
+        bool IsSub(string r) => r.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase);
+        bool IsCfSub(string r) => IsSub(r) && F23Position(r) == "CF";
+        int Priority(string sub) => priority == null ? 0 : priority(Domain.Roles.RoleRegistry.StarterOf(sub)?.Name ?? sub);
 
         var subs = new List<string>();
         void AddOnce(string? role)
         {
-            if (string.IsNullOrEmpty(role) || !RoleExists(role)) return;
+            if (string.IsNullOrEmpty(role) || !RoleExists(role) || !Ok(role)) return;
             // Non-CF roles: at most one seat
             if (!IsCfSub(role) && subs.Any(s => string.Equals(s, role, StringComparison.OrdinalIgnoreCase)))
                 return;
-            if (role == "GK-Sub" || role == "CB-Sub")
-            {
-                subs.Add(role);
-                return;
-            }
-            if (!Ok(role)) return;
             subs.Add(role);
         }
 
-        if (starters.Any(r => r.Equals("CB", StringComparison.OrdinalIgnoreCase)))
-            AddOnce("CB-Sub");
-        if (starters.Any(r => r.Equals("LB-Def", StringComparison.OrdinalIgnoreCase)))
-            AddOnce(SubOf("LB-Def"));
-        if (starters.Any(r => r.Equals("RB-Def", StringComparison.OrdinalIgnoreCase)))
-            AddOnce(SubOf("RB-Def"));
-        foreach (var r in starters.Where(x => x.StartsWith("DMF", StringComparison.OrdinalIgnoreCase)))
+        // One matching sub per outfield starter, in XI order (back line first)
+        foreach (var r in starters.Where(r => !F23IsGk(r)))
             AddOnce(SubOf(r));
 
-        // One matching sub per remaining starter (mid / attack), including LWF-Cut / RWF-Cut when in XI
-        foreach (var r in starters)
+        // One keeper on the bench: the starting keeper's own sub, else any keeper sub
+        if (!subs.Any(F23IsGk))
         {
-            if (r.Equals("GK", StringComparison.OrdinalIgnoreCase)) continue;
-            if (r.Equals("CB", StringComparison.OrdinalIgnoreCase)) continue;
-            if (r.Equals("LB-Def", StringComparison.OrdinalIgnoreCase)) continue;
-            if (r.Equals("RB-Def", StringComparison.OrdinalIgnoreCase)) continue;
-            if (r.StartsWith("DMF", StringComparison.OrdinalIgnoreCase)) continue;
-            AddOnce(SubOf(r));
+            var keeperSub = starters.Where(F23IsGk).Select(SubOf).FirstOrDefault(r => r != "")
+                ?? Domain.Roles.RoleRegistry.All.Where(r => r.IsSub && r.Position == "GK").Select(r => r.Name).FirstOrDefault();
+            if (keeperSub != null) subs.Insert(0, keeperSub);
         }
 
-        if (RoleExists("GK-Sub") && !subs.Any(s => s.Equals("GK-Sub", StringComparison.OrdinalIgnoreCase)))
-            subs.Insert(0, "GK-Sub");
-
         // --- Pad policy ---
-        // 1) At least one LWF-Cut-Sub or RWF-Cut-Sub (XI mirrors already count)
-        bool hasWingCutSub = subs.Any(s =>
-            s.Equals("LWF-Cut-Sub", StringComparison.OrdinalIgnoreCase)
-            || s.Equals("RWF-Cut-Sub", StringComparison.OrdinalIgnoreCase));
-        if (!hasWingCutSub)
+        // 1) At least one winger sub: prefer a side not already starting a winger
+        if (!subs.Any(F23IsAttWing))
         {
-            // Prefer a side not already starting that wing; else either allowed side
-            bool xiHasL = starters.Any(r => r.Equals("LWF-Cut", StringComparison.OrdinalIgnoreCase));
-            bool xiHasR = starters.Any(r => r.Equals("RWF-Cut", StringComparison.OrdinalIgnoreCase));
-            string? wingPad = null;
-            if (!xiHasL && Ok("LWF-Cut-Sub") && RoleExists("LWF-Cut-Sub"))
-                wingPad = "LWF-Cut-Sub";
-            else if (!xiHasR && Ok("RWF-Cut-Sub") && RoleExists("RWF-Cut-Sub"))
-                wingPad = "RWF-Cut-Sub";
-            else if (Ok("LWF-Cut-Sub") && RoleExists("LWF-Cut-Sub"))
-                wingPad = "LWF-Cut-Sub";
-            else if (Ok("RWF-Cut-Sub") && RoleExists("RWF-Cut-Sub"))
-                wingPad = "RWF-Cut-Sub";
-            else if (RoleExists("LWF-Cut-Sub"))
-                wingPad = "LWF-Cut-Sub";
-            else if (RoleExists("RWF-Cut-Sub"))
-                wingPad = "RWF-Cut-Sub";
-            if (wingPad != null)
-                AddOnce(wingPad);
+            bool xiHasL = starters.Any(r => F23IsAttWing(r) && F23IsLeft(r));
+            bool xiHasR = starters.Any(r => F23IsAttWing(r) && !F23IsLeft(r));
+            var wingPad = allowed
+                .Where(r => IsSub(r) && F23IsAttWing(r) && RoleExists(r))
+                .OrderBy(r => F23IsLeft(r) ? (xiHasL ? 1 : 0) : (xiHasR ? 1 : 0))
+                .ThenBy(Priority)
+                .ThenBy(r => F23IsLeft(r) ? 0 : 1)
+                .ThenBy(r => r, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+            AddOnce(wingPad);
         }
 
         // 2) Pad pool from Fill checkboxes (default CF*). Prefer -Sub forms.
@@ -2388,12 +2622,19 @@ public partial class MainViewModel : ObservableObject
             if (RoleExists(sub)) padPool.Add(sub);
             else if (RoleExists(role)) padPool.Add(role);
         }
-        // Fallback: any CF-*-Sub if fill set empty
+        // Squad mode: spare bench seats go to the higher-priority roles' subs first
+        if (priority != null)
+            padPool = padPool
+                .OrderBy(r => Array.IndexOf(Domain.Roles.RoleRegistry.KnownPositions, F23Position(r)))
+                .ThenBy(r => priority(Domain.Roles.RoleRegistry.StarterOf(r)?.Name ?? r))
+                .ThenBy(r => r, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        // Fallback when nothing is ticked Fill: the allowed CF subs, else any CF sub
         if (padPool.Count == 0)
-        {
-            foreach (var r in new[] { "CF-Pace-Sub", "CF-Drib-Sub", "CF-Bal-Sub", "CF-Trgt-Sub", "CF-Sub" })
-                if (RoleExists(r)) padPool.Add(r);
-        }
+            padPool = allowed.Where(r => IsCfSub(r) && RoleExists(r))
+                .OrderBy(Priority).ThenBy(r => r, StringComparer.OrdinalIgnoreCase).ToList();
+        if (padPool.Count == 0)
+            padPool = Domain.Roles.RoleRegistry.All.Where(r => r.IsSub && r.Position == "CF").Select(r => r.Name).ToList();
 
         // Prefer at least two CF-*-Sub when available in pool
         int cfCount = subs.Count(IsCfSub);
@@ -2419,118 +2660,120 @@ public partial class MainViewModel : ObservableObject
         return subs;
     }
 
-    static int PaceMetric(Player p)
-    {
-        int sp = p.Attributes.GetValueOrDefault("speed", 0);
-        int ac = p.Attributes.GetValueOrDefault("acceleration", 0);
-        return sp + ac;
-    }
-
-    static bool IsPaceAttackRole(string role)
-    {
-        var r = role.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase) ? role[..^4] : role;
-        return r is "CF-Pace" or "LWF-Cut" or "RWF-Cut" or "LWF-Inside" or "RWF-Inside";
-    }
+    /// <summary>In-match value of a stat on a card's trained build (manager boost and booster included).</summary>
+    static int InMatchStat(ProgressionResult r, string attr) =>
+        ProgressionEngine.InMatchValue(r.Trained, attr, r.Trained.GetAttr(attr));
 
     /// <summary>
-    /// For CF-Pace / LWF-Cut / RWF-Cut: re-pick seats so the fastest high-Fit player
-    /// takes the Sub seat and the second-fastest takes the XI seat.
+    /// Bench rules (First 23 editor, saved per profile; default = fast subs for CF-Pace and the Cut / Inside
+    /// wingers). For each rule in order and each of its roles: among the cards within the rule's Fit window
+    /// of the best card for that role, sorted by the total of the rule's stats (in-match, from the role's
+    /// trained build), the highest go to the bench seats first ("Sub") or the starting seats first
+    /// ("Starter"), then the next ones fill the other seats. A role handled by an earlier rule is skipped.
+    /// One card per player (base name) is kept. Squad selection only: builds and scores are untouched.
     /// </summary>
-    List<ShortlistEntry> ApplyPacePreferenceToPaceRoles(
+    List<ShortlistEntry> ApplyBenchRules(
         List<Player> players,
         List<ShortlistEntry> starters,
         List<ShortlistEntry> subs,
-        bool useAllSk)
+        bool useAllSk,
+        IReadOnlyList<First23SlotsStore.BenchRuleDto> rules)
     {
-        var byId = players.ToDictionary(p => p.PlayerId, StringComparer.OrdinalIgnoreCase);
         var resultStarters = starters.ToList();
         var resultSubs = subs.ToList();
-        // Squad selection only (allocation is untouched): among near-top Fit cards, the fastest takes the
-        // sub seat and the next fastest starts. Owner choice 2026-11-08: Inside wingers too.
-        var families = new[] { "CF-Pace", "LWF-Cut", "RWF-Cut", "LWF-Inside", "RWF-Inside" };
+        var byId = players.ToDictionary(p => p.PlayerId, StringComparer.OrdinalIgnoreCase);
+        string BaseOf(string id) => byId.TryGetValue(id, out var pl) ? PlayerName.BaseName(pl.Name) : id;
+        var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var fam in families)
+        foreach (var rule in rules)
         {
-            string subRole = fam + "-Sub";
-            var starterSeats = resultStarters
-                .Select((e, i) => (e, i))
-                .Where(x => string.Equals(x.e.Methodology, fam, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            var subSeats = resultSubs
-                .Select((e, i) => (e, i))
-                .Where(x => string.Equals(x.e.Methodology, subRole, StringComparison.OrdinalIgnoreCase)
-                         || string.Equals(x.e.Methodology, fam, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            // Only sub-role seats for "fastest → sub"
-            subSeats = resultSubs
-                .Select((e, i) => (e, i))
-                .Where(x => string.Equals(x.e.Methodology, subRole, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            if (!rule.Enabled || rule.Roles.Count == 0 || rule.Stats.Count == 0) continue;
+            bool bestToBench = !string.Equals(rule.BestTo, "Starter", StringComparison.OrdinalIgnoreCase);
+            double window = Math.Max(0, rule.FitWindow);
+            string ruleName = string.IsNullOrWhiteSpace(rule.Name) ? "Bench rule" : rule.Name.Trim();
+            string statsLabel = string.Join("+", rule.Stats.Select(BenchRuleViewModel.StatLabel));
 
-            int need = starterSeats.Count + subSeats.Count;
-            if (need == 0) continue;
+            foreach (var role in rule.Roles)
+            {
+                var fam = role.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase) ? role[..^4] : role;
+                if (!RoleExists(fam) || !done.Add(fam)) continue;
+                string subRole = SubOf(fam);
 
-            // Free currently held players for this family so we can reassign
-            var blocked = new HashSet<string>(
-                resultStarters.Concat(resultSubs)
+                var starterSeats = resultStarters.Select((e, i) => (e, i))
+                    .Where(x => string.Equals(x.e.Methodology, fam, StringComparison.OrdinalIgnoreCase)).ToList();
+                var subSeats = subRole.Length == 0 ? new List<(ShortlistEntry e, int i)>()
+                    : resultSubs.Select((e, i) => (e, i))
+                        .Where(x => string.Equals(x.e.Methodology, subRole, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (starterSeats.Count + subSeats.Count == 0) continue;
+
+                // Cards (and other versions of the same player) seated in other roles stay where they are
+                var others = resultStarters.Concat(resultSubs)
                     .Where(e => !string.Equals(e.Methodology, fam, StringComparison.OrdinalIgnoreCase)
                              && !string.Equals(e.Methodology, subRole, StringComparison.OrdinalIgnoreCase))
-                    .Select(e => e.PlayerId),
-                StringComparer.OrdinalIgnoreCase);
+                    .Select(e => e.PlayerId).ToList();
+                var blockedIds = new HashSet<string>(others, StringComparer.OrdinalIgnoreCase);
+                var blockedNames = new HashSet<string>(others.Select(BaseOf), StringComparer.OrdinalIgnoreCase);
 
-            // Score candidates on starter methodology Fit (and sub methodology)
-            var candidates = new List<(Player P, double FitStarter, double FitSub, int Pace)>();
-            foreach (var p in players)
-            {
-                if (blocked.Contains(p.PlayerId)) continue;
-                if (!MatchesShortlistBuildFilters(p, fam) && !MatchesShortlistBuildFilters(p, subRole))
-                    continue;
-                var resS = GetOrAllocate(p, fam);
-                var resU = RoleExists(subRole) ? GetOrAllocate(p, subRole) : resS;
-                double fitS = ProgressionEngine.First23RoleFit(p, fam, resS, useAllSk);
-                double fitU = RoleExists(subRole)
-                    ? ProgressionEngine.First23RoleFit(p, subRole, resU, useAllSk)
-                    : fitS;
-                // Require solid Fit on at least one
-                double fitBest = Math.Max(fitS, fitU);
-                if (fitBest <= 0) continue;
-                candidates.Add((p, fitS, fitU, PaceMetric(p)));
-            }
-
-            // Best Fit band: keep those within 3.0 of the top Fit, then sort by pace
-            if (candidates.Count == 0) continue;
-            double topFit = candidates.Max(c => Math.Max(c.FitStarter, c.FitSub));
-            var band = candidates
-                .Where(c => Math.Max(c.FitStarter, c.FitSub) >= topFit - 3.0)
-                .OrderByDescending(c => c.Pace)
-                .ThenByDescending(c => Math.Max(c.FitStarter, c.FitSub))
-                .ToList();
-
-            // Assign: Sub seats first (fastest), then starter seats (next fastest)
-            int idx = 0;
-            foreach (var (e, i) in subSeats)
-            {
-                if (idx >= band.Count) break;
-                var c = band[idx++];
-                resultSubs[i] = new ShortlistEntry
+                var candidates = new List<(Player P, double FitStarter, double FitSub, int Total)>();
+                foreach (var p in players)
                 {
-                    PlayerId = c.P.PlayerId,
-                    Methodology = subRole,
-                    FitScore = c.FitSub,
-                    SelectionReason = $"Pace-first sub (pace={c.Pace}, Fit={c.FitSub:0.00})"
-                };
-            }
-            foreach (var (e, i) in starterSeats)
-            {
-                if (idx >= band.Count) break;
-                var c = band[idx++];
-                resultStarters[i] = new ShortlistEntry
+                    if (blockedIds.Contains(p.PlayerId) || blockedNames.Contains(PlayerName.BaseName(p.Name))) continue;
+                    if (!MatchesShortlistBuildFilters(p, fam) && (subRole.Length == 0 || !MatchesShortlistBuildFilters(p, subRole)))
+                        continue;
+                    var resS = GetOrAllocate(p, fam);
+                    var resU = subRole.Length > 0 ? GetOrAllocate(p, subRole) : resS;
+                    double fitS = ProgressionEngine.First23RoleFit(p, fam, resS, useAllSk);
+                    double fitU = subRole.Length > 0 ? ProgressionEngine.First23RoleFit(p, subRole, resU, useAllSk) : fitS;
+                    if (Math.Max(fitS, fitU) <= 0) continue;
+                    int total = rule.Stats.Sum(a => InMatchStat(resS, a));
+                    candidates.Add((p, fitS, fitU, total));
+                }
+                if (candidates.Count == 0) continue;
+
+                double topFit = candidates.Max(c => Math.Max(c.FitStarter, c.FitSub));
+                var band = candidates
+                    .Where(c => Math.Max(c.FitStarter, c.FitSub) >= topFit - window)
+                    .OrderByDescending(c => c.Total)
+                    .ThenByDescending(c => Math.Max(c.FitStarter, c.FitSub))
+                    .ToList();
+
+                var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                int idx = 0;
+                (Player P, double FitStarter, double FitSub, int Total)? Next()
                 {
-                    PlayerId = c.P.PlayerId,
-                    Methodology = fam,
-                    FitScore = c.FitStarter,
-                    SelectionReason = $"Pace-second XI (pace={c.Pace}, Fit={c.FitStarter:0.00})"
-                };
+                    while (idx < band.Count)
+                    {
+                        var c = band[idx++];
+                        if (usedNames.Add(PlayerName.BaseName(c.P.Name))) return c;
+                    }
+                    return null;
+                }
+                void FillBench(string order)
+                {
+                    foreach (var (_, i) in subSeats)
+                    {
+                        if (Next() is not { } c) break;
+                        resultSubs[i] = new ShortlistEntry
+                        {
+                            PlayerId = c.P.PlayerId, Methodology = subRole, FitScore = c.FitSub,
+                            SelectionReason = $"{ruleName}: {order} {statsLabel} {c.Total} → bench (Fit {c.FitSub:0.00})",
+                        };
+                    }
+                }
+                void FillXi(string order)
+                {
+                    foreach (var (_, i) in starterSeats)
+                    {
+                        if (Next() is not { } c) break;
+                        resultStarters[i] = new ShortlistEntry
+                        {
+                            PlayerId = c.P.PlayerId, Methodology = fam, FitScore = c.FitStarter,
+                            SelectionReason = $"{ruleName}: {order} {statsLabel} {c.Total} → First XI (Fit {c.FitStarter:0.00})",
+                        };
+                    }
+                }
+                if (bestToBench) { FillBench("highest"); FillXi("next"); }
+                else { FillXi("highest"); FillBench("next"); }
             }
         }
 
@@ -2538,7 +2781,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>Place starter roles on the pitch grid for the Auto best profile (display only).</summary>
-    static List<First23SlotsStore.FormationCellDto> BuildAutoBestFormationSnapshot(
+    public static List<First23SlotsStore.FormationCellDto> BuildAutoBestFormationSnapshot(
         List<string> starters, List<string> subs)
     {
         // Default 5×5 template coordinates
@@ -2561,37 +2804,27 @@ public partial class MainViewModel : ObservableObject
                 : pos + "-Sub";
         }
 
-        // Rough placement from role list
-        var q = new Queue<string>(starters);
-        // GK bottom centre
-        if (q.Any(x => x == "GK")) { SetCell(4, 2, "GK"); }
-        // Defence row
-        var cbs = starters.Where(x => x == "CB").ToList();
-        var defSlots = new[] { (3, 1), (3, 2), (3, 3), (3, 0), (3, 4) };
-        int di = 0;
-        if (starters.Contains("LB-Def")) { SetCell(3, 0, "LB-Def"); }
-        if (starters.Contains("RB-Def")) { SetCell(3, 4, "RB-Def"); }
-        foreach (var cb in cbs)
+        // Rough placement by each role's position (any role name works)
+        void Line(IEnumerable<string> roles, int row, int[] cols)
         {
-            if (di >= 3) break;
-            SetCell(3, 1 + di, "CB");
-            di++;
+            int i = 0;
+            foreach (var r in roles)
+            {
+                if (i >= cols.Length) break;
+                SetCell(row, cols[i++], r);
+            }
         }
-        // Mid DMF row
-        var dmfs = starters.Where(x => x.StartsWith("DMF", StringComparison.OrdinalIgnoreCase)).ToList();
-        for (int i = 0; i < dmfs.Count && i < 3; i++)
-            SetCell(2, 1 + i, dmfs[i]);
-        // AMF row
-        var amfs = starters.Where(x => x.StartsWith("AMF", StringComparison.OrdinalIgnoreCase) || x == "CMF" || x == "SS").ToList();
-        for (int i = 0; i < amfs.Count && i < 3; i++)
-            SetCell(1, 1 + i, amfs[i]);
-        // Attack row
-        var atts = starters.Where(x =>
-            x.Contains("WF", StringComparison.OrdinalIgnoreCase) ||
-            x.StartsWith("CF", StringComparison.OrdinalIgnoreCase)).ToList();
-        int[] attCols = { 0, 1, 2, 3, 4 };
-        for (int i = 0; i < atts.Count && i < attCols.Length; i++)
-            SetCell(0, attCols[i], atts[i]);
+        Line(starters.Where(F23IsGk), 4, new[] { 2 });
+        Line(starters.Where(r => F23Position(r) == "LB"), 3, new[] { 0 });
+        Line(starters.Where(r => F23Position(r) == "RB"), 3, new[] { 4 });
+        Line(starters.Where(F23IsCb), 3, new[] { 1, 2, 3 });
+        Line(starters.Where(r => F23Position(r) == "LMF"), 2, new[] { 0 });
+        Line(starters.Where(r => F23Position(r) == "RMF"), 2, new[] { 4 });
+        Line(starters.Where(F23IsDmf), 2, new[] { 1, 2, 3 });
+        Line(starters.Where(r => F23Position(r) is "CMF" or "AMF" or "SS"), 1, new[] { 1, 2, 3 });
+        Line(starters.Where(r => F23Position(r) == "LWF"), 0, new[] { 0 });
+        Line(starters.Where(r => F23Position(r) == "RWF"), 0, new[] { 4 });
+        Line(starters.Where(r => F23Position(r) == "CF"), 0, new[] { 2, 1, 3 });
 
         // Mark subs on cells that match parent role
         foreach (var sub in subs)
@@ -2637,8 +2870,7 @@ public partial class MainViewModel : ObservableObject
         // CF* always last among XI (and among ATT): seat 11 / 10… depending on CF count
         static int CfLastOrder(string role)
         {
-            var r = role.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase) ? role[..^4] : role;
-            return r.StartsWith("CF", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            return F23Position(role) == "CF" ? 1 : 0;
         }
         var ordered = entries
             .Select(e => (E: e, IsSub: ProgressionEngine.IsSubMethodology(e.Methodology)))
@@ -2801,7 +3033,37 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _toastMessage = "";
     [ObservableProperty] private bool _toastVisible;
     [ObservableProperty] private double _toastOpacity;
-    [ObservableProperty] private bool _isBusy;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BuildBlockedTip))]
+    [NotifyPropertyChangedFor(nameof(AutoBestTip))]
+    [NotifyCanExecuteChangedFor(nameof(SaveFirst23EditorCommand))]
+    [NotifyCanExecuteChangedFor(nameof(BuildAutoBestFirst23Command))]
+    [NotifyCanExecuteChangedFor(nameof(BuildFirst23Command))]
+    [NotifyCanExecuteChangedFor(nameof(ExportThreatCheckCommand))]
+    private bool _isBusy;
+
+    /// <summary>
+    /// A change arrived while a build was running (filters, player file, roles, manager boost, scoring, or
+    /// Build all clicked again). One more full rebuild runs when the current one finishes.
+    /// </summary>
+    [ObservableProperty] private bool _rebuildQueued;
+
+    /// <summary>Actions that would clash with a running build (they write First 23 profiles) wait for it.</summary>
+    bool CanStartBuild() => !IsBusy;
+
+    /// <summary>Tooltip for build actions greyed out while a build runs; null (no tooltip) when idle.</summary>
+    public string? BuildBlockedTip => IsBusy ? "Wait for the current build to finish (see the blue bar above the list)" : null;
+
+    /// <summary>Auto Best tooltip: what it does, or why it's greyed out while a build runs.</summary>
+    public string AutoBestTip => BuildBlockedTip
+        ?? "Build and save the best First 23 the boxes allow: exact DEF / MID / ATT and 'of which' counts, Allow pools, XI ticks; then 12 subs (Fill pads the bench)";
+
+    /// <summary>Remember that a full rebuild is needed once the running build finishes (never silently skip it).</summary>
+    void RequestRebuildWhenIdle(string reason)
+    {
+        if (!RebuildQueued) Log($"{reason} while a build is running — rebuilding again when it finishes.");
+        RebuildQueued = true;
+    }
     [ObservableProperty] private string _busyMessage = "";
     /// <summary>Sorted column; "" = no sort (the view's natural order).</summary>
     [ObservableProperty] private string _lastSortColumn = "";
@@ -2852,6 +3114,7 @@ public partial class MainViewModel : ObservableObject
         _settings.Save();
         _cache.Clear();
         InvalidateRoleRanks();
+        if (IsBusy) RequestRebuildWhenIdle("Scoring model changed");
         if (_allPlayers.Count > 0)
         {
             Log($"Scoring model: {(value ? "Curve (prototype)" : "Legacy")}. Reallocating…");
@@ -3281,6 +3544,8 @@ public partial class MainViewModel : ObservableObject
             Log(rolesMsg);
         if (Services.BodyProfilesStore.LastLoadMessage is { } bodyMsg)
             Log(bodyMsg);
+        if (Services.TargetRulesStore.LastLoadMessage is { } rulesMsg)
+            Log(rulesMsg);
         foreach (var note in DataPaths.StartupNotes)
             Log(note);
         // Problems reading settings.json (broken hand edit, locked file, out-of-range values) are shown
@@ -3289,6 +3554,7 @@ public partial class MainViewModel : ObservableObject
         if (AppSettings.LastLoadNotice is { } settingsNotice) { Log(settingsNotice); notices.Add(settingsNotice); }
         if (Services.UserRolesStore.LastLoadMessage is { } rm && rm.Contains("NOT loaded")) notices.Add(rm);
         if (Services.BodyProfilesStore.LastLoadMessage is { } bm && bm.Contains("NOT loaded")) notices.Add(bm);
+        if (Services.TargetRulesStore.LastLoadMessage is { } tm && tm.Contains("NOT loaded")) notices.Add(tm);
         if (ForcedTargetStore.Preload() is { } fm) { Log(fm); notices.Add(fm); }
         StartupNotice = string.Join("\n", notices);
 
@@ -3330,7 +3596,7 @@ public partial class MainViewModel : ObservableObject
         FilterHasPoints = _settings.FilterHasPoints;
         FilterNoPoints = _settings.FilterNoPoints;
         ThemeVariant = _settings.ThemeVariant;
-        Density = _settings.Density;
+        LoadDisplaySettings();
         // Startup defaults (Settings window) override "last used" when set
         ManagerBoost = Math.Clamp(_settings.StartupManagerBoost ?? _settings.ManagerBoost, 0, 10);
         ProgressionEngine.ManagerBoost = ManagerBoost;
@@ -3451,6 +3717,7 @@ public partial class MainViewModel : ObservableObject
         BoosterService.ClearCache(); // re-plans depend on role data
         InvalidateRoleRanks();
         RebuildRoleLists();
+        RefreshAutoBestRoleOptions();   // new / renamed / deleted roles in the First 23 editor
 
         foreach (var m in ProgressionEngine.AllMethodologies)
         {
@@ -3470,7 +3737,7 @@ public partial class MainViewModel : ObservableObject
         if (IsBusy)
         {
             // A build is running on the old role set; rebuild again once it finishes
-            _rolesChangedWhileBusy = true;
+            RequestRebuildWhenIdle("Roles changed");
             return;
         }
         if (_allPlayers.Count > 0)
@@ -3479,17 +3746,18 @@ public partial class MainViewModel : ObservableObject
             RefreshGrid();
     }
 
-    bool _rolesChangedWhileBusy;
-
     partial void OnIsBusyChanged(bool value)
     {
-        if (value || !_rolesChangedWhileBusy) return;
-        _rolesChangedWhileBusy = false;
+        if (value || !RebuildQueued) return;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
+            if (IsBusy || !RebuildQueued) return;
+            RebuildQueued = false;
+            // Results computed during the last build may mix old and new settings: start clean
             _cache.Clear();
             InvalidateRoleRanks();
-            Log("Recalculating for role changes made during the last build.");
+            if (_allPlayers.Count == 0) { RefreshGrid(); return; }
+            Log("Applying changes made during the last build — rebuilding shortlists.");
             _ = BuildAllShortlists();
         });
     }
@@ -4082,6 +4350,8 @@ public partial class MainViewModel : ObservableObject
         _settings.ThemeVariant = value;
         _settings.Save();
         ApplyTheme(value);
+        // Colours built in code (Gain/Gap deltas, compare diffs) are read when a row binds: rebuild the rows
+        if (_allPlayers.Count > 0 && !IsBusy) RefreshGrid();
     }
 
     partial void OnDensityChanged(string value)
@@ -4091,6 +4361,118 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(DensityIsCompact));
         OnPropertyChanged(nameof(DensityIsComfortable));
         OnPropertyChanged(nameof(DensityIsDense));
+        OnPropertyChanged(nameof(DensityIsCustom));
+    }
+
+    // ---- Display (Settings → Display…): text size, row height, font; presets are combinations of them ----
+
+    /// <summary>Grid cell text size in px (9–18).</summary>
+    [ObservableProperty] private double _gridTextSize = 12;
+    /// <summary>Grid row height in px (at least what the text needs, at most 60).</summary>
+    [ObservableProperty] private double _gridRowHeight = 30;
+    /// <summary>"Inter" or "System".</summary>
+    [ObservableProperty] private string _gridFont = "Inter";
+    bool _loadingDisplay;
+
+    public bool DensityIsCustom => string.Equals(Density, "Custom", StringComparison.OrdinalIgnoreCase);
+    public IReadOnlyList<string> TextSizeOptions { get; } = DisplayOptions.TextSizes.Select(t => t.Name).ToList();
+    public IReadOnlyList<string> RowHeightOptions { get; } = DisplayOptions.RowChoices.Select(c => c.Name).ToList();
+    public IReadOnlyList<string> GridFontOptions { get; } = DisplayOptions.Fonts;
+    public string GridFontFamily => DisplayOptions.FontFamilyFor(GridFont);
+    public double GridMinRowHeight => DisplayOptions.MinRowHeight(GridTextSize);
+
+    /// <summary>The named text size ("Medium"), or null for an exact size.</summary>
+    public string? GridTextSizeName
+    {
+        get => DisplayOptions.TextSizes.Where(t => Math.Abs(t.Size - GridTextSize) < 0.01).Select(t => t.Name).FirstOrDefault();
+        set
+        {
+            if (value != null && DisplayOptions.TextSizes.Any(t => t.Name == value))
+                GridTextSize = DisplayOptions.TextSizes.First(t => t.Name == value).Size;
+        }
+    }
+
+    /// <summary>The named row height ("Normal"), or null for an exact height.</summary>
+    public string? GridRowHeightName
+    {
+        get => DisplayOptions.RowChoiceOf(GridRowHeight, GridTextSize) is { Length: > 0 } n ? n : null;
+        set
+        {
+            if (value != null && DisplayOptions.RowChoices.Any(c => c.Name == value))
+                GridRowHeight = DisplayOptions.RowHeightFor(value, GridTextSize);
+        }
+    }
+
+    /// <summary>A few invented rows for the Display window's live preview.</summary>
+    public IReadOnlyList<DisplayPreviewRow> DisplayPreviewRows { get; } = new[]
+    {
+        new DisplayPreviewRow("A Example", "CF-Pace", "96.40", "Sample City", false),
+        new DisplayPreviewRow("B Specimen", "DMF-Def", "91.25", "Model United", true),
+        new DisplayPreviewRow("C Placeholder", "LWF-Cut-Sub", "88.70", "Invented Rovers", false),
+        new DisplayPreviewRow("D Mockup", "GK", "84.05", "Test Athletic", true),
+    };
+
+    void LoadDisplaySettings()
+    {
+        _loadingDisplay = true;
+        var preset = DisplayOptions.PresetValues(_settings.Density) ?? DisplayOptions.PresetValues("Compact")!.Value;
+        double text = _settings.GridTextSize > 0 ? DisplayOptions.ClampText(_settings.GridTextSize) : preset.Text;
+        double row = _settings.GridRowHeight > 0 ? DisplayOptions.ClampRow(_settings.GridRowHeight, text) : preset.Row;
+        GridTextSize = text;
+        GridRowHeight = row;
+        GridFont = DisplayOptions.Fonts.FirstOrDefault(f => string.Equals(f, _settings.GridFont, StringComparison.OrdinalIgnoreCase)) ?? "Inter";
+        Density = DisplayOptions.PresetOf(text, row);
+        _loadingDisplay = false;
+    }
+
+    partial void OnGridTextSizeChanged(double oldValue, double newValue)
+    {
+        var clamped = DisplayOptions.ClampText(newValue);
+        if (Math.Abs(clamped - newValue) > 0.001) { GridTextSize = clamped; return; }
+        if (!_loadingDisplay)
+        {
+            // A named row height stays named (Normal at 12 → Normal at 14); an exact one only grows to fit the text
+            var rowName = DisplayOptions.RowChoiceOf(GridRowHeight, oldValue);
+            GridRowHeight = rowName.Length > 0 ? DisplayOptions.RowHeightFor(rowName, newValue)
+                : DisplayOptions.ClampRow(GridRowHeight, newValue);
+        }
+        DisplayChangedSave();
+        OnPropertyChanged(nameof(GridTextSizeName));
+        OnPropertyChanged(nameof(GridMinRowHeight));
+    }
+
+    partial void OnGridRowHeightChanged(double value)
+    {
+        var clamped = DisplayOptions.ClampRow(value, GridTextSize);
+        if (Math.Abs(clamped - value) > 0.001) { GridRowHeight = clamped; return; }
+        DisplayChangedSave();
+    }
+
+    partial void OnGridFontChanged(string value)
+    {
+        OnPropertyChanged(nameof(GridFontFamily));
+        DisplayChangedSave();
+    }
+
+    void DisplayChangedSave()
+    {
+        OnPropertyChanged(nameof(GridRowHeightName));
+        if (_loadingDisplay) return;
+        _settings.GridTextSize = GridTextSize;
+        _settings.GridRowHeight = GridRowHeight;
+        _settings.GridFont = GridFont;
+        Density = DisplayOptions.PresetOf(GridTextSize, GridRowHeight);
+        _settings.Save();
+    }
+
+    /// <summary>Forget every dragged column width: all columns fit their content again.</summary>
+    [RelayCommand]
+    private void ResetColumnWidths()
+    {
+        _settings.ColumnWidths?.Clear();
+        _settings.Save();
+        ColumnsChanged?.Invoke(this, EventArgs.Empty);
+        Log("Column widths reset: every column fits its content.");
     }
 
     public bool DensityIsCompact =>
@@ -4113,6 +4495,7 @@ public partial class MainViewModel : ObservableObject
         _settings.Save();
         _cache.Clear();
         InvalidateRoleRanks();
+        if (IsBusy) RequestRebuildWhenIdle("Manager boost changed");
         if (_allPlayers.Count > 0)
         {
             Log($"Manager boost set to +{v} (threshold 83; SoftCap trained={ProgressionEngine.SoftCap}). Reallocating…");
@@ -4177,12 +4560,8 @@ public partial class MainViewModel : ObservableObject
         var ranked = _allPlayers
             .Where(p =>
             {
-                if (ProgressionEngine.RequiresDualCbDmfAffinity(methodology))
-                {
-                    string cb = (p.Affinities.GetValueOrDefault("CB", "") ?? "").Trim().ToUpperInvariant();
-                    string dmf = (p.Affinities.GetValueOrDefault("DMF", "") ?? "").Trim().ToUpperInvariant();
-                    return PassesAffinityFilter(cb) && PassesAffinityFilter(dmf);
-                }
+                if (ProgressionEngine.RequiresSecondPosition(methodology))
+                    return PassesAllRolePositions(p, methodology);
                 var key = ProgressionEngine.AffinityKey(methodology);
                 var aff = p.Affinities.GetValueOrDefault(key, "");
                 return PassesAffinityFilter(aff);
@@ -4251,10 +4630,43 @@ public partial class MainViewModel : ObservableObject
         {
             var locked = ManualLevelStore.TryGet(p.PlayerId, meth);
             var forced = ForcedTargetStore.TryGet(p.PlayerId, meth); // null = role's targets
+            if (locked == null && forced == null && SharedAllocations is { } shared)
+                return AllocateShared(shared, _engine, p, meth);
             return locked != null
                 ? _engine.Allocate(p, meth, lockedLevels: locked, forcedTargets: forced)
                 : _engine.Allocate(p, meth, forcedTargets: forced);
         });
+    }
+
+    /// <summary>
+    /// Tests only (null in the app): allocations shared between main windows, so each window test doesn't
+    /// re-plan the same invented squad. Keyed by everything an allocation reads: the card's data, the role's
+    /// definition (rules applied) and its body profile, the manager boost and the scoring model. Cards with
+    /// manual levels or forced targets are never shared. Each window gets its own copy, made from the result
+    /// as the engine returned it (windows write their own role ranks onto results).
+    /// </summary>
+    public static ConcurrentDictionary<string, ProgressionResult>? SharedAllocations { get; set; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Player, string> _playerPrints = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Domain.Roles.RoleDefinition, string> _rolePrints = new();
+
+    static string Print(string json) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json)))[..24];
+
+    public static ProgressionResult AllocateShared(ConcurrentDictionary<string, ProgressionResult> shared,
+        ProgressionEngine engine, Player p, string meth)
+    {
+        var role = Domain.Roles.RoleRegistry.Get(meth);
+        string RolePrint(Domain.Roles.RoleDefinition r) =>
+            _rolePrints.GetValue(r, d => Print(Domain.Roles.RoleRegistry.Serialize(new[] { d })));
+        string body = role?.BodyCutProfile is { Length: > 0 } bp && Domain.Roles.BodyProfileRegistry.GetCut(bp) is { } cut
+            ? Print(System.Text.Json.JsonSerializer.Serialize(cut)) : "";
+        string starter = role?.SubOf is { Length: > 0 } so && Domain.Roles.RoleRegistry.Get(so) is { } st ? RolePrint(st) : "";
+        var key = string.Join("|", _playerPrints.GetValue(p, x => Print(System.Text.Json.JsonSerializer.Serialize(x))),
+            meth, role == null ? "" : RolePrint(role), starter, body, ProgressionEngine.ManagerBoost, ProgressionEngine.Scoring);
+        var pristine = shared.GetOrAdd(key, _ => engine.Allocate(p, meth).Copy());
+        var mine = pristine.Copy();
+        mine.Original = p;
+        return mine;
     }
 
     public void Log(string msg)
@@ -5089,8 +5501,9 @@ public partial class MainViewModel : ObservableObject
                 // No sort column chosen (default, or third header click) → the view's natural order
                 if (meth is "First 23" && string.IsNullOrEmpty(LastSortColumn))
                 {
-                    // Team-sheet order: GK, GK-Sub, CB, CB-Sub, LB, LB-Sub, RB, RB-Sub, DMF … CF, CF-Sub
-                    ordered = rows.OrderBy(r => First23SortKey(r.Methodology))
+                    // XI then bench: GK, CB, LB, RB, DMF … CF, then GK-Sub, CB-Sub … CF-Sub
+                    // (the Role header still gives the paired order, GK, GK-Sub, CB, CB-Sub …)
+                    ordered = rows.OrderBy(r => First23XiThenBenchKey(r.Methodology))
                         .ThenBy(r => MethodOrderIndex(r.Methodology))
                         .ThenByDescending(r => r.FitScore);
                 }
@@ -5231,17 +5644,27 @@ public partial class MainViewModel : ObservableObject
         _ = AutoRebuildShortlistsAsync(token, reason);
     }
 
+    /// <summary>Filter-change rebuilds still waiting out their delay (see <see cref="HasPendingWork"/>).</summary>
+    int _pendingAutoRebuilds;
+
+    /// <summary>
+    /// True while anything is still to happen: a build running, a rebuild queued for when it ends, or a
+    /// filter-change rebuild waiting out its 450 ms delay. Tests wait for this instead of a fixed pause.
+    /// </summary>
+    public bool HasPendingWork => IsBusy || RebuildQueued || _pendingAutoRebuilds > 0;
+
     async Task AutoRebuildShortlistsAsync(CancellationToken token, string reason)
     {
+        _pendingAutoRebuilds++;
         try
         {
             await Task.Delay(450, token);
             if (token.IsCancellationRequested || _allPlayers.Count == 0) return;
             if (IsBusy)
             {
-                // Try again shortly if a build is already running
-                await Task.Delay(600, token);
-                if (token.IsCancellationRequested || IsBusy || _allPlayers.Count == 0) return;
+                // Never drop the change: rebuild once the running build finishes
+                RequestRebuildWhenIdle($"Filters changed ({reason})");
+                return;
             }
             Log($"Filters changed ({reason}) — rebuilding shortlists…");
             await BuildAllShortlists();
@@ -5251,13 +5674,18 @@ public partial class MainViewModel : ObservableObject
         {
             Log($"Auto-rebuild shortlists: {ex.Message}");
         }
+        finally { _pendingAutoRebuilds--; }
     }
 
     [RelayCommand]
     private async Task BuildAllShortlists()
     {
         if (_allPlayers.Count == 0) return;
-        if (IsBusy) return;
+        if (IsBusy)
+        {
+            RequestRebuildWhenIdle("Build all requested");
+            return;
+        }
 
         IsBusy = true;
         BusyMessage = "Building shortlists…";
@@ -5277,6 +5705,16 @@ public partial class MainViewModel : ObservableObject
 
             var depthMap = new Dictionary<string, int>(_settings.BuildDepth);
             var methodologies = ProgressionEngine.ShortlistMethodologies.ToArray();
+            int rolesDone = 0, rolesShown = 0;
+            bool shortlistStage = true;
+            BusyMessage = $"Building shortlists — 0 of {methodologies.Length} roles…";
+            // Reports arrive on the UI thread, possibly out of order; never step back or overwrite a later stage
+            IProgress<int> progress = new Progress<int>(n =>
+            {
+                if (!shortlistStage || n <= rolesShown) return;
+                rolesShown = n;
+                BusyMessage = $"Building shortlists — {n} of {methodologies.Length} roles…";
+            });
 
             var bag = await Task.Run(() =>
             {
@@ -5297,9 +5735,11 @@ public partial class MainViewModel : ObservableObject
                         .Take(depth);
                     foreach (var r in scored)
                         local.Add((r.Original.PlayerId, meth));
+                    progress.Report(Interlocked.Increment(ref rolesDone));
                 });
                 return local;
             });
+            shortlistStage = false;
 
             _settings.Shortlist.Clear();
             int total = 0;
@@ -5324,15 +5764,18 @@ public partial class MainViewModel : ObservableObject
             // Each First 23 profile is an independent squad — rebuild all of them
             var profiles = First23SlotsStore.ListProfiles();
             Log($"Build all: rebuilding {profiles.Count} First 23 profile(s)…");
-            // Preserve the user's current role/nav view — filter-driven rebuilds must not jump to First 23
-            var keepMeth = SelectedMethodology;
-            var keepNav = SelectedNavId;
-
+            int profileNo = 0;
             foreach (var (pid, pname) in profiles)
             {
-                BusyMessage = $"Building First 23 — {pname}…";
-                await BuildFirst23ForProfile(pid, switchView: false, manageBusy: false);
+                profileNo++;
+                BusyMessage = $"Building First 23 — profile {profileNo} of {profiles.Count}: {pname}…";
+                await BuildFirst23ForProfile(pid, switchView: false, manageBusy: false,
+                    busyMessage: BusyMessage);
             }
+            // Keep the view the user is on now (they may have moved during the build), not the one at the start;
+            // filter-driven rebuilds must not jump to First 23
+            var keepMeth = SelectedMethodology;
+            var keepNav = SelectedNavId;
             LoadActiveFirst23IntoView();
 
             // Restore role view (AutoRebuild from toolbar filters) unless user was already on First 23
@@ -5624,13 +6067,13 @@ public partial class MainViewModel : ObservableObject
     /// Two-phase max Σ FitScore (profile + body + After/AllSk): (1) starters only, (2) subs
     /// from remainder. Within each phase: greedy highest Fit, pairwise swaps, steal passes.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStartBuild))]
     private async Task BuildFirst23()
     {
         await BuildFirst23ForProfile(First23SlotsStore.GetActiveProfileId(), switchView: true, manageBusy: true);
     }
 
-    private async Task BuildFirst23ForProfile(string profileId, bool switchView, bool manageBusy = true)
+    private async Task BuildFirst23ForProfile(string profileId, bool switchView, bool manageBusy = true, string? busyMessage = null)
     {
         if (string.IsNullOrWhiteSpace(profileId))
             profileId = First23SlotsStore.GetActiveProfileId();
@@ -5657,7 +6100,7 @@ public partial class MainViewModel : ObservableObject
         }
         else
         {
-            BusyMessage = $"Building First 23 — {profileName}…";
+            BusyMessage = busyMessage ?? $"Building First 23 — {profileName}…";
         }
         try
         {
@@ -6312,14 +6755,15 @@ public partial class MainViewModel : ObservableObject
     public bool RowPassesAffinityChips(PlayerRow r)
     {
         if (r?.Player == null) return false;
-        if (ProgressionEngine.RequiresDualCbDmfAffinity(r.Methodology))
-        {
-            string cb = (r.Player.Affinities.GetValueOrDefault("CB", "") ?? "").Trim().ToUpperInvariant();
-            string dmf = (r.Player.Affinities.GetValueOrDefault("DMF", "") ?? "").Trim().ToUpperInvariant();
-            return PassesAffinityFilter(cb) && PassesAffinityFilter(dmf);
-        }
+        if (ProgressionEngine.RequiresSecondPosition(r.Methodology))
+            return PassesAllRolePositions(r.Player, r.Methodology);
         return PassesAffinityFilter(r.Affinity);
     }
+
+    /// <summary>Two-position roles (e.g. DMF-Pivot): the affinity pills must pass at every position the role needs.</summary>
+    bool PassesAllRolePositions(Player p, string methodology) =>
+        ProgressionEngine.RolePositions(methodology).All(pos =>
+            PassesAffinityFilter((p.Affinities.GetValueOrDefault(pos, "") ?? "").Trim().ToUpperInvariant()));
 
     /// Affinity pills each INCLUDE a group; both on = every usable card. Only Natural (N) or
     /// Trainable (T) cards can ever play a role. No affinity pill on: N always shown, T only if the
@@ -6343,12 +6787,10 @@ public partial class MainViewModel : ObservableObject
 
     public bool MatchesChipFilters(Player p, string methodology)
     {
-        // DMF-Pivot: must be N/T on both CB and DMF (match registration)
-        if (ProgressionEngine.RequiresDualCbDmfAffinity(methodology))
+        // Two-position roles (e.g. DMF-Pivot: CB and DMF): N/T at both
+        if (ProgressionEngine.RequiresSecondPosition(methodology))
         {
-            string cb = (p.Affinities.GetValueOrDefault("CB", "") ?? "").Trim().ToUpperInvariant();
-            string dmf = (p.Affinities.GetValueOrDefault("DMF", "") ?? "").Trim().ToUpperInvariant();
-            if (!PassesAffinityFilter(cb) || !PassesAffinityFilter(dmf))
+            if (!PassesAllRolePositions(p, methodology))
                 return false;
         }
         else
@@ -6588,7 +7030,7 @@ public partial class MainViewModel : ObservableObject
     /// Defensive threat check: First 23 defenders (CB / full-back / DMF seats) against the pool's top aerial,
     /// physical and pace attackers (see <see cref="ThreatCheck"/>). Writes Exports/threat_check_*.md and opens it.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStartBuild))]
     private async Task ExportThreatCheck()
     {
         if (_allPlayers.Count == 0) { Log("Load a CSV before the threat check."); return; }
@@ -7430,13 +7872,12 @@ public partial class MainViewModel : ObservableObject
     private void ToggleDensity()
     {
         // Legacy cycle kept for any remaining bindings
-        Density = Density switch
+        SetDensity(Density switch
         {
             "Comfortable" => "Dense",
             "Dense" => "Compact",
             _ => "Comfortable",
-        };
-        Log($"Density: {Density}");
+        });
     }
 
     [RelayCommand]
@@ -7444,10 +7885,11 @@ public partial class MainViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(mode)) return;
         var m = mode.Trim();
-        if (m is not ("Compact" or "Comfortable" or "Dense")) return;
-        if (string.Equals(Density, m, StringComparison.OrdinalIgnoreCase)) return;
+        if (DisplayOptions.PresetValues(m) is not { } values) return;
+        GridTextSize = values.Text;
+        GridRowHeight = values.Row;
         Density = m;
-        Log($"Density: {Density}");
+        Log($"Display preset: {Density} (text {GridTextSize}, rows {GridRowHeight})");
     }
 
 
@@ -7458,19 +7900,21 @@ public partial class MainViewModel : ObservableObject
         var savedSet = new HashSet<string>(saved, StringComparer.OrdinalIgnoreCase);
         bool hasSaved = savedSet.Count > 0;
 
-        // Columns that must surface after feature adds (override stale settings)
-        var forceShow = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "RSk", "RSkW", "Spark", "League", "AllSk", "FitSk"
-        };
+        // A column the saved choice has never seen (added in a later version) is shown once; every other
+        // column follows the user's choice. (Until 2026-11-30 a fixed list of columns was forced back on at every
+        // start, so hiding RSk, RSkW, Spark, League, AllSk or FitSk never stuck.) Settings from before
+        // KnownColumns existed count every current column as known.
+        var known = _settings.KnownColumns is { } k
+            ? new HashSet<string>(k, StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(AllGridColumns.Select(c => c.Key), StringComparer.OrdinalIgnoreCase);
 
         foreach (var (key, header) in AllGridColumns)
         {
             bool isVisible;
             if (!hasSaved)
                 isVisible = true;
-            else if (forceShow.Contains(key) && !savedSet.Contains(key))
-                isVisible = true; // new key not in old settings → show
+            else if (!known.Contains(key))
+                isVisible = true; // added since the choice was saved → show it once
             else
                 isVisible = savedSet.Contains(key);
 
@@ -7482,8 +7926,9 @@ public partial class MainViewModel : ObservableObject
             });
         }
 
-        // Persist merged visibility so RSk sticks next launch
+        // Persist the merged choice and the columns it now covers
         _settings.VisibleColumns = ColumnChoices.Where(c => c.IsVisible).Select(c => c.Key).ToList();
+        _settings.KnownColumns = ColumnChoices.Select(c => c.Key).ToList();
         _settings.Save();
     }
 
@@ -7499,6 +7944,7 @@ public partial class MainViewModel : ObservableObject
     private void ApplyColumnChooser()
     {
         _settings.VisibleColumns = ColumnChoices.Where(c => c.IsVisible).Select(c => c.Key).ToList();
+        _settings.KnownColumns = ColumnChoices.Select(c => c.Key).ToList();
         if (_settings.VisibleColumns.Count == 0)
         {
             // never hide everything — keep Name
@@ -7542,7 +7988,7 @@ public partial class MainViewModel : ObservableObject
     };
 
     /// <summary>Bump with every change to <see cref="DefaultColumnWidths"/>, listing the old values below.</summary>
-    public const int ColumnLayoutVersion = 2;
+    public const int ColumnLayoutVersion = 3;
 
     /// <summary>Defaults before layout version 2 (Fit/FitSk clipped "100.92"; Pos was far wider than "AMF").</summary>
     static readonly Dictionary<string, double> ColumnWidthsBeforeV2 = new(StringComparer.OrdinalIgnoreCase)
@@ -7557,7 +8003,10 @@ public partial class MainViewModel : ObservableObject
     void MigrateColumnWidths()
     {
         if (_settings.ColumnLayoutVersion >= ColumnLayoutVersion) return;
-        if (_settings.ColumnWidths != null)
+        // Version 3: columns fit their content, and saved widths are only the ones the user drags. Older
+        // settings held every column's width (defaults were written in), so they are re-fitted once.
+        if (_settings.ColumnLayoutVersion < 3) _settings.ColumnWidths?.Clear();
+        else if (_settings.ColumnWidths != null)
         {
             foreach (var (key, oldDefault) in ColumnWidthsBeforeV2)
                 if (_settings.ColumnWidths.TryGetValue(key, out var w) && Math.Abs(w - oldDefault) < 0.5)
@@ -7566,6 +8015,10 @@ public partial class MainViewModel : ObservableObject
         _settings.ColumnLayoutVersion = ColumnLayoutVersion;
         _settings.Save();
     }
+
+    /// <summary>The width the user dragged this column to, or null when it fits its content.</summary>
+    public double? SavedColumnWidth(string key) =>
+        _settings.ColumnWidths != null && _settings.ColumnWidths.TryGetValue(key, out var w) && w >= 24 ? w : null;
 
     public double GetColumnWidth(string key)
     {
@@ -7585,22 +8038,6 @@ public partial class MainViewModel : ObservableObject
             return;
         _settings.ColumnWidths[key] = rounded;
         _settings.Save();
-    }
-
-    /// <summary>Ensure every known column has a width entry (for manual JSON editing).</summary>
-    public void EnsureColumnWidthDefaultsWritten()
-    {
-        _settings.ColumnWidths ??= new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-        bool changed = false;
-        foreach (var (key, def) in DefaultColumnWidths)
-        {
-            if (!_settings.ColumnWidths.ContainsKey(key))
-            {
-                _settings.ColumnWidths[key] = def;
-                changed = true;
-            }
-        }
-        if (changed) _settings.Save();
     }
 
     [RelayCommand]
@@ -7655,6 +8092,16 @@ public partial class MainViewModel : ObservableObject
         if (p < 0) p = First23PositionOrder.Length;
         bool sub = role?.IsSub ?? methodology.EndsWith("-Sub", StringComparison.OrdinalIgnoreCase);
         return p * 2 + (sub ? 1 : 0);
+    }
+
+    /// <summary>
+    /// First 23 default order: the XI by position (GK → CF), then the bench (sub roles) in the same position order.
+    /// </summary>
+    public static int First23XiThenBenchKey(string? methodology)
+    {
+        int key = First23SortKey(methodology);
+        // First23SortKey = position * 2 + (sub ? 1 : 0): move the sub bit to the front.
+        return key >= 999 ? key : (key % 2) * 100 + key / 2;
     }
 
     public static int MethodOrderIndex(string? methodology)

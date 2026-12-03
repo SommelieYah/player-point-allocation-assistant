@@ -39,13 +39,14 @@ public class Priority123FloorTests
     }
 
     [Fact]
-    public void P4_AMF_Pass_S_is_passing_only()
+    public void P4_AMF_Pass_S_is_passing_and_awareness()
     {
+        // Owner decision 2026-11-29: a passer who also gets into space (Offensive Awareness drives AI runs)
         var s = ProgressionEngine.GetPriorityFloors("AMF-Pass", "S");
         Assert.Equal(90, s["low_pass"]);
-        Assert.Equal(88, s["lofted_pass"]);
-        Assert.False(s.ContainsKey("att_awareness"));
-        Assert.False(ProgressionEngine.GetPriorityFloors("AMF-Pass-Sub", "S").ContainsKey("att_awareness"));
+        Assert.Equal(90, s["att_awareness"]);
+        Assert.Equal(88, ProgressionEngine.GetPriorityFloors("AMF-Pass", "A")["lofted_pass"]);
+        Assert.Equal(90, ProgressionEngine.GetPriorityFloors("AMF-Pass-Sub", "S")["att_awareness"]);
     }
 
     [Fact]

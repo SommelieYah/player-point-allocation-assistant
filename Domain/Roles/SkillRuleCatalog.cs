@@ -13,9 +13,10 @@ namespace eFootballProgressionPlanner.Domain.Roles;
 /// Animation-only, situational and receiver-only skills give no relief (Sole Control, ball-roll triad,
 /// Acrobatic Finishing, Cut Behind &amp; Turn, Acceleration Burst, Blitz Curler, Visionary Pass,
 /// Phenomenal Pass, Interception, Man Marking, Aerial Superiority, Fighting Spirit, Rising Shot,
-/// Bullet Header, Attacking Surge, Gamesmanship, First-time Shot, Weighted Pass, Low Lofted Pass).
+/// Bullet Header, Attacking Surge, Gamesmanship, First-time Shot, Weighted Pass, Low Lofted Pass,
+/// Through Passing, Outside Curler, Aerial Fort, Long-range Curler).
 /// Ungated rules apply to every role (still only where a floor exists): Pinpoint Crossing
-/// (−4, min 80, except crossing roles), Through Passing, Outside Curler, Edged Crossing, Willpower.
+/// (−4, min 80, except crossing roles), Edged Crossing, Willpower.
 /// Super-Sub (sub roles) lowers every floor except stamina by 1 (its flat +1).
 /// </remarks>
 public static class SkillRuleCatalog
@@ -27,7 +28,6 @@ public static class SkillRuleCatalog
     public const string LowScreamer = "LowScreamer";
     public const string TrackBack = "TrackBack";
     public const string PhenomenalFinishing = "PhenomenalFinishing";
-    public const string AerialFort = "AerialFort";
     public const string LongReachTackle = "LongReachTackle";
     public const string DippingKnuckleShot = "DippingKnuckleShot";
     public const string AcrobaticClearance = "AcrobaticClearance";
@@ -41,11 +41,10 @@ public static class SkillRuleCatalog
         [PinpointCrossingCross] = "Crossing role: Pinpoint Crossing gives NO lofted_pass relief here (Lofted 90 is the value that makes Pinpoint crosses 99). Unticked roles get −4, min 80.",
         [OneTouchPass] = "One-Touch Pass: tight_possession −2, min 82",
         [Blocker] = "Blocker: aggression −3, min 85",
-        [LongRangeShooting] = "Long-Range Shooting / Long Range Curler: finishing pulled to ≤85 (at least −3), min 75",
+        [LongRangeShooting] = "Long-range Shooting: finishing −3, min 75 (its +5 is for instep shots from outside the box only)",
         [LowScreamer] = "Low Screamer: kicking_power −4, min 78",
         [TrackBack] = "Track Back: def_engagement −5, min 50",
         [PhenomenalFinishing] = "Phenomenal Finishing: finishing pulled to ≤85 (at least −3), min 83",
-        [AerialFort] = "Aerial Fort: heading −3 (min 80), def_awareness −3 (min 85)",
         [LongReachTackle] = "Long-reach Tackle: tackling −3, min 78",
         [DippingKnuckleShot] = "Dipping Shot / Knuckle Shot: kicking_power −4, min 80",
         [AcrobaticClearance] = "Acrobatic Clearance: balance −3, min 75",
@@ -67,6 +66,9 @@ public static class SkillRuleCatalog
         "RisingShot", "BlitzCurler", "AccelerationBurst", "ManMarking",
         // 2026-11-06 (SOURCES_LEDGER, eF2027 skill effects)
         "AerialSuperiority", "FirstTimeShotBallControl", "FirstTimeShotFinishing", "Gamesmanship", "PlaymakerPass",
+        // 2026-11-29 (SOURCES_LEDGER K8, K12): Aerial Fort relief removed; Through Passing has no relief in
+        // any role, so the passing-role opt-out has nothing left to opt out of.
+        "AerialFort", "ThroughPassingPasser",
     };
 
     /// <summary>
@@ -84,7 +86,6 @@ public static class SkillRuleCatalog
             [LowScreamer] = new[] { ("kicking_power", 78) },
             [TrackBack] = new[] { ("def_engagement", 50) },
             [PhenomenalFinishing] = new[] { ("finishing", 83) },
-            [AerialFort] = new[] { ("heading", 80), ("def_awareness", 85) },
             [LongReachTackle] = new[] { ("tackling", 78) },
             [DippingKnuckleShot] = new[] { ("kicking_power", 80) },
             [AcrobaticClearance] = new[] { ("balance", 75) },
@@ -97,8 +98,6 @@ public static class SkillRuleCatalog
     public static IReadOnlyList<(string Skill, string Attr, int Min)> UngatedTargets { get; } = new[]
     {
         ("Pinpoint Crossing", "lofted_pass", 80),
-        ("Through Passing", "low_pass", 80),
-        ("Outside Curler", "curl", 78),
         ("Edged Crossing", "lofted_pass", 80),
         ("Edged Crossing", "curl", 78),
         ("Willpower", "finishing", 80),

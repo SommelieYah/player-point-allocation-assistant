@@ -131,7 +131,7 @@ Possession, Finishing, Low/Lofted Pass, Heading) give much less per point above 
 
 A **role** is a way of playing a position: **CF-Pace** (a runner in behind), **CF-Trgt** (a target
 man), **LWF-Cut** (a winger who cuts inside), **DMF-Launch** (a deep long passer) and so on. There are
-60 built-in roles (30 starters and a "-Sub" version of each). Hover a role in the list on the left
+84 built-in roles (42 starters and a "-Sub" version of each). Hover a role in the list on the left
 for a one-line description of it. You can edit any role, or make your own, in the **Role editor**.
 
 Each role lists the attributes it cares about, with an **in-match target**, in three bands:
@@ -149,10 +149,11 @@ and a list of **required skills** (see [section 7](#7-how-a-build-is-scored)).
 
 | | CF-Drib (dribbling striker) | CF-Bal (strong, balanced striker) |
 |---|---|---|
-| S | Ball Control 86, Dribbling 90, Tight Possession 90, Finishing 90 | **Balance 95**, Finishing 90, Ball Control 86 |
-| A | Balance 89, Physical Contact 89, Acceleration 90 | **Balance 95**, Tight Possession 90, Physical Contact 89 |
-| B | Speed 90, Offensive Awareness 90, Curl 80 | Dribbling 90, Offensive Awareness 90, Acceleration 90 |
-| Usually buys first | **Dribbling**: one level moves three S targets | **Dexterity**: Balance, with Acceleration and Awareness riding along |
+| S | Dribbling 90, Tight Possession 90 | **Balance 95**, Finishing 90, Ball Control 86 |
+| A | Balance 89, Acceleration 90, Finishing 90, Ball Control 88 | **Balance 95**, Tight Possession 90, Physical Contact 89 |
+| B | Speed 88, Offensive Awareness 90, Curl 80 | Dribbling 90, Offensive Awareness 90, Acceleration 90 |
+| Scored, not trained | Physical Contact | — |
+| Usually buys first | **Dribbling**: one level moves both S targets (and Ball Control) | **Dexterity**: Balance, with Acceleration and Awareness riding along |
 
 The same card can rank very differently in the two, because the plans spend its points differently.
 
@@ -197,23 +198,22 @@ permanent cut may be generous. They stay until better evidence says by how much 
 |---|---|---|---|---|---|
 | Super-Sub | every target (Sub roles) | 1 | — | +1 to 25 stats from half-time | Code reads; to confirm in a match |
 | Willpower | Finishing | 3 | 80 | +1 Finishing per shot taken, up to +8 | Confirmed |
-| Through Passing | Low Pass | to 82, at least 3 | 80 | Through balls aim as if passing were 5 higher | Under review (amount) |
 | Pinpoint Crossing | Lofted Pass (non-crossing roles) | 4 | 80 | +5 aim on crosses; crossing roles keep their 90 because they cross all game | Under review |
-| Outside Curler | Curl | 3 | 78 | Keeps more sidespin on outside-foot kicks | Under review (mostly an animation) |
 | Edged Crossing | Lofted Pass; Curl on crossing wingers | to 85; 3 | 80; 78 | Smaller errors on some crosses | Under review (mostly an animation) |
-| Long-range Shooting / Long Range Curler | Finishing (AMF/CMF/SS) | to 85, at least 3 | 75 | +5 Finishing on shots from outside the box, where these roles shoot from | Under review (situational) |
+| Long-range Shooting | Finishing (AMF/CMF/SS) | 3 | 75 | +5 Finishing on shots from outside the box, where these roles shoot from | Cut from "to 85" on 2026-11-29: the old +10% is gone |
 | Phenomenal Finishing | Finishing (CF/SS/AMF/CMF) | to 85 | 83 | +7 Finishing on shots from awkward positions | Under review (situational) |
 | Momentum Dribbling | Dribbling / Speed (dribbling and pace roles) | 4 / 3 | 82 / 85 | +6 dribbling and pace stats when carrying the ball deep into the opponent's half | Under review (one zone) |
 | Game-changing Pass | Low and Lofted Pass (passing roles) | 6 | 82 | +6 passing when level or behind in the second half | Under review (late in a match) |
 | Fortress | Def. Awareness, Tackling (defenders) | 4 | 88 | +6 defending when leading in the second half | Under review (late in a match) |
-| Aerial Fort | Heading, Def. Awareness (CB/DMF) | 3 | 80 / 85 | Aerial strength in his own box | Under review: the code read says it boosts Physical Contact and Jump instead |
 | Long-reach Tackle | Tackling (defenders) | 3 | 78 | Reaches tackles a shorter player can't | Kept |
 
 **Skills that give no relief**, with the reason: Double Touch, Sole Control, Flip Flap, Cut Behind &
-Turn, Acrobatic Finishing, Blitz Curler, Acceleration Burst, Bullet Header and Visionary Pass are
-**animations or one-off moves**. First-time Shot, Weighted Pass, Low Lofted Pass, Gamesmanship and
-Aerial Superiority change **how** a kick or duel works, **not a stat**. Interception, Man Marking and
-Blocker only help in **narrow moments**. They still count in the score as required skills where a role
+Turn, Acrobatic Finishing, Blitz Curler, Acceleration Burst, Bullet Header, Visionary Pass and Outside
+Curler are **animations or one-off moves**. First-time Shot, Weighted Pass, Low Lofted Pass, Gamesmanship,
+Aerial Superiority and Long Range Curler change **how** a kick or duel works, **not a stat**.
+Interception, Man Marking, Blocker and Through Passing only help in **narrow moments** (Through Passing:
+through balls). Aerial Fort boosts Physical Contact and Jump on high balls in his own box, which no role
+targets, so it lowers nothing. They still count in the score as required skills where a role
 wants them (section 7); they just don't make training cheaper.
 
 ### Physique that lowers a target
@@ -315,8 +315,12 @@ point.
 subtracted again, scaled by band: **S × 1**, **A × 0.6**, **B × 0.3**. So one point short of an S target
 costs about twice what that point is worth: a clear nudge, not a cliff.
 
-**4. Going past a target still counts, at half value.** The role is about meeting its targets first;
-extras help, but less.
+**4. Going past a target still counts, at reduced value.** The role is about meeting its targets
+first; extras help, but less. Most stats keep **half** of what they gain past the target. The role's
+**core (S) stats on the game's curve** (step 2) keep **three quarters**: the curve already counts each
+point above 90 at about 40%, so halving them again would hide a real edge in the stats the role is built
+on. For example, Dribbling and Acceleration 96/97 against an inside forward's 90 targets now count for
+noticeably more than 90/90.
 
 **5. Skills and completeness.** Two small terms are added:
 
@@ -330,6 +334,92 @@ weigh a little more. For example, Goal Poacher or Fox in the Box ×1.2 on Finish
 Awareness, Anchor Man ×1.2 on Defensive Awareness and Tackling. This only changes the score, never what
 gets trained.
 
+**7. Inside forwards and the weak foot.** The inside-forward roles (LWF-Inside, RWF-Inside and their
+subs) cut in from the wing to shoot and curl. A card on its **natural side** (a right-footer on the
+right) cuts in onto its **weaker foot**, and the game takes points off weak-foot kicks:
+
+| Weak Foot Accuracy | Low | Medium | High | Very High |
+|---|---|---|---|---|
+| Points lost on a weak-foot shot | 15 | 11 | 7 | 3 |
+| Points lost on a weak-foot curl | 24 | 17 | 10 | 3 |
+| **Taken off the scored Finishing / Curl** | 7.5 / 12 | 5.5 / 8.5 | 3.5 / 5 | 1.5 / 1.5 |
+
+The planner assumes about half of those shots and curls are on the weak foot (a judgement), so it takes
+half the loss off. An **inverted** card (a left-footer on the right) cuts in onto its strong foot and
+loses nothing. If a card's weak-foot accuracy is blank, the planner assumes High, the most common value.
+Like playing style, this only changes the score, never what gets trained.
+
+**8. First-touch roles and the weak foot.** The **Touch** roles (AMF-Touch, LWF-Touch, RWF-Touch,
+SS-Touch, CF-Touch and their subs) are speed builds that can also control the ball, so a runner doesn't
+waste a step taming his first touch. They put **Ball Control 95** in S next to Acceleration:
+
+- Ball Control sets the first touch. Higher Ball Control keeps the ball closer: at 90 a heavy touch still
+  runs on about 1.9 km/h, at 99 none. From about 95 he can act one game update (0.037 s) sooner after a
+  long trap. There is no breakpoint, so 95 is a design choice.
+- On a **weak-foot** touch, the game counts Ball Control **20 / 13 / 6 / 0** lower for Weak Foot Accuracy
+  Low / Medium / High / Very High. Training can't fix that, so these roles take half of it off the scored
+  Ball Control (the ball arrives on either foot about as often; a judgement): a Medium weak foot costs 6.5.
+- CF-Touch keeps **Finishing 90** (the real breakpoint, step 2) and **Curl 85** (no breakpoint; for curled
+  finishes around the keeper) in A, below the core.
+- Top speed: the wingers and SS-Touch have **Speed 90** in A, CF-Touch in S, and AMF-Touch in A too (it was
+  a B target of 88 until 2026-11-26, so his speed waited until last). Speed is also one of their leftover
+  favourites, so spare points can push it past 90.
+- The Touch roles have no body-fit bonus. Like every role, they can be ticked in the First 23 editor
+  (unticked by default).
+
+**9. Dribblers who keep the ball and their feet.** The **Drib** roles (LWF-Drib and RWF-Drib, new
+2026-11-26, plus LMF-Drib, RMF-Drib, AMF-Drib, CF-Drib and their subs) are for a player who takes the ball
+cleanly and dribbles past defenders without being knocked off it. They give up some top speed for that:
+
+- **S: Dribbling 90 and Tight Possession 90.** Dribbling sets top speed with the ball and Tight Possession
+  the time between touches; both gain little past 90.
+- **A: Ball Control 88, Balance 89 and Acceleration 90** (CF-Drib also Finishing 90).
+  - **Ball Control** sets the first touch and feints, not ordinary dribbling. 88 in a match is 85 trained
+    with a +3 manager, which unlocks every special first-touch animation. It shares the Dribbling category,
+    so it mostly comes along with the S targets.
+  - **Balance** decides how soon a player regains control after a stumble, in steps at 75, 83, **89** and
+    95, and whether he rides a shoulder challenge. 90 is not a step, so 89 is the target.
+  - Balance shares the Dexterity category with Acceleration, so the two come cheaply together.
+- **B: Speed 88** plus the role's extras (finishing and curl for wingers, passing for wide midfielders).
+- **Physical Contact is scored, not trained.** It decides shoulder-to-shoulder duels by comparing the two
+  players' values. Training it means buying Aerial levels, which also raise Heading and Jumping, and a
+  winger who starts near 70 still loses to a strong centre-back after 20 points. So these roles never buy
+  it, but they count the card's own Physical Contact in the score at the A weight, point for point. Of two
+  similar dribblers, the stronger ranks higher.
+- The weak-foot first touch is scored as in step 8, and the Dribbler body bonus applies (see Fit below).
+
+Strength usually comes with a card, and in most squads the strongest cards are target men with poor
+dribbling and low Balance, so they won't top these lists. What the Drib roles do is pick the strongest
+of the good dribblers. You can change which stats count this way in the Role editor (Advanced →
+"Scored, not trained").
+
+**10. Passers who also get into space.** The **Pass** roles are built for a Long Ball Counter team: when the
+ball is won, they're already moving, and they play the first pass forward.
+
+- **Midfield passers** (AMF-Pass, CMF-Pass, LMF-Pass, RMF-Pass and their subs):
+  - **Core:** Low Pass 90 and Offensive Awareness 90.
+  - **Next:** Lofted Pass 88 (the quick long ball), Acceleration 90 and Ball Control 85 (a clean first touch).
+  - **Then:** Tight Possession 85 for central players, Speed 85 for wide midfielders.
+- **Passing wingers** (LWF-Pass, RWF-Pass and their subs) **receive first**:
+  - **Core:** Offensive Awareness 90 and Acceleration 90.
+  - **Next:** Low Pass 88 and Ball Control 85.
+  - **Then:** Lofted Pass 85 and Speed 88.
+  - Wingers usually start around 74 Low Pass, so getting them to 90 would cost about 40 points.
+- **Offensive Awareness** only affects teammates the computer controls: how soon they start a run. The wait
+  is 0.15 s at 90 and none from 97, and below 90 those runs (and one-twos) are penalised. It's in the same
+  Dexterity category as Acceleration and Balance, so the two come cheaply together.
+- **Passing:** passing error drops fastest between 60 and 90 and barely after, so 90 is the target. A card
+  value of 85 unlocks special pass motions.
+- **The weak foot:** a weak-foot pass counts Low Pass **15 / 11 / 7 / 3** lower (Weak Foot Accuracy Low /
+  Medium / High / Very High). The planner takes half of that off the scored Low Pass (Low 7.5, Medium 5.5,
+  High 3.5, Very High 1.5), so two-footed passers rank higher. On the owner's squad it reorders close calls
+  in the top five without pushing a clearly better passer out.
+- **Through Passing** still counts as a required skill, but it doesn't lower the Low Pass target (in these
+  or any other roles since 2026-11-29): its +5 is for through balls only, and a passer's Low Pass counts on
+  every pass. Required skills are
+  **Visionary Pass** (the next teammate gets +6 on his pass or shot and +6 on the trap), Through Passing and
+  One-touch Pass for midfielders; One-touch Pass and Through Passing for wingers.
+
 ### Fit: the body and the role
 
 **Fit = After + half the body-fit bonus.** The body-fit bonus rewards a physique that suits the role:
@@ -337,15 +427,19 @@ gets trained.
 - **Goalkeepers:** height and arm reach.
 - **Centre-backs and defensive roles:** jump, leg reach, torso and height.
 - **Target strikers:** torso, jump and height.
-- **Pace attackers:** short legs and a low centre of gravity (quicker to turn and accelerate).
+- **Pace attackers** (Cut and Cross wingers, SS, AMF, CMF): short legs and a low centre of gravity.
+  This is a judgement call with weak evidence (the sources say leg length doesn't decide
+  acceleration). **CF-Pace has no body-fit bonus**: it was settling near-ties between strikers, so
+  CF-Pace now ranks on pace and finishing alone, with top Speed as a core (S) target.
 - **Dribblers** (CF-Drib, CF-Bal, AMF-Drib, wide dribblers): shorter players turn and feint slightly
   quicker. +3 at 166–173 cm, +1.5 at 174–176 cm, plus 1.5 for a taller player with Momentum Dribbling.
 
-Two role preferences add to the same bonus (+2 each, so +1 after halving):
+One role preference adds to the same bonus:
 
-- **Preferred playing style:** for example, the defensive full-back role prefers a Defensive Full-back card.
-- **Inverted foot**, for wide roles that cut inside: a right-footer on the left, or a left-footer on the
-  right.
+- **Preferred playing style** (+2, so +1 after halving): for example, the defensive full-back role
+  prefers a Defensive Full-back card.
+- **Inverted foot**, for wide roles that cut inside: no Fit bonus. The weak-foot penalty in step 7
+  above does this job, sized by the card's own weak-foot accuracy.
 
 ### Why this scoring model (Curve)
 
@@ -365,10 +459,15 @@ ranking differs.
 - **First 23:** the planner fills your chosen squad shape (how many defenders, midfielders and
   attackers, and who must start). It picks the starters for the best total Fit first, then the bench
   from who's left, so a strong card isn't parked on the bench while a weaker one starts.
-- **Pace rule** for CF-Pace and the cutting/inside wingers: among cards within 3 Fit of the best, the
-  **fastest takes the substitute seat** and the **next fastest starts**. In these roles raw pace
-  decides more than a point or two of score, and the idea is that the quickest player does the most
-  damage coming on against tired defenders.
+- **Bench rules** (First 23 editor, saved with each squad profile): a rule names some roles and some
+  stats. For each role, the cards within the rule's Fit window of the best one are sorted by the total
+  of those stats, as they'll be in a match after training. The highest totals go to the **bench** or to
+  the **First XI** first, and the next ones fill the other seats. Cards further down the window keep
+  the seat the squad builder gave them. Rules apply top to bottom; a role in two rules follows the
+  first. Every profile starts with one rule, **Fast subs**: Speed + Acceleration for CF-Pace and the
+  Cut / Inside wingers within 3 Fit, highest to the bench. The idea is that the quickest player does
+  the most damage coming on against tired defenders. You might add, say, Stamina for your midfielders
+  with the highest to the First XI.
 - **Defensive threat check** (Export menu): compares your First 23 defenders with the best attackers
   in your collection in three duels (in the air, shoulder to shoulder, and pace), and lists where
   you'd be beaten.
@@ -441,7 +540,15 @@ These are known, written down, and waiting for better evidence:
 - **Team style:** the built-in defenders are tuned for Long Ball Counter. Other styles aren't built in
   (but you can change any role).
 - **Stamina isn't scored,** even though high-pressing styles burn it fastest.
-- **Custom roles** you create don't take part in the First 23's automatic squad builder yet.
+- **Tall dribblers.** One tester finds players of 174 cm and up still gain a little above 95 in the
+  three dribbling stats. The Drib roles don't target by height.
+- **Strength on the ball is simplified.** The Drib roles count Physical Contact as the card brings it,
+  with no target, because the planner can't see the defender it will face. The 90 "avoid the heavy
+  stumble" figure has one source and isn't used.
+- **Weak foot is simplified.** The inside-forward penalty assumes half of a natural-side card's shots
+  and curls are on the weak foot; that share is a judgement. Weak Foot Usage (how often the game lets
+  the weak foot be used at all), the weak-foot first touch on Ball Control, and an inverted card's own
+  weak-foot kicks down the line aren't scored.
 
 ---
 

@@ -27,7 +27,7 @@ public class AmfVariantAndDeferHybridTests
     {
         var s = ProgressionEngine.GetPriorityFloors("AMF-Pass", "S");
         Assert.True(s.ContainsKey("low_pass"));
-        Assert.True(s.ContainsKey("lofted_pass"));
+        Assert.True(ProgressionEngine.GetPriorityFloors("AMF-Pass", "A").ContainsKey("lofted_pass"));   // A since 2026-11-29
         Assert.False(s.ContainsKey("speed"));
         Assert.False(s.ContainsKey("acceleration"));
     }
