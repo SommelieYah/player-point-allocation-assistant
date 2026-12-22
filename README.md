@@ -1,6 +1,5 @@
 # eFootball Progression Planner
 
-[![CI](https://github.com/SommelieYah/player-point-allocation-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/SommelieYah/player-point-allocation-assistant/actions/workflows/ci.yml)
 
 **Stop guessing where your progression points should go.** For every card in your collection and
 every role it can play, the planner works out a training plan, scores the result, and helps you pick
@@ -61,45 +60,60 @@ Technical and developer notes: [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md).
 
 ## Getting started
 
-### Download (no install needed)
+### Download and build it yourself
 
-Open the **Releases** page of this repository and pick the download for your computer:
+The planner comes as source code: you download its files and your computer builds the app from them.
+You don't need to know any programming, and it takes about ten minutes the first time. It runs on
+**Windows 10 or 11** and on **Linux (x64)**. Macs aren't supported at the moment.
 
-| Computer | Download |
-|---|---|
-| Windows 10 or 11 | `ProgressionPlanner-<version>-win-x64.zip` |
-| Mac with Apple silicon (M1 and later) | `ProgressionPlanner-<version>-osx-arm64.tar.gz` |
-| Mac with an Intel chip | `ProgressionPlanner-<version>-osx-x64.tar.gz` |
-| Linux (x64) | `ProgressionPlanner-<version>-linux-x64.tar.gz` |
+#### On Windows
 
-Unpack it into a folder of its own (for example `Documents\ProgressionPlanner`), then:
+1. **Install .NET 8.** Open the [.NET 8 download page](https://dotnet.microsoft.com/download/dotnet/8.0)
+   and, under **SDK** (not *Runtime*), choose the **x64** installer for Windows. Run it and follow the
+   steps. It's free, it comes from Microsoft, and it installs alongside any other .NET you already have.
+2. **Download the planner.** On this repository's main page, select the green **Code** button, then
+   **Download ZIP**.
+3. **Unblock the zip**, so Windows lets its start-up files run: right-click the downloaded zip, choose
+   **Properties**, tick **Unblock** at the bottom, then **OK**. If there's no Unblock box, skip this step.
+4. **Extract it.** Right-click the zip, choose **Extract All…**, pick a folder of its own (for example
+   `Documents\ProgressionPlanner`) and select **Extract**.
+5. **Start the planner.** Open the extracted folder (the one containing **Run Planner.bat**) and
+   double-click **Run Planner.bat**. A black window shows the build: a minute or two the first time,
+   a few seconds after that. Then the planner opens.
+   If a blue *"Windows protected your PC"* box appears, select **More info**, then **Run anyway**. The
+   files aren't code-signed (signing costs a yearly fee that a free fan project doesn't pay); it
+   doesn't mean a virus was found.
+6. **Optional:** double-click **Create Desktop Shortcut.bat** once to put a planner shortcut on your
+   desktop.
 
-- **Windows:** double-click **ProgressionPlanner.exe**. The first time, a blue *"Windows protected
-  your PC"* box may appear. That's because the app isn't code-signed (signing costs a yearly fee
-  that a free fan project doesn't pay); it doesn't mean a virus was found. Click **More info**, then
-  **Run anyway**. No *Run anyway* button? Right-click the .exe → **Properties** → tick **Unblock** →
-  **OK**, and double-click it again.
-- **Mac:** right-click (Control-click) **ProgressionPlanner** → **Open** → **Open**. If there's no
-  Open button, try once, then click **Open Anyway** in **System Settings → Privacy & Security**. A
-  Terminal window opens alongside the planner; leave it open while you use it.
-- **Linux:** run `./ProgressionPlanner` from the unpacked folder. It needs a desktop session (X11,
-  or Wayland with XWayland); if it won't start, install `libice6 libsm6 libfontconfig1`.
+#### On Linux (x64)
 
-*HOW TO START.txt* in the download has the same steps in more detail. To check a download is
-genuine, compare its SHA-256 checksum with the `.sha256` file next to it on the Releases page.
+1. **Install the .NET 8 SDK.** Microsoft's guide,
+   [Install .NET on Linux](https://learn.microsoft.com/dotnet/core/install/linux), gives the command
+   for each distribution. Install the **SDK** (`dotnet-sdk-8.0`), not just the runtime.
+2. **Download the planner:** select the green **Code** button, then **Download ZIP**, and unzip it into
+   a folder of its own. (Or `git clone` this repository.)
+3. **Start it:** open a terminal in that folder (the one containing `eFootballProgressionPlanner.sln`)
+   and run:
 
-The released app keeps everything in its own folder: `Imports`, `Exports`, `Settings` and
-`PlannerData` sit next to the app. To back it up or move it, copy the whole folder.
-To upgrade, unzip the new version and copy your `Imports`, `Settings` and `PlannerData` folders into
-it. The version number is shown in the title bar and at the bottom of the gear menu (⚙).
+   ```bash
+   dotnet run -c Release
+   ```
 
-### Run it from the source code instead
+   The first build takes a minute or two. The planner needs a desktop session (X11, or Wayland with
+   XWayland); if it won't start, install `libice6 libsm6 libfontconfig1`.
 
-1. Install the free [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-2. On Windows, double-click **Run Planner.bat** in the main folder. It builds the planner the first
-   time (and after updates) and opens it. Run **Create Desktop Shortcut.bat** once for a desktop
-   shortcut.
-   On other systems, open a terminal in the planner's folder and run `dotnet run`.
+#### Your files, and updating
+
+The planner keeps everything in the folder you extracted: `Imports`, `Exports`, `Settings` and
+`PlannerData` sit next to **Run Planner.bat**. To back it up, copy the whole folder. To update, download
+the ZIP again, extract it to a new folder, and copy your `Imports`, `Settings` and `PlannerData`
+folders from the old folder into the new one. The version number is shown in the title bar and at the
+bottom of the gear menu (⚙).
+
+**Want a standalone copy?** On Windows, double-click **Publish Release.bat**. It builds a
+ready-to-run `ProgressionPlanner.exe` (no .NET needed to run it) and puts it in a zip in the `dist`
+folder. Unzip that anywhere, even on a USB stick: it keeps its files in its own folder.
 
 ### First run
 
@@ -455,9 +469,10 @@ The planner picks its folder like this, first match wins:
 
 1. **The folder you chose** in **Settings → Data folder** (Browse…). If you pick the `Imports` folder
    itself by mistake, the planner uses the folder that contains it.
-2. **The downloaded version**: the folder you unzipped, next to `ProgressionPlanner.exe`. `Imports`
-   is already there, so nothing to set up, and you can move the whole folder (even to a USB stick).
-3. **Running from the source code**: the project's top folder, the one containing
+2. **A standalone copy** (made with **Publish Release.bat**): the folder you unzipped, next to
+   `ProgressionPlanner.exe`. `Imports` is already there, and you can move the whole folder (even to a
+   USB stick).
+3. **Started with Run Planner.bat or `dotnet run`**: the planner's top folder, the one containing
    `eFootballProgressionPlanner.sln`.
 
 To check, open **Settings → Data folder**: the **In use now** line shows the folder, and **Open folder**
@@ -599,9 +614,9 @@ has a name a screen reader can read out. Text
 colours meet the WCAG AA contrast level. These are checked by automated tests rather than with every
 screen reader, so if something doesn't read well, please open an issue.
 
-**Does it work on Mac or Linux?** Yes. There are downloads for Macs (Apple silicon and Intel) and for
-Linux (x64); see [Download](#download-no-install-needed). The Windows version is the one tested most:
-if something looks wrong on a Mac or Linux, please open an issue.
+**Does it work on Mac or Linux?** Linux, yes: follow the Linux steps in
+[Download and build it yourself](#download-and-build-it-yourself). Macs aren't supported at the moment.
+The Windows version is the one tested most: if something looks wrong on Linux, please open an issue.
 
 ---
 
@@ -610,7 +625,7 @@ if something looks wrong on a Mac or Linux, please open an issue.
 Bug reports and ideas are welcome: open an issue on GitHub. If the app crashed, attach the crash
 report from `PlannerData/logs`. Please don't attach player files you aren't allowed to share.
 
-For code changes, see [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md) for how to build, test and release.
+For code changes, see [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md) for how to build and test.
 Every change should build cleanly and pass the test suite (`dotnet test`).
 
 ## Credits and licence

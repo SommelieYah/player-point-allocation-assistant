@@ -13,7 +13,7 @@ up a few rows in the [player template](Templates/) that show it.
 
 ## Changing the code
 
-1. Read [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md): how to build, test and release, and how the planner
+1. Read [Docs/DEVELOPERS.md](Docs/DEVELOPERS.md): how to build and test, and how the planner
    works inside. [AGENTS.md](AGENTS.md) has the conventions (also used by AI coding assistants).
 2. Build and run the tests before opening a pull request:
 

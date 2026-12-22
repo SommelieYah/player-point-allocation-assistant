@@ -24,10 +24,6 @@ WINDOWS
      c. Double-click ProgressionPlanner.exe again.
    On a work or school PC an administrator may have blocked unsigned apps altogether.
 
-   Want to check your download is genuine? Each download on the Releases page has a .sha256
-   file next to it. In PowerShell, run:
-       Get-FileHash .\ProgressionPlanner-*-win-x64.zip
-   and compare the long number with the one in the .sha256 file.
 
 
 MAC  (macOS 12 or later; use the "osx-arm64" download for Apple silicon (M1 and later),
