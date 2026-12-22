@@ -409,10 +409,8 @@ real player data or anything taken from the game for them. To regenerate them af
    Crop boxes are in the script; adjust them if a layout moves. The Settings crop shows only the file
    types and Startup defaults, so no machine paths appear.
 
-`ReadmeScreenshots.cs` is tagged `Category=TimingUi`, so CI skips it, and it returns at once in a
-normal test run. The CI badge at the top of the README points at
-`SommelieYah/player-point-allocation-assistant/actions/workflows/ci.yml`; change that URL if the project moves to another
-repository.
+`ReadmeScreenshots.cs` is tagged `Category=TimingUi`, and it returns at once in a
+normal test run.
 
 ## Releasing
 
@@ -431,15 +429,10 @@ repository.
   `Docs/HOW_IT_WORKS.md` with the two pages it cites (`SOURCES_LEDGER.md`, `TEAM_PLAYSTYLES.md`),
   `HOW TO START.txt`, `Imports/`, `LICENSE.txt` and the `portable.txt` marker. `Templates/` includes `Sample players.csv`, the invented squad
   behind the Welcome screen's **Try it with sample players** (same file as the test fixture).
-- **Publish on GitHub:** commit the version bump, then push a tag `vX.Y.Z` matching it
-  (`git tag v1.0.0`, `git push origin v1.0.0`). `.github/workflows/release.yml` (repo root) checks
-  the tag matches `<Version>`, builds, runs the full test suite (one automatic retry for the
-  timing-sensitive UI tests) on Windows, then runs the same publish script for every download:
-  Windows on Windows, Linux on Ubuntu and both Macs on a macOS runner. A final job collects them,
-  writes release notes (one row per computer, first-run help, SHA-256 checksums) and creates the
-  GitHub Release. "Run workflow" on the Actions tab builds every download as artifacts without a
-  release.
-  `.github/workflows/ci.yml` builds and tests on every push/PR that touches the app.
+- **No GitHub builds or releases:** the public repository has no workflows and no Releases. People
+  download the source (Code → Download ZIP) and build it themselves; README → *Download and build it
+  yourself* has the steps. `Publish Release.bat` / `Tools/publish-release.ps1` still make a standalone
+  zip locally. Run the tests locally before publishing a new version.
 
 ## Release checklist
 
